@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { EditBrandingDialog } from "./EditBrandingDialog";
 import { EditTenantDialog } from "./EditTenantDialog";
+import { TenantLogo } from "./TenantLogo";
 import { TenantPayoutAccountCard } from "./TenantPayoutAccountCard";
 import { InfoField } from "./TenantTabState";
 
@@ -110,10 +111,9 @@ export function TenantOverviewTab({
           <CardContent className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
               {branding.logoUrl ? (
-                // Logo téléversé par l'entreprise : URL libre, donc <img> et non next/image.
-                <img src={branding.logoUrl} alt={`Logo de ${tenant.name}`} className="h-12 w-12 rounded-lg border border-border object-contain" />
+                <TenantLogo name={tenant.name} logoUrl={branding.logoUrl} size="lg" />
               ) : (
-                <span className="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-border text-xs text-muted-foreground">
+                <span className="flex h-14 w-14 items-center justify-center rounded-md border border-dashed border-border text-xs text-muted-foreground">
                   Aucun
                 </span>
               )}

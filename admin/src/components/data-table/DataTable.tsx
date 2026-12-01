@@ -31,6 +31,8 @@ const NO_COLUMNS: string[] = [];
 const SWITCH = {
   md: { table: "hidden md:block", cards: "md:hidden" },
   lg: { table: "hidden lg:block", cards: "lg:hidden" },
+  /** Toujours un tableau (défilement horizontal sur petit écran), jamais de cartes : pour une vue « Liste » explicite. */
+  never: { table: "block", cards: "hidden" },
 } as const;
 
 interface ClientModelInput<T> {

@@ -4,6 +4,7 @@ import { BarChart3, Table2 } from "lucide-react";
 import { useId, useState } from "react";
 
 import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 interface ChartCardProps {
   title: string;
@@ -22,7 +23,7 @@ export function ChartCard({ title, description, legend, table, children, classNa
   const titleId = useId();
 
   return (
-    <Card className={className} role="figure" aria-labelledby={titleId}>
+    <Card className={cn("min-w-0", className)} role="figure" aria-labelledby={titleId}>
       <div className="flex items-start justify-between gap-3 p-4 pb-0 sm:p-5 sm:pb-0">
         <div className="min-w-0">
           <h3 id={titleId} className="section-title font-display text-base font-semibold">

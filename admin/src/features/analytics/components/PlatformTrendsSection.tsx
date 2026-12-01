@@ -77,7 +77,7 @@ export function PlatformTrendsCharts({ range }: { range: { from: string; to: str
 
   if (isLoading || !data) {
     return (
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {Array.from({ length: 4 }, (_, index) => (
           <Skeleton key={index} className="h-72 w-full" />
         ))}
@@ -95,7 +95,7 @@ export function PlatformTrendsCharts({ range }: { range: { from: string; to: str
   const subscriptionSlices = slicesOf(data.subscriptionsByStatus, SUBSCRIPTION_STATUS);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ChartCard
           title="Commissions de la plateforme"
           description={`${money(sum((point) => point.commissionRevenue))} sur la période`}

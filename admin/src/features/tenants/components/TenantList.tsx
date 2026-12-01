@@ -220,6 +220,7 @@ export function TenantList() {
         title="entreprises"
         searchPlaceholder="Rechercher une entreprise…"
         stateKey="tenants"
+        breakpoint="never"
         initialSort={{ columnId: "name", direction: "asc" }}
         rowActions={(tenant) => <TenantRowActions tenant={tenant} onAction={setAction} />}
         emptyState={emptyState}

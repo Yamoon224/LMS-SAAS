@@ -123,3 +123,29 @@ body {
 .prose-lesson th { background: rgb(var(--canvas)); font-weight: 600; }
 .prose-lesson hr { border: 0; border-top: 1px solid rgb(var(--line)); }
 .prose-lesson > :first-child { margin-top: 0; }
+
+/*
+ * Anciens navigateurs mobiles (Chrome ou Samsung Internet anciens) : sans color-mix, les degrades et les rayures de tableaux
+ * seraient ignores et les boutons "primaires" deviendraient invisibles (texte clair sur fond clair). On se rabat sur la couleur
+ * de marque unie ; de meme sans les unites dvh, on utilise vh.
+ */
+.bg-primary-gradient {
+  background-color: rgb(var(--primary));
+}
+@supports not (background: color-mix(in oklab, red 50%, blue)) {
+  :root {
+    --accent-gradient: linear-gradient(135deg, rgb(var(--primary)) 0%, rgb(var(--primary)) 100%);
+    --accent-gradient-hover: linear-gradient(135deg, rgb(var(--primary)) 0%, rgb(var(--primary)) 100%);
+  }
+}
+@supports not (height: 1dvh) {
+  .min-h-dvh {
+    min-height: 100vh;
+  }
+  .h-dvh {
+    height: 100vh;
+  }
+  .max-h-\[90dvh\] {
+    max-height: 90vh;
+  }
+}

@@ -67,6 +67,6 @@ export interface DataTableProps<T> {
   server?: DataTableServerMode<T>;
   /** Persiste taille de page, colonnes visibles et tri sous `dt:<stateKey>` (localStorage). */
   stateKey?: string;
-  /** Point de bascule tableau / cartes (défaut : md). */
-  breakpoint?: "md" | "lg";
+  /** Point de bascule tableau / cartes (défaut : md) ; « never » = toujours un tableau. */
+  breakpoint?: "md" | "lg" | "never";
 }
