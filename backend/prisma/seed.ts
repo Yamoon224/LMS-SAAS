@@ -12,20 +12,36 @@ import { syncPlatformRoles, syncTenantRoles } from "./role-sync";
 const prisma = new PrismaClient();
 
 /**
+ * Paramétrage par variables d'environnement (en production, SEED_PASSWORD est obligatoire : aucun mot de passe par défaut).
+ * SEED_ADMIN_EMAIL, SEED_BUSINESS_EMAIL, SEED_LEARNER_EMAIL, SEED_PASSWORD, SEED_TENANT_SLUG, SEED_TENANT_NAME.
+ */
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
+const SEED_PASSWORD = process.env.SEED_PASSWORD || (IS_PRODUCTION ? "" : "ChangeMe123!");
+const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || "admin@votredomaine.local";
+const BUSINESS_EMAIL = process.env.SEED_BUSINESS_EMAIL || "business@votredomaine.local";
+const LEARNER_EMAIL = process.env.SEED_LEARNER_EMAIL || "learner@votredomaine.local";
+const TENANT_SLUG = process.env.SEED_TENANT_SLUG || "demo";
+const TENANT_NAME = process.env.SEED_TENANT_NAME || "Entreprise Démo";
+
+/**
  * Jeu de données minimal pour démarrer en développement :
  * un rôle super admin plateforme + un compte Super Administrateur (section 2).
  */
 async function main(): Promise<void> {
+  if (SEED_PASSWORD.length < 12) {
+    throw new Error("SEED_PASSWORD (12 caractères minimum) est requis.");
+  }
+
   // Rôle Super Administrateur + TOUTES ses permissions (idempotent, voir role-sync.ts).
   await syncPlatformRoles(prisma);
   const superAdminRole = await prisma.role.findFirstOrThrow({
     where: { tenantId: null, name: PLATFORM_SUPER_ADMIN_ROLE_NAME },
   });
 
-  const passwordHash = await argon2.hash("ChangeMe123!");
+  const passwordHash = await argon2.hash(SEED_PASSWORD);
 
   const existingAdmin = await prisma.user.findFirst({
-    where: { tenantId: null, email: "admin@votredomaine.local" },
+    where: { tenantId: null, email: ADMIN_EMAIL },
   });
   const superAdmin =
     existingAdmin ??
@@ -33,7 +49,7 @@ async function main(): Promise<void> {
       data: {
         tenantId: null,
         type: "PLATFORM_ADMIN",
-        email: "admin@votredomaine.local",
+        email: ADMIN_EMAIL,
         passwordHash,
         firstName: "Super",
         lastName: "Admin",
@@ -45,9 +61,9 @@ async function main(): Promise<void> {
 
   // --- Entreprise de démo + un compte par interface (business, learning) ---
   const tenant = await prisma.tenant.upsert({
-    where: { slug: "demo" },
+    where: { slug: TENANT_SLUG },
     update: {},
-    create: { name: "Entreprise Démo", slug: "demo", status: "ACTIVE", contactEmail: "business@votredomaine.local" },
+    create: { name: TENANT_NAME, slug: TENANT_SLUG, status: "ACTIVE", contactEmail: BUSINESS_EMAIL },
   });
   await syncTenantRoles(prisma);
 
@@ -101,12 +117,14 @@ async function main(): Promise<void> {
       },
     });
   };
-  await ensureTenantUser("business@votredomaine.local", "COMPANY_USER", TENANT_OWNER_ROLE_NAME, "Marie", "Entreprise");
-  await ensureTenantUser("learner@votredomaine.local", "LEARNER", TENANT_LEARNER_ROLE_NAME, "Paul", "Apprenant");
+  await ensureTenantUser(BUSINESS_EMAIL, "COMPANY_USER", TENANT_OWNER_ROLE_NAME, "Marie", "Entreprise");
+  await ensureTenantUser(LEARNER_EMAIL, "LEARNER", TENANT_LEARNER_ROLE_NAME, "Paul", "Apprenant");
 
+  // Aucun mot de passe dans les journaux.
   // eslint-disable-next-line no-console
-  console.log(`Seed terminé. Compte admin: ${superAdmin.email} / mot de passe: ChangeMe123!
-business@votredomaine.local, learner@votredomaine.local (tenant "demo", même mot de passe)`);
+  console.log(
+    `Seed terminé. Admin : ${superAdmin.email} ; entreprise "${TENANT_SLUG}" : ${BUSINESS_EMAIL} (back-office), ${LEARNER_EMAIL} (apprenant).`,
+  );
 }
 
 main()

@@ -33,17 +33,33 @@ services:
       traefik.http.middlewares.lms-https.redirectscheme.permanent: "true"
 
   admin:
+    environment:
+      PORT: "3000" # le PORT=3001 de .env.prod (backend) ne doit pas s'appliquer aux fronts
     networks: [edge, proxy]
     labels:
       traefik.enable: "true"
       traefik.docker.network: dokploy-network
-      traefik.http.routers.lms-admin.rule: Host(`admin.${APP_BASE_DOMAIN}`)
+      # L'administration est servie sur le domaine nu (https://lms.voxo.chat).
+      traefik.http.routers.lms-admin.rule: Host(`${APP_BASE_DOMAIN}`)
       traefik.http.routers.lms-admin.entrypoints: websecure
       traefik.http.routers.lms-admin.tls.certresolver: letsencrypt # HTTP-01 par hôte (pas de joker sans token DNS)
       traefik.http.routers.lms-admin.priority: "100"
       traefik.http.services.lms-admin.loadbalancer.server.port: "3000"
+      # admin.<domaine> n'est plus un site : simple redirection (les liens d'activation/réinitialisation générés par
+      # le backend pointent encore vers admin.<domaine>) vers le domaine nu, chemin et paramètres conservés.
+      traefik.http.routers.lms-admin-legacy.rule: Host(`admin.${APP_BASE_DOMAIN}`)
+      traefik.http.routers.lms-admin-legacy.entrypoints: websecure
+      traefik.http.routers.lms-admin-legacy.tls.certresolver: letsencrypt
+      traefik.http.routers.lms-admin-legacy.priority: "100"
+      traefik.http.routers.lms-admin-legacy.middlewares: lms-admin-legacy-redirect
+      traefik.http.routers.lms-admin-legacy.service: noop@internal
+      traefik.http.middlewares.lms-admin-legacy-redirect.redirectregex.regex: ^https://admin\.lms\.voxo\.chat/(.*)
+      traefik.http.middlewares.lms-admin-legacy-redirect.redirectregex.replacement: https://lms.voxo.chat/$${1}
+      traefik.http.middlewares.lms-admin-legacy-redirect.redirectregex.permanent: "true"
 
   business:
+    environment:
+      PORT: "3000" # le PORT=3001 de .env.prod (backend) ne doit pas s'appliquer aux fronts
     networks: [edge, proxy]
     labels:
       traefik.enable: "true"
@@ -55,6 +71,8 @@ services:
       traefik.http.services.lms-business.loadbalancer.server.port: "3000"
 
   learning:
+    environment:
+      PORT: "3000" # le PORT=3001 de .env.prod (backend) ne doit pas s'appliquer aux fronts
     networks: [edge, proxy]
     labels:
       traefik.enable: "true"

@@ -24,6 +24,13 @@ export function middleware(request: NextRequest): NextResponse {
 
   const hasSession = request.cookies.has(ACCESS_TOKEN_COOKIE);
 
+  // Racine non authentifiée : la page de connexion est servie directement sur "/" (l'URL ne change pas).
+  if (!hasSession && pathname === "/") {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    return NextResponse.rewrite(loginUrl);
+  }
+
   if (!hasSession && !pathname.startsWith("/api/")) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("from", pathname);

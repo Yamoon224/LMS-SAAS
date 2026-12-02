@@ -66,6 +66,28 @@ services:
     restart: "no"
     networks: [data]
 
+  # Données initiales (comptes admin + entreprise de démo), à la demande :
+  #   docker compose --env-file deploy/.env.prod --env-file <secrets-seed> --profile tools run --rm seed
+  seed:
+    profiles: [tools]
+    build:
+      context: ..
+      dockerfile: deploy/docker/Dockerfile.backend
+      target: seed
+    image: ${IMAGE_PREFIX:-saas-lms}-seed:${IMAGE_TAG:-latest}
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD requis}@postgres:5432/${POSTGRES_DB}?schema=public
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_BUSINESS_EMAIL: ${SEED_BUSINESS_EMAIL:-}
+      SEED_LEARNER_EMAIL: ${SEED_LEARNER_EMAIL:-}
+      SEED_TENANT_SLUG: ${SEED_TENANT_SLUG:-}
+      SEED_TENANT_NAME: ${SEED_TENANT_NAME:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+    networks: [data]
+
   admin:
     <<: *app
     build:

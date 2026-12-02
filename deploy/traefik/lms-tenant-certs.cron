@@ -1,0 +1,2 @@
+# /etc/cron.d/lms-tenant-certs : synchronise les certificats Let's Encrypt (HTTP-01) des entreprises, toutes les minutes.
+* * * * * root /opt/saas-lms/deploy/traefik/sync-tenant-certs.sh >> /var/log/lms-tenant-certs.log 2>&1
