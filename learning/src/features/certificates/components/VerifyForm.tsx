@@ -24,8 +24,17 @@ export function VerifyForm({ initial = "" }: { initial?: string }) {
       }}
     >
       <div className="flex flex-1 flex-col gap-2">
-        <Label htmlFor="certificate-number">{copy.verify.formLabel}</Label>
-        <Input id="certificate-number" placeholder={copy.placeholders.certificateNumber} value={number} onChange={(e) => setNumber(e.target.value)} autoComplete="off" required />
+        <Label htmlFor="certificate-number" required>
+          {copy.verify.formLabel}
+        </Label>
+        <Input
+          id="certificate-number"
+          placeholder={copy.placeholders.certificateNumber}
+          value={number}
+          onChange={(e) => setNumber(e.target.value)}
+          autoComplete="off"
+          required
+        />
       </div>
       <Button type="submit">{copy.verify.formSubmit}</Button>
     </form>

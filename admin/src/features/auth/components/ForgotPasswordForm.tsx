@@ -23,7 +23,10 @@ export function ForgotPasswordForm() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<ForgotPasswordValues>({ resolver: zodResolver(forgotPasswordSchema), defaultValues: { email: "" } });
+  } = useForm<ForgotPasswordValues>({
+    resolver: zodResolver(forgotPasswordSchema),
+    defaultValues: { email: "" },
+  });
 
   async function onSubmit(values: ForgotPasswordValues) {
     setServerError(null);
@@ -31,19 +34,21 @@ export function ForgotPasswordForm() {
       await requestPasswordReset(values.email);
       setSent(true);
     } catch (error) {
-      setServerError(error instanceof Error ? error.message : "La demande n'a pas pu être envoyée.");
+      setServerError(
+        error instanceof Error ? error.message : "La demande n'a pas pu être envoyée.",
+      );
     }
   }
 
   if (sent) {
     return (
-      <div role="status" className="rounded border border-border bg-surface-muted p-3 text-sm">
+      <div role="status" className="border-border bg-surface-muted rounded border p-3 text-sm">
         <p className="font-medium">Demande envoyée</p>
-        <p className="mt-1 text-muted-foreground">
-          Si un compte actif correspond à cette adresse, un lien valable 1 heure vient de lui être envoyé. Pensez à
-          vérifier vos courriers indésirables.
+        <p className="text-muted-foreground mt-1">
+          Si un compte actif correspond à cette adresse, un lien valable 1 heure vient de lui être
+          envoyé. Pensez à vérifier vos courriers indésirables.
         </p>
-        <Link href="/login" className="mt-3 inline-block text-brand hover:underline">
+        <Link href="/login" className="text-brand mt-3 inline-block hover:underline">
           Retour à la connexion
         </Link>
       </div>
@@ -52,7 +57,7 @@ export function ForgotPasswordForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-      <Field id="email" label="E-mail" error={errors.email?.message}>
+      <Field id="email" required label="E-mail" error={errors.email?.message}>
         <Input
           id="email"
           type="email"
@@ -64,7 +69,10 @@ export function ForgotPasswordForm() {
       </Field>
 
       {serverError && (
-        <p role="alert" className="rounded border border-danger/30 bg-danger/10 p-2 text-sm text-danger">
+        <p
+          role="alert"
+          className="border-danger/30 bg-danger/10 text-danger rounded border p-2 text-sm"
+        >
           {serverError}
         </p>
       )}
@@ -73,7 +81,7 @@ export function ForgotPasswordForm() {
         {isSubmitting && <Spinner />}
         Envoyer le lien
       </Button>
-      <Link href="/login" className="text-center text-sm text-muted-foreground hover:text-brand">
+      <Link href="/login" className="text-muted-foreground hover:text-brand text-center text-sm">
         Retour à la connexion
       </Link>
     </form>

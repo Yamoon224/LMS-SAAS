@@ -32,8 +32,9 @@ function setup() {
 }
 
 async function submit(user: ReturnType<typeof userEvent.setup>, email: string, password: string) {
-  if (email) await user.type(screen.getByLabelText(copy.auth.email), email);
-  if (password) await user.type(screen.getByLabelText(copy.auth.password), password);
+  if (email) await user.type(screen.getByLabelText(new RegExp(`^${copy.auth.email}`)), email);
+  if (password)
+    await user.type(screen.getByLabelText(new RegExp(`^${copy.auth.password}`)), password);
   await user.click(screen.getByRole("button", { name: copy.auth.submit }));
 }
 

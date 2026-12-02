@@ -69,13 +69,17 @@ export function ValidateOfflinePaymentDialog({
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="reference">Référence du paiement</Label>
+            <Label htmlFor="reference" required>
+              Référence du paiement
+            </Label>
             <Input id="reference" placeholder="VIR-2026-00123" {...register("reference")} />
             {errors.reference && <p className="text-xs text-danger">{errors.reference.message}</p>}
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="declaredAmount">Montant reçu (déclaré)</Label>
+            <Label htmlFor="declaredAmount" required>
+              Montant reçu (déclaré)
+            </Label>
             <Input
               id="declaredAmount"
               placeholder="Ex. : 25000"

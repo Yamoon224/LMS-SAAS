@@ -17,8 +17,8 @@ vi.mock("../api/auth.api", () => ({ login: (...args: unknown[]) => loginMock(...
 import { LoginForm } from "./LoginForm";
 
 async function fill(user: ReturnType<typeof userEvent.setup>, email: string, password: string) {
-  if (email) await user.type(screen.getByLabelText("E-mail"), email);
-  if (password) await user.type(screen.getByLabelText("Mot de passe"), password);
+  if (email) await user.type(screen.getByLabelText(/^E-mail/), email);
+  if (password) await user.type(screen.getByLabelText(/^Mot de passe/), password);
   await user.click(screen.getByRole("button", { name: /Se connecter/ }));
 }
 

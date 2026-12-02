@@ -29,10 +29,10 @@ export function PasswordAndCodeForm({ submitLabel, destructive, isPending, onSub
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-      <Field id="sec-password" label="Mot de passe actuel" error={errors.password?.message}>
+      <Field id="sec-password" required label="Mot de passe actuel" error={errors.password?.message}>
         <PasswordInput id="sec-password" placeholder="••••••••" autoComplete="current-password" aria-invalid={Boolean(errors.password)} {...register("password")} />
       </Field>
-      <Field id="sec-code" label="Code de vérification" hint="Code à 6 chiffres, ou code de récupération." error={errors.code?.message}>
+      <Field id="sec-code" required label="Code de vérification" hint="Code à 6 chiffres, ou code de récupération." error={errors.code?.message}>
         <Input id="sec-code" placeholder="123456" autoComplete="one-time-code" maxLength={12} aria-invalid={Boolean(errors.code)} {...register("code")} />
       </Field>
       <div className="flex flex-col gap-2 sm:flex-row-reverse">

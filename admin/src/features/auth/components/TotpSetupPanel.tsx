@@ -26,7 +26,10 @@ export function TotpSetupPanel({ setup, onConfirm, onCancel }: TotpSetupPanelPro
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<TotpCodeValues>({ resolver: zodResolver(totpCodeSchema), defaultValues: { code: "" } });
+  } = useForm<TotpCodeValues>({
+    resolver: zodResolver(totpCodeSchema),
+    defaultValues: { code: "" },
+  });
 
   async function submit(values: TotpCodeValues) {
     setServerError(null);
@@ -39,21 +42,29 @@ export function TotpSetupPanel({ setup, onConfirm, onCancel }: TotpSetupPanelPro
 
   return (
     <form onSubmit={handleSubmit(submit)} className="flex flex-col gap-4" noValidate>
-      <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
-        <li>Ouvrez une application d’authentification (Google Authenticator, Microsoft Authenticator, Authy…).</li>
+      <ol className="text-muted-foreground list-decimal space-y-1 pl-5 text-sm">
+        <li>
+          Ouvrez une application d’authentification (Google Authenticator, Microsoft Authenticator,
+          Authy…).
+        </li>
         <li>Scannez le QR code, ou saisissez la clé ci-dessous.</li>
         <li>Entrez le code à 6 chiffres qu’elle affiche.</li>
       </ol>
-      <div className="flex justify-center rounded-lg border border-border bg-white p-2">
-        <img src={setup.qrCodeDataUrl} alt="QR code à scanner dans l’application d’authentification" width={200} height={200} />
+      <div className="border-border flex justify-center rounded-lg border bg-white p-2">
+        <img
+          src={setup.qrCodeDataUrl}
+          alt="QR code à scanner dans l’application d’authentification"
+          width={200}
+          height={200}
+        />
       </div>
       <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">Clé secrète (saisie manuelle)</span>
-        <code className="select-all break-all rounded border border-border bg-accent/40 px-2 py-1.5 font-mono text-sm tracking-wider">
+        <span className="text-muted-foreground text-xs">Clé secrète (saisie manuelle)</span>
+        <code className="border-border bg-accent/40 select-all break-all rounded border px-2 py-1.5 font-mono text-sm tracking-wider">
           {groupSecret(setup.secret)}
         </code>
       </div>
-      <Field id="totp-code" label="Code de vérification" error={errors.code?.message}>
+      <Field id="totp-code" required label="Code de vérification" error={errors.code?.message}>
         <Input
           id="totp-code"
           inputMode="numeric"
@@ -65,7 +76,10 @@ export function TotpSetupPanel({ setup, onConfirm, onCancel }: TotpSetupPanelPro
         />
       </Field>
       {serverError && (
-        <p role="alert" className="rounded border border-danger/30 bg-danger/10 p-2 text-sm text-danger">
+        <p
+          role="alert"
+          className="border-danger/30 bg-danger/10 text-danger rounded border p-2 text-sm"
+        >
           {serverError}
         </p>
       )}

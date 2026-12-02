@@ -73,7 +73,9 @@ export function CreateTemplateDialog() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate id="template-form">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="template-name">Nom du modèle</Label>
+              <Label htmlFor="template-name" required>
+                Nom du modèle
+              </Label>
               <Input id="template-name" placeholder="Certificat de réussite" {...register("name")} />
               {errors.name && <p className="text-xs text-danger">{errors.name.message}</p>}
             </div>

@@ -62,7 +62,9 @@ export function RejectOfflinePaymentDialog({ isPending, onReject }: RejectOfflin
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="reject-reason">Motif du refus</Label>
+            <Label htmlFor="reject-reason" required>
+              Motif du refus
+            </Label>
             <Textarea
               id="reject-reason"
               rows={4}

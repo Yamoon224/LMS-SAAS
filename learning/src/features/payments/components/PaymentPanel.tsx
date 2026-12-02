@@ -36,20 +36,45 @@ interface MethodPickerProps {
 }
 
 /** Sélecteur de moyen de paiement (radios natifs : clavier OK, cibles >= 56px). */
-export function PaymentMethodPicker({ methods, value, onChange, allowOffline, disabled }: MethodPickerProps) {
+export function PaymentMethodPicker({
+  methods,
+  value,
+  onChange,
+  allowOffline,
+  disabled,
+}: MethodPickerProps) {
   const copy = useCopy();
-  const options: { value: PaymentChoiceValue; label: string; help?: string; icon: typeof CreditCard }[] = [
+  const options: {
+    value: PaymentChoiceValue;
+    label: string;
+    help?: string;
+    icon: typeof CreditCard;
+  }[] = [
     ...methods.map((method) => ({
       value: method as PaymentChoiceValue,
       label: copy.payment.methods[method] ?? method,
       icon: method === "CARD" ? CreditCard : Smartphone,
     })),
-    ...(allowOffline ? [{ value: OFFLINE, label: copy.enroll.offline, help: copy.enroll.offlineHelp, icon: Banknote }] : []),
+    ...(allowOffline
+      ? [
+          {
+            value: OFFLINE,
+            label: copy.enroll.offline,
+            help: copy.enroll.offlineHelp,
+            icon: Banknote,
+          },
+        ]
+      : []),
   ];
 
   return (
     <fieldset className="flex flex-col gap-2" disabled={disabled}>
-      <legend className="mb-2 text-sm font-semibold">{copy.enroll.paymentMethod}</legend>
+      <legend className="mb-2 text-sm font-semibold">
+        {copy.enroll.paymentMethod}
+        <span aria-hidden="true" className="ms-0.5 text-red-600">
+          *
+        </span>
+      </legend>
       {options.map((option) => {
         const selected = value === option.value;
         const Icon = option.icon;
@@ -57,7 +82,7 @@ export function PaymentMethodPicker({ methods, value, onChange, allowOffline, di
           <label
             key={option.value}
             className={cn(
-              "flex min-h-[56px] cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors focus-within:ring-2 focus-within:ring-primary",
+              "focus-within:ring-primary flex min-h-[56px] cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors focus-within:ring-2",
               selected ? "border-primary bg-primary/5" : "border-line bg-card hover:bg-canvas",
             )}
           >
@@ -69,16 +94,20 @@ export function PaymentMethodPicker({ methods, value, onChange, allowOffline, di
               onChange={() => onChange(option.value)}
               className="sr-only"
             />
-            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+            <Icon className="text-primary mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             <span className="flex-1">
               <span className="block text-sm font-medium">{option.label}</span>
-              {option.help && <span className="mt-0.5 block text-xs text-subtle">{option.help}</span>}
+              {option.help && (
+                <span className="text-subtle mt-0.5 block text-xs">{option.help}</span>
+              )}
             </span>
             <span
               aria-hidden="true"
               className={cn(
                 "mt-1 h-4 w-4 shrink-0 rounded-full border-2",
-                selected ? "border-primary bg-primary shadow-[inset_0_0_0_3px_rgb(var(--card))]" : "border-line",
+                selected
+                  ? "border-primary bg-primary shadow-[inset_0_0_0_3px_rgb(var(--card))]"
+                  : "border-line",
               )}
             />
           </label>
@@ -135,14 +164,14 @@ export function PaymentPanel({
   if (methods.length === 0) {
     return (
       <div className="flex flex-col gap-3">
-        <p className="rounded-md bg-canvas p-3 text-sm text-subtle">{copy.payment.offlineOnly}</p>
+        <p className="bg-canvas text-subtle rounded-md p-3 text-sm">{copy.payment.offlineOnly}</p>
         <OfflineInstructionsBox />
       </div>
     );
   }
   if (asyncStarted) {
     return (
-      <p role="status" className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm">
+      <p role="status" className="border-primary/30 bg-primary/5 rounded-md border p-3 text-sm">
         {copy.payment.asyncInstructions}
       </p>
     );
@@ -150,9 +179,18 @@ export function PaymentPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <PaymentMethodPicker methods={methods} value={choice} onChange={setChoice} allowOffline={false} disabled={pending} />
+      <PaymentMethodPicker
+        methods={methods}
+        value={choice}
+        onChange={setChoice}
+        allowOffline={false}
+        disabled={pending}
+      />
       {error && (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+        >
           {error}
         </p>
       )}

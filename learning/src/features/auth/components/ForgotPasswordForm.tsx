@@ -25,7 +25,10 @@ export function ForgotPasswordForm() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<ForgotPasswordValues>({ resolver: useMemo(() => zodResolver(createForgotPasswordSchema(copy)), [copy]), defaultValues: { email: "" } });
+  } = useForm<ForgotPasswordValues>({
+    resolver: useMemo(() => zodResolver(createForgotPasswordSchema(copy)), [copy]),
+    defaultValues: { email: "" },
+  });
 
   async function onSubmit(values: ForgotPasswordValues) {
     setServerError(null);
@@ -39,16 +42,16 @@ export function ForgotPasswordForm() {
 
   if (sent) {
     return (
-      <div role="status" className="rounded-lg border border-line bg-card p-4 text-sm">
+      <div role="status" className="border-line bg-card rounded-lg border p-4 text-sm">
         <p className="font-semibold">{copy.auth.forgotSentTitle}</p>
-        <p className="mt-1 text-subtle">{copy.auth.forgotSentHint}</p>
+        <p className="text-subtle mt-1">{copy.auth.forgotSentHint}</p>
       </div>
     );
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
-      <FormField id="email" label={copy.auth.email} error={errors.email?.message}>
+      <FormField id="email" required label={copy.auth.email} error={errors.email?.message}>
         <Input
           id="email"
           placeholder={copy.placeholders.email}
@@ -62,7 +65,10 @@ export function ForgotPasswordForm() {
       </FormField>
 
       {serverError && (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+        >
           {serverError}
         </p>
       )}

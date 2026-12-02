@@ -12,18 +12,33 @@ import {
   PAYOUT_FREQUENCY_LABELS,
   toFormValues,
 } from "../schemas/finance-settings.schema";
-import type { FinanceSettings, FinanceSettingsFormValues } from "../schemas/finance-settings.schema";
+import type {
+  FinanceSettings,
+  FinanceSettingsFormValues,
+} from "../schemas/finance-settings.schema";
 
 import { ErrorBanner } from "@/components/feedback/ErrorBanner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, StickyFormBar } from "@/components/ui/form-bar";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 
-function SettingsForm({ settings, defaults }: { settings: FinanceSettings; defaults: FinanceSettings }) {
+function SettingsForm({
+  settings,
+  defaults,
+}: {
+  settings: FinanceSettings;
+  defaults: FinanceSettings;
+}) {
   const update = useUpdateFinanceSettings();
   const {
     register,
@@ -51,9 +66,10 @@ function SettingsForm({ settings, defaults }: { settings: FinanceSettings; defau
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6" noValidate>
-      <p className="rounded-lg border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-        Les modifications ne s’appliquent qu’aux <strong>ventes futures</strong> : une vente déjà comptabilisée garde sa date de
-        disponibilité et son net. Chaque changement est inscrit au journal d’audit.
+      <p className="border-border bg-muted/40 text-muted-foreground rounded-lg border p-3 text-sm">
+        Les modifications ne s’appliquent qu’aux <strong>ventes futures</strong> : une vente déjà
+        comptabilisée garde sa date de disponibilité et son net. Chaque changement est inscrit au
+        journal d’audit.
       </p>
 
       <Card>
@@ -68,7 +84,13 @@ function SettingsForm({ settings, defaults }: { settings: FinanceSettings; defau
             error={errors.retentionDays?.message}
             hint={`Entre 0 et 90 jours. Par défaut : ${defaults.retentionDays}.`}
           >
-            <Input id="retentionDays" placeholder="7" inputMode="numeric" aria-invalid={Boolean(errors.retentionDays)} {...register("retentionDays")} />
+            <Input
+              id="retentionDays"
+              placeholder="7"
+              inputMode="numeric"
+              aria-invalid={Boolean(errors.retentionDays)}
+              {...register("retentionDays")}
+            />
           </Field>
           <Field
             id="minimumPayoutThreshold"
@@ -87,6 +109,7 @@ function SettingsForm({ settings, defaults }: { settings: FinanceSettings; defau
           </Field>
           <Field
             id="payoutFrequency"
+            required
             label="Fréquence de reversement"
             hint="Automatique : une demande est créée pour chaque entreprise éligible ; la double validation humaine reste obligatoire."
             className="sm:col-span-2"
@@ -118,7 +141,11 @@ function SettingsForm({ settings, defaults }: { settings: FinanceSettings; defau
           <CardTitle>Frais de transaction</CardTitle>
         </CardHeader>
         <CardContent>
-          <Field id="transactionFeeBearer" label="Frais du fournisseur de paiement supportés par">
+          <Field
+            id="transactionFeeBearer"
+            required
+            label="Frais du fournisseur de paiement supportés par"
+          >
             <Controller
               control={control}
               name="transactionFeeBearer"
@@ -142,7 +169,12 @@ function SettingsForm({ settings, defaults }: { settings: FinanceSettings; defau
       </Card>
 
       <StickyFormBar>
-        <Button type="button" variant="outline" disabled={!isDirty || update.isPending} onClick={() => reset(toFormValues(settings))}>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!isDirty || update.isPending}
+          onClick={() => reset(toFormValues(settings))}
+        >
           Annuler les modifications
         </Button>
         <Button type="submit" disabled={!isDirty || update.isPending}>
@@ -159,6 +191,13 @@ export function FinanceSettingsPage() {
   const { data, isLoading, isError, error, refetch } = useFinanceSettings();
 
   if (isLoading) return <Skeleton className="h-96 w-full" />;
-  if (isError || !data) return <ErrorBanner title="Impossible de charger les paramètres financiers." error={error} onRetry={() => void refetch()} />;
+  if (isError || !data)
+    return (
+      <ErrorBanner
+        title="Impossible de charger les paramètres financiers."
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    );
   return <SettingsForm settings={data.settings} defaults={data.defaults} />;
 }

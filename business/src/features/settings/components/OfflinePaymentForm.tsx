@@ -38,6 +38,7 @@ export function OfflinePaymentForm({ settings }: { settings: TenantSettings }) {
   useEffect(() => reset(toDefaults(settings)), [settings, reset]);
 
   const length = (watch("instructions") ?? "").length;
+  const paymentEnabled = Boolean(watch("enabled"));
 
   async function onSubmit(values: OfflinePaymentFormValues) {
     try {
@@ -70,6 +71,7 @@ export function OfflinePaymentForm({ settings }: { settings: TenantSettings }) {
           <Field
             id="offline-instructions"
             label="Instructions de paiement"
+            required={paymentEnabled}
             hint={`Texte brut, ${length}/${OFFLINE_INSTRUCTIONS_MAX_LENGTH} caractères. Le HTML est refusé.`}
             error={errors.instructions?.message}
           >

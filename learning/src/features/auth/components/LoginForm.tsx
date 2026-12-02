@@ -50,7 +50,7 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
-      <FormField id="email" label={copy.auth.email} error={errors.email?.message}>
+      <FormField id="email" required label={copy.auth.email} error={errors.email?.message}>
         <Input
           id="email"
           placeholder={copy.placeholders.email}
@@ -62,7 +62,7 @@ export function LoginForm() {
           {...register("email")}
         />
       </FormField>
-      <FormField id="password" label={copy.auth.password} error={errors.password?.message}>
+      <FormField id="password" required label={copy.auth.password} error={errors.password?.message}>
         <PasswordInput
           id="password"
           placeholder={copy.placeholders.password}
@@ -74,7 +74,10 @@ export function LoginForm() {
       </FormField>
 
       {serverError && (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+        >
           {serverError}
         </p>
       )}

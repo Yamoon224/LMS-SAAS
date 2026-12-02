@@ -52,7 +52,7 @@ export function ForgotPasswordForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-      <Field id="email" label="E-mail" error={errors.email?.message}>
+      <Field id="email" required label="E-mail" error={errors.email?.message}>
         <Input
           id="email"
           type="email"

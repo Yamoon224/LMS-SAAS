@@ -32,9 +32,9 @@ export function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <p role="alert" className="rounded border border-warning/30 bg-warning/10 p-2 text-sm">
+      <p role="alert" className="border-warning/30 bg-warning/10 rounded border p-2 text-sm">
         Lien de réinitialisation incomplet. Ouvrez le lien reçu par e-mail ou{" "}
-        <Link href="/forgot-password" className="font-medium text-brand hover:underline">
+        <Link href="/forgot-password" className="text-brand font-medium hover:underline">
           demandez-en un nouveau
         </Link>
         .
@@ -54,7 +54,7 @@ export function ResetPasswordForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-      <Field id="password" label="Nouveau mot de passe" error={errors.password?.message}>
+      <Field id="password" required label="Nouveau mot de passe" error={errors.password?.message}>
         <PasswordInput
           id="password"
           autoComplete="new-password"
@@ -63,7 +63,12 @@ export function ResetPasswordForm() {
           {...register("password")}
         />
       </Field>
-      <Field id="confirmPassword" label="Confirmer le mot de passe" error={errors.confirmPassword?.message}>
+      <Field
+        id="confirmPassword"
+        required
+        label="Confirmer le mot de passe"
+        error={errors.confirmPassword?.message}
+      >
         <PasswordInput
           id="confirmPassword"
           autoComplete="new-password"
@@ -74,7 +79,10 @@ export function ResetPasswordForm() {
       </Field>
 
       {serverError && (
-        <p role="alert" className="rounded border border-danger/30 bg-danger/10 p-2 text-sm text-danger">
+        <p
+          role="alert"
+          className="border-danger/30 bg-danger/10 text-danger rounded border p-2 text-sm"
+        >
           {serverError}{" "}
           <Link href="/forgot-password" className="font-medium underline">
             Demander un nouveau lien

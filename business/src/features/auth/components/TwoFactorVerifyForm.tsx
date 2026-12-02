@@ -55,7 +55,7 @@ export function TwoFactorVerifyForm({ onSuccess, onRestart }: TwoFactorVerifyFor
             : "Saisissez le code à 6 chiffres affiché par votre application d’authentification."}
         </p>
       </div>
-      <Field id="2fa-code" label={useRecovery ? "Code de récupération" : "Code de vérification"} error={errors.code?.message}>
+      <Field id="2fa-code" required label={useRecovery ? "Code de récupération" : "Code de vérification"} error={errors.code?.message}>
         <Input
           id="2fa-code"
           autoComplete="one-time-code"

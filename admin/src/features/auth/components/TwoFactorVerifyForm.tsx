@@ -28,7 +28,10 @@ export function TwoFactorVerifyForm({ onSuccess, onRestart }: TwoFactorVerifyFor
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<VerifyCodeValues>({ resolver: zodResolver(verifyCodeSchema), defaultValues: { code: "" } });
+  } = useForm<VerifyCodeValues>({
+    resolver: zodResolver(verifyCodeSchema),
+    defaultValues: { code: "" },
+  });
 
   async function submit(values: VerifyCodeValues) {
     setServerError(null);
@@ -49,13 +52,18 @@ export function TwoFactorVerifyForm({ onSuccess, onRestart }: TwoFactorVerifyFor
     <form onSubmit={handleSubmit(submit)} className="flex flex-col gap-4" noValidate>
       <div>
         <h2 className="text-base font-semibold">Vérification en deux étapes</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="text-muted-foreground mt-1 text-sm">
           {useRecovery
             ? "Saisissez l’un de vos codes de récupération (chacun ne sert qu’une fois)."
             : "Saisissez le code à 6 chiffres affiché par votre application d’authentification."}
         </p>
       </div>
-      <Field id="2fa-code" label={useRecovery ? "Code de récupération" : "Code de vérification"} error={errors.code?.message}>
+      <Field
+        id="2fa-code"
+        required
+        label={useRecovery ? "Code de récupération" : "Code de vérification"}
+        error={errors.code?.message}
+      >
         <Input
           id="2fa-code"
           autoComplete="one-time-code"
@@ -67,7 +75,10 @@ export function TwoFactorVerifyForm({ onSuccess, onRestart }: TwoFactorVerifyFor
         />
       </Field>
       {serverError && (
-        <p role="alert" className="rounded border border-danger/30 bg-danger/10 p-2 text-sm text-danger">
+        <p
+          role="alert"
+          className="border-danger/30 bg-danger/10 text-danger rounded border p-2 text-sm"
+        >
           {serverError}
         </p>
       )}
@@ -77,16 +88,22 @@ export function TwoFactorVerifyForm({ onSuccess, onRestart }: TwoFactorVerifyFor
       </Button>
       <button
         type="button"
-        className="text-center text-sm text-muted-foreground hover:text-brand"
+        className="text-muted-foreground hover:text-brand text-center text-sm"
         onClick={() => {
           setUseRecovery((value) => !value);
           reset({ code: "" });
           setServerError(null);
         }}
       >
-        {useRecovery ? "Utiliser l’application d’authentification" : "Utiliser un code de récupération"}
+        {useRecovery
+          ? "Utiliser l’application d’authentification"
+          : "Utiliser un code de récupération"}
       </button>
-      <button type="button" className="text-center text-sm text-muted-foreground hover:text-brand" onClick={onRestart}>
+      <button
+        type="button"
+        className="text-muted-foreground hover:text-brand text-center text-sm"
+        onClick={onRestart}
+      >
         Retour à la connexion
       </button>
     </form>

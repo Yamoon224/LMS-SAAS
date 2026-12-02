@@ -99,7 +99,7 @@ export function InviteLearnerDialog() {
             <Field id="learner-phone" label="Téléphone" hint="Facultatif, format international." error={errors.phone?.message}>
               <Input id="learner-phone" type="tel" placeholder="+2250700000000" {...register("phone")} />
             </Field>
-            <Field id="learner-locale" label="Langue">
+            <Field id="learner-locale" label="Langue" required>
               <Controller
                 control={control}
                 name="locale"

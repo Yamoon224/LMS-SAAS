@@ -80,7 +80,9 @@ export function ReplayUrlDialog({ initialUrl, onSave, open: controlledOpen, onOp
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="replayUrl">URL du replay</Label>
+            <Label htmlFor="replayUrl" required>
+              URL du replay
+            </Label>
             <Input id="replayUrl" placeholder="https://" aria-invalid={Boolean(errors.replayUrl)} {...register("replayUrl")} />
             {errors.replayUrl && <p className="text-xs text-danger">{errors.replayUrl.message}</p>}
           </div>

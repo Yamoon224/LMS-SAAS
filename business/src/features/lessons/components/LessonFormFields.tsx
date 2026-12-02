@@ -92,7 +92,9 @@ function ContentField({ form }: { form: Form }) {
   if (resourceType === "LINK") {
     return (
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="lesson-storage-url">Adresse du lien (https)</Label>
+        <Label htmlFor="lesson-storage-url" required>
+          Adresse du lien (https)
+        </Label>
         <Input id="lesson-storage-url" type="url" placeholder="https://…" {...register("storageUrl")} />
         {formState.errors.storageUrl && <p className="text-xs text-danger">{formState.errors.storageUrl.message}</p>}
       </div>
@@ -115,14 +117,18 @@ export function LessonFormFields({ form, lockType }: LessonFormFieldsProps) {
   return (
     <>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="lesson-title">Titre</Label>
+        <Label htmlFor="lesson-title" required>
+          Titre
+        </Label>
         <Input id="lesson-title" placeholder="Leçon 1 - Présentation" {...register("title")} />
         {formState.errors.title && <p className="text-xs text-danger">{formState.errors.title.message}</p>}
       </div>
 
       {!lockType && (
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="lesson-type">Type de contenu</Label>
+          <Label htmlFor="lesson-type" required>
+            Type de contenu
+          </Label>
           <Select value={resourceType} onValueChange={(value) => setValue("resourceType", value as CreateLessonValues["resourceType"])}>
             <SelectTrigger id="lesson-type">
               <SelectValue />

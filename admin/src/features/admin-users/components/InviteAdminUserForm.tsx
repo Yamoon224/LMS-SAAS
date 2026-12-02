@@ -14,7 +14,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, StickyFormBar } from "@/components/ui/form-bar";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 
 const LOCALES = [
@@ -51,22 +57,49 @@ export function InviteAdminUserForm() {
       <Card>
         <CardHeader>
           <CardTitle>Compte administrateur plateforme</CardTitle>
-          <p className="text-sm text-muted-foreground">Un lien d’activation est envoyé par e-mail.</p>
+          <p className="text-muted-foreground text-sm">
+            Un lien d’activation est envoyé par e-mail.
+          </p>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field id="email" label="E-mail" required error={errors.email?.message} className="sm:col-span-2">
-            <Input id="email" type="email" autoComplete="off" placeholder="admin@plateforme.com" aria-invalid={Boolean(errors.email)} {...register("email")} />
+          <Field
+            id="email"
+            label="E-mail"
+            required
+            error={errors.email?.message}
+            className="sm:col-span-2"
+          >
+            <Input
+              id="email"
+              type="email"
+              autoComplete="off"
+              placeholder="admin@plateforme.com"
+              aria-invalid={Boolean(errors.email)}
+              {...register("email")}
+            />
           </Field>
           <Field id="firstName" label="Prénom" required error={errors.firstName?.message}>
-            <Input id="firstName" autoComplete="off" placeholder="Awa" aria-invalid={Boolean(errors.firstName)} {...register("firstName")} />
+            <Input
+              id="firstName"
+              autoComplete="off"
+              placeholder="Awa"
+              aria-invalid={Boolean(errors.firstName)}
+              {...register("firstName")}
+            />
           </Field>
           <Field id="lastName" label="Nom" required error={errors.lastName?.message}>
-            <Input id="lastName" autoComplete="off" placeholder="Kouassi" aria-invalid={Boolean(errors.lastName)} {...register("lastName")} />
+            <Input
+              id="lastName"
+              autoComplete="off"
+              placeholder="Kouassi"
+              aria-invalid={Boolean(errors.lastName)}
+              {...register("lastName")}
+            />
           </Field>
           <Field id="phone" label="Téléphone" hint="Facultatif, format international.">
             <Input id="phone" type="tel" placeholder="+2250700000000" {...register("phone")} />
           </Field>
-          <Field id="locale" label="Langue" error={errors.locale?.message}>
+          <Field id="locale" required label="Langue" error={errors.locale?.message}>
             <Controller
               control={control}
               name="locale"
@@ -98,7 +131,9 @@ export function InviteAdminUserForm() {
             <Controller
               control={control}
               name="roleIds"
-              render={({ field }) => <RoleCheckboxList selectedRoleIds={field.value} onChange={field.onChange} />}
+              render={({ field }) => (
+                <RoleCheckboxList selectedRoleIds={field.value} onChange={field.onChange} />
+              )}
             />
           </Field>
         </CardContent>

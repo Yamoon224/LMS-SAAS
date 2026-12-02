@@ -59,7 +59,9 @@ export function CreateModuleDialog({ courseId }: { courseId: string }) {
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="module-title">Titre</Label>
+            <Label htmlFor="module-title" required>
+              Titre
+            </Label>
             <Input id="module-title" placeholder="Module 1 - Les bases" {...register("title")} />
             {errors.title && <p className="text-xs text-danger">{errors.title.message}</p>}
           </div>

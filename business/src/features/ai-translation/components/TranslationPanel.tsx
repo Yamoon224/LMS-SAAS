@@ -81,7 +81,9 @@ function EstimateStep({ courseId }: { courseId: string }) {
     <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-4">
       <form onSubmit={handleSubmit(onEstimate)} className="flex flex-wrap items-end gap-3" noValidate>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="targetLocale">Langue cible</Label>
+          <Label htmlFor="targetLocale" required>
+            Langue cible
+          </Label>
           <TargetLocaleSelect registration={register("targetLocale")} invalid={Boolean(errors.targetLocale)} />
           {errors.targetLocale && <p className="text-xs text-danger">{errors.targetLocale.message}</p>}
         </div>
@@ -178,7 +180,7 @@ export function TranslationPanel() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <Label>Formation à traduire</Label>
+        <Label required>Formation à traduire</Label>
         <CourseSelect value={courseId} onChange={setCourseId} className="w-full sm:w-80" />
       </div>
 

@@ -94,7 +94,9 @@ export function RevokeCertificateDialog({
             vérification publique.
           </p>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="reason">Motif de la révocation</Label>
+            <Label htmlFor="reason" required>
+              Motif de la révocation
+            </Label>
             <Textarea id="reason" rows={3} placeholder="Ex. : certificat délivré par erreur." aria-invalid={Boolean(errors.reason)} {...register("reason")} />
             {errors.reason && <p className="text-xs text-danger">{errors.reason.message}</p>}
           </div>

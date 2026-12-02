@@ -44,7 +44,9 @@ export function LegalAcceptanceGate({ authenticated }: { authenticated: boolean 
     } catch (error) {
       const changed = error instanceof ApiError && error.code === "VERSION_DOCUMENT_LEGAL_PERIMEE";
       setChecked(false);
-      toast.error(changed ? copy.legal.gateVersionChanged : (errorDetail(error) ?? copy.legal.gateFailed));
+      toast.error(
+        changed ? copy.legal.gateVersionChanged : (errorDetail(error) ?? copy.legal.gateFailed),
+      );
     }
   }
 
@@ -55,18 +57,23 @@ export function LegalAcceptanceGate({ authenticated }: { authenticated: boolean 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4">
+    <div className="bg-ink/60 fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="legal-gate-title"
-        className="flex max-h-full w-full max-w-lg flex-col gap-5 overflow-y-auto rounded-md bg-card p-6 shadow-lift"
+        className="bg-card shadow-lift flex max-h-full w-full max-w-lg flex-col gap-5 overflow-y-auto rounded-md p-6"
       >
         <div>
-          <h2 id="legal-gate-title" ref={headingRef} tabIndex={-1} className="text-xl font-bold outline-none">
+          <h2
+            id="legal-gate-title"
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-xl font-bold outline-none"
+          >
             {copy.legal.gateTitle}
           </h2>
-          <p className="mt-2 text-sm text-subtle">{copy.legal.gateIntro}</p>
+          <p className="text-subtle mt-2 text-sm">{copy.legal.gateIntro}</p>
         </div>
 
         <ul className="flex flex-col gap-2">
@@ -76,7 +83,7 @@ export function LegalAcceptanceGate({ authenticated }: { authenticated: boolean 
                 href={legalHref(document.type)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-[44px] items-center rounded-lg border border-line px-3 text-sm font-medium text-primary hover:bg-primary/5"
+                className="border-line text-primary hover:bg-primary/5 flex min-h-[44px] items-center rounded-lg border px-3 text-sm font-medium"
               >
                 {copy.legal.gateRead(document.title, document.version)}
                 <span className="sr-only"> - {copy.legal.gateOpenHint}</span>
@@ -90,20 +97,30 @@ export function LegalAcceptanceGate({ authenticated }: { authenticated: boolean 
             type="checkbox"
             checked={checked}
             onChange={(event) => setChecked(event.target.checked)}
-            className="mt-1 h-5 w-5 shrink-0 accent-primary"
+            className="accent-primary mt-1 h-5 w-5 shrink-0"
           />
-          <span>{copy.legal.gateCheckbox}</span>
+          <span>
+            {copy.legal.gateCheckbox}
+            <span aria-hidden="true" className="ms-0.5 text-red-600">
+              *
+            </span>
+          </span>
         </label>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <Button type="button" size="lg" disabled={!checked || accept.isPending} onClick={() => void onAccept()}>
+          <Button
+            type="button"
+            size="lg"
+            disabled={!checked || accept.isPending}
+            onClick={() => void onAccept()}
+          >
             {accept.isPending && <Spinner />}
             {copy.legal.gateAccept}
           </Button>
           <button
             type="button"
             onClick={() => void onLogout()}
-            className="min-h-[44px] text-sm text-subtle hover:text-ink hover:underline"
+            className="text-subtle hover:text-ink min-h-[44px] text-sm hover:underline"
           >
             {copy.legal.gateLogout}
           </button>

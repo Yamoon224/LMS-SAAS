@@ -21,7 +21,12 @@ interface CopyContext {
 
 const COPY: Record<
   TenantUserActionKind,
-  { title: (c: CopyContext) => string; description: (c: CopyContext) => string; confirm: string; destructive: boolean }
+  {
+    title: (c: CopyContext) => string;
+    description: (c: CopyContext) => string;
+    confirm: string;
+    destructive: boolean;
+  }
 > = {
   suspend: {
     title: ({ user }) => `Suspendre ${user.fullName} ?`,
@@ -87,7 +92,10 @@ export function TenantUserActionDialog({
 
   const copy = pending ? COPY[pending.kind] : null;
   const context: CopyContext | null = pending
-    ? { user: pending.user, lastActiveOwner: isOwner(pending.user) && activeOwnersCount(users) <= 1 }
+    ? {
+        user: pending.user,
+        lastActiveOwner: isOwner(pending.user) && activeOwnersCount(users) <= 1,
+      }
     : null;
   const needsAck = pending?.kind === "transferOwnership";
 
@@ -110,7 +118,12 @@ export function TenantUserActionDialog({
             checked={acknowledged}
             onChange={(event) => setAcknowledged(event.target.checked)}
           />
-          <label htmlFor="ownership-transfer-ack">Je confirme ce transfert de propriété.</label>
+          <label htmlFor="ownership-transfer-ack">
+            Je confirme ce transfert de propriété.
+            <span aria-hidden="true" className="ms-0.5 text-red-600">
+              *
+            </span>
+          </label>
         </div>
       )}
     </ConfirmDialog>

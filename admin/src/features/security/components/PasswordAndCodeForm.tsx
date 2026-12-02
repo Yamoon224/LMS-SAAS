@@ -20,23 +20,60 @@ interface PasswordAndCodeFormProps {
 }
 
 /** Confirmation d'une action sensible : mot de passe actuel + code (TOTP ou de récupération). */
-export function PasswordAndCodeForm({ submitLabel, destructive, isPending, onSubmit, onCancel }: PasswordAndCodeFormProps) {
+export function PasswordAndCodeForm({
+  submitLabel,
+  destructive,
+  isPending,
+  onSubmit,
+  onCancel,
+}: PasswordAndCodeFormProps) {
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<PasswordAndCodeValues>({ resolver: zodResolver(passwordAndCodeSchema), defaultValues: { password: "", code: "" } });
+  } = useForm<PasswordAndCodeValues>({
+    resolver: zodResolver(passwordAndCodeSchema),
+    defaultValues: { password: "", code: "" },
+  });
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-      <Field id="sec-password" label="Mot de passe actuel" error={errors.password?.message}>
-        <PasswordInput id="sec-password" autoComplete="current-password" placeholder="••••••••" aria-invalid={Boolean(errors.password)} {...register("password")} />
+      <Field
+        id="sec-password"
+        required
+        label="Mot de passe actuel"
+        error={errors.password?.message}
+      >
+        <PasswordInput
+          id="sec-password"
+          autoComplete="current-password"
+          placeholder="••••••••"
+          aria-invalid={Boolean(errors.password)}
+          {...register("password")}
+        />
       </Field>
-      <Field id="sec-code" label="Code de vérification" hint="Code à 6 chiffres, ou code de récupération." error={errors.code?.message}>
-        <Input id="sec-code" placeholder="123456" autoComplete="one-time-code" maxLength={12} aria-invalid={Boolean(errors.code)} {...register("code")} />
+      <Field
+        id="sec-code"
+        required
+        label="Code de vérification"
+        hint="Code à 6 chiffres, ou code de récupération."
+        error={errors.code?.message}
+      >
+        <Input
+          id="sec-code"
+          placeholder="123456"
+          autoComplete="one-time-code"
+          maxLength={12}
+          aria-invalid={Boolean(errors.code)}
+          {...register("code")}
+        />
       </Field>
       <div className="flex flex-col gap-2 sm:flex-row-reverse">
-        <Button type="submit" variant={destructive ? "destructive" : "default"} disabled={isPending}>
+        <Button
+          type="submit"
+          variant={destructive ? "destructive" : "default"}
+          disabled={isPending}
+        >
           {isPending && <Spinner />}
           {submitLabel}
         </Button>

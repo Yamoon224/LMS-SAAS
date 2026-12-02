@@ -54,7 +54,7 @@ export function ResetPasswordForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-      <Field id="password" label="Nouveau mot de passe" error={errors.password?.message}>
+      <Field id="password" required label="Nouveau mot de passe" error={errors.password?.message}>
         <PasswordInput
           id="password"
           placeholder="••••••••"
@@ -63,7 +63,7 @@ export function ResetPasswordForm() {
           {...register("password")}
         />
       </Field>
-      <Field id="confirmPassword" label="Confirmer le mot de passe" error={errors.confirmPassword?.message}>
+      <Field id="confirmPassword" required label="Confirmer le mot de passe" error={errors.confirmPassword?.message}>
         <PasswordInput
           id="confirmPassword"
           placeholder="••••••••"

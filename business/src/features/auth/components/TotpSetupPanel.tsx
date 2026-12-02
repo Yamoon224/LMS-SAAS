@@ -53,7 +53,7 @@ export function TotpSetupPanel({ setup, onConfirm, onCancel }: TotpSetupPanelPro
           {groupSecret(setup.secret)}
         </code>
       </div>
-      <Field id="totp-code" label="Code de vérification" error={errors.code?.message}>
+      <Field id="totp-code" required label="Code de vérification" error={errors.code?.message}>
         <Input
           id="totp-code"
           inputMode="numeric"

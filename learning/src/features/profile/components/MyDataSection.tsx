@@ -75,6 +75,9 @@ function DeleteAccountPanel({ onCancel }: { onCancel: () => void }) {
       <div>
         <label htmlFor="delete-password" className="mb-1 block text-sm font-medium">
           {copy.password}
+          <span aria-hidden="true" className="ms-0.5 text-red-600">
+            *
+          </span>
         </label>
         <PasswordInput
           id="delete-password"
@@ -116,7 +119,9 @@ export function MyDataSection() {
       downloadJson(await fetchMyDataExport());
     } catch (error) {
       toast.error(
-        error instanceof ApiError && error.status === 429 ? copy.tooManyRequests : copy.exportFailed,
+        error instanceof ApiError && error.status === 429
+          ? copy.tooManyRequests
+          : copy.exportFailed,
       );
     } finally {
       setExporting(false);
@@ -124,16 +129,22 @@ export function MyDataSection() {
   }
 
   return (
-    <section aria-labelledby="my-data-title" className="mt-10 max-w-xl border-t border-line pt-8">
+    <section aria-labelledby="my-data-title" className="border-line mt-10 max-w-xl border-t pt-8">
       <h2 id="my-data-title" className="text-xl font-semibold">
         {copy.title}
       </h2>
-      <p className="mt-1 text-sm text-subtle">{copy.intro}</p>
+      <p className="text-subtle mt-1 text-sm">{copy.intro}</p>
 
       <div className="mt-6">
         <h3 className="text-base font-medium">{copy.exportTitle}</h3>
-        <p className="mt-1 text-sm text-subtle">{copy.exportHint}</p>
-        <Button type="button" variant="outline" className="mt-3" onClick={() => void handleExport()} disabled={exporting}>
+        <p className="text-subtle mt-1 text-sm">{copy.exportHint}</p>
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-3"
+          onClick={() => void handleExport()}
+          disabled={exporting}
+        >
           {exporting && <Spinner />}
           {copy.exportButton}
         </Button>
@@ -141,7 +152,7 @@ export function MyDataSection() {
 
       <div className="mt-8">
         <h3 className="text-base font-medium text-red-800">{copy.deleteTitle}</h3>
-        <p className="mt-1 text-sm text-subtle">{copy.deleteWarning}</p>
+        <p className="text-subtle mt-1 text-sm">{copy.deleteWarning}</p>
         {confirming ? (
           <DeleteAccountPanel onCancel={() => setConfirming(false)} />
         ) : (

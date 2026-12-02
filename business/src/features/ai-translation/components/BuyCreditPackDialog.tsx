@@ -97,7 +97,9 @@ export function BuyCreditPackDialog({ pack }: { pack: CreditPack }) {
             </p>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="method">Moyen de paiement</Label>
+              <Label htmlFor="method" required>
+                Moyen de paiement
+              </Label>
               <Controller
                 control={control}
                 name="method"

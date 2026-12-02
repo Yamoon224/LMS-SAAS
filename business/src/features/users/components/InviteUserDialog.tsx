@@ -85,7 +85,7 @@ export function InviteUserDialog() {
             <Field id="invite-phone" label="Téléphone" hint="Facultatif, format international.">
               <Input id="invite-phone" type="tel" placeholder="+2250700000000" {...register("phone")} />
             </Field>
-            <Field id="invite-locale" label="Langue">
+            <Field id="invite-locale" label="Langue" required>
               <Controller
                 control={control}
                 name="locale"

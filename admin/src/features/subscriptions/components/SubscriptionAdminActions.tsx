@@ -5,7 +5,12 @@ import { CalendarPlus, Gift, Percent, X } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
-import { useApplyDiscount, useExtendSubscription, useOfferPlan, useRemoveDiscount } from "../hooks/useAdminSubscriptionActions";
+import {
+  useApplyDiscount,
+  useExtendSubscription,
+  useOfferPlan,
+  useRemoveDiscount,
+} from "../hooks/useAdminSubscriptionActions";
 import {
   buildDiscountPayload,
   buildExtendPayload,
@@ -13,7 +18,11 @@ import {
   extendSubscriptionSchema,
   offerPlanSchema,
 } from "../schemas/admin-subscription.schema";
-import type { DiscountValues, ExtendSubscriptionValues, OfferPlanValues } from "../schemas/admin-subscription.schema";
+import type {
+  DiscountValues,
+  ExtendSubscriptionValues,
+  OfferPlanValues,
+} from "../schemas/admin-subscription.schema";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -27,7 +36,13 @@ import {
 } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/form-bar";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { usePlans } from "@/features/plans/hooks/usePlans";
@@ -46,7 +61,13 @@ interface Props {
 }
 
 /** ADM-09 : prolonger, remiser, offrir un plan, retirer la remise (chaque action est journalisée côté serveur). */
-export function SubscriptionAdminActions({ tenantId, tenantName, hasActiveSubscription, hasDiscount, isComplimentary }: Props) {
+export function SubscriptionAdminActions({
+  tenantId,
+  tenantName,
+  hasActiveSubscription,
+  hasDiscount,
+  isComplimentary,
+}: Props) {
   const [open, setOpen] = useState<DialogKind>(null);
   const removeDiscount = useRemoveDiscount(tenantId);
   const close = () => setOpen(null);
@@ -70,7 +91,8 @@ export function SubscriptionAdminActions({ tenantId, tenantName, hasActiveSubscr
         )}
         {hasActiveSubscription && !isComplimentary && (
           <Button variant="outline" size="sm" onClick={() => setOpen("discount")}>
-            <Percent className="h-4 w-4" /> {hasDiscount ? "Modifier la remise" : "Appliquer une remise"}
+            <Percent className="h-4 w-4" />{" "}
+            {hasDiscount ? "Modifier la remise" : "Appliquer une remise"}
           </Button>
         )}
         {hasDiscount && (
@@ -83,9 +105,24 @@ export function SubscriptionAdminActions({ tenantId, tenantName, hasActiveSubscr
         </Button>
       </div>
 
-      <ExtendDialog tenantId={tenantId} tenantName={tenantName} open={open === "extend"} onClose={close} />
-      <DiscountDialog tenantId={tenantId} tenantName={tenantName} open={open === "discount"} onClose={close} />
-      <OfferDialog tenantId={tenantId} tenantName={tenantName} open={open === "offer"} onClose={close} />
+      <ExtendDialog
+        tenantId={tenantId}
+        tenantName={tenantName}
+        open={open === "extend"}
+        onClose={close}
+      />
+      <DiscountDialog
+        tenantId={tenantId}
+        tenantName={tenantName}
+        open={open === "discount"}
+        onClose={close}
+      />
+      <OfferDialog
+        tenantId={tenantId}
+        tenantName={tenantName}
+        open={open === "offer"}
+        onClose={close}
+      />
       <ConfirmDialog
         open={open === "removeDiscount"}
         onOpenChange={(next) => !next && close()}
@@ -137,12 +174,13 @@ function ExtendDialog({ tenantId, tenantName, open, onClose }: DialogProps) {
         <DialogHeader>
           <DialogTitle>Prolonger l’abonnement de {tenantName}</DialogTitle>
           <DialogDescription>
-            Repousse l’échéance de la période en cours sans facturation. Le renouvellement automatique est conservé ;
-            une période de grâce prend fin. Le Propriétaire est prévenu par notification.
+            Repousse l’échéance de la période en cours sans facturation. Le renouvellement
+            automatique est conservé ; une période de grâce prend fin. Le Propriétaire est prévenu
+            par notification.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-          <Field id="extend-mode" label="Prolonger de">
+          <Field id="extend-mode" required label="Prolonger de">
             <Controller
               control={control}
               name="mode"
@@ -161,10 +199,22 @@ function ExtendDialog({ tenantId, tenantName, open, onClose }: DialogProps) {
           </Field>
           {mode === "days" ? (
             <Field id="extend-days" label="Nombre de jours" required error={errors.days?.message}>
-              <Input id="extend-days" type="number" inputMode="numeric" min={1} max={366} {...register("days")} />
+              <Input
+                id="extend-days"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={366}
+                {...register("days")}
+              />
             </Field>
           ) : (
-            <Field id="extend-until" label="Nouvelle échéance" required error={errors.until?.message}>
+            <Field
+              id="extend-until"
+              label="Nouvelle échéance"
+              required
+              error={errors.until?.message}
+            >
               <Input id="extend-until" type="date" {...register("until")} />
             </Field>
           )}
@@ -216,13 +266,14 @@ function DiscountDialog({ tenantId, tenantName, open, onClose }: DialogProps) {
         <DialogHeader>
           <DialogTitle>Appliquer une remise à {tenantName}</DialogTitle>
           <DialogDescription>
-            S’applique aux prochains renouvellements et au prorata d’un changement de plan, pour le nombre de périodes
-            choisi. Remplace la remise en cours. Le Propriétaire est prévenu par notification.
+            S’applique aux prochains renouvellements et au prorata d’un changement de plan, pour le
+            nombre de périodes choisi. Remplace la remise en cours. Le Propriétaire est prévenu par
+            notification.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field id="discount-kind" label="Type de remise">
+            <Field id="discount-kind" required label="Type de remise">
               <Controller
                 control={control}
                 name="kind"
@@ -245,11 +296,29 @@ function DiscountDialog({ tenantId, tenantName, open, onClose }: DialogProps) {
               required
               error={errors.value?.message}
             >
-              <Input id="discount-value" type="number" inputMode="numeric" min={1} {...register("value")} />
+              <Input
+                id="discount-value"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                {...register("value")}
+              />
             </Field>
           </div>
-          <Field id="discount-periods" label="Durée (périodes de facturation)" required error={errors.periods?.message}>
-            <Input id="discount-periods" type="number" inputMode="numeric" min={1} max={36} {...register("periods")} />
+          <Field
+            id="discount-periods"
+            label="Durée (périodes de facturation)"
+            required
+            error={errors.periods?.message}
+          >
+            <Input
+              id="discount-periods"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={36}
+              {...register("periods")}
+            />
           </Field>
           <Field id="discount-reason" label="Motif (facultatif)" error={errors.reason?.message}>
             <Textarea id="discount-reason" rows={2} {...register("reason")} />
@@ -288,7 +357,10 @@ function OfferDialog({ tenantId, tenantName, open, onClose }: DialogProps) {
     .flatMap((plan) =>
       plan.prices
         .filter((price) => price.isActive)
-        .map((price) => ({ id: price.id, label: `${plan.name} - ${BILLING_PERIOD_LABELS[price.period]} (${formatAmount(price.amount, price.currency)})` })),
+        .map((price) => ({
+          id: price.id,
+          label: `${plan.name} - ${BILLING_PERIOD_LABELS[price.period]} (${formatAmount(price.amount, price.currency)})`,
+        })),
     );
 
   async function onSubmit(values: OfferPlanValues) {
@@ -307,17 +379,18 @@ function OfferDialog({ tenantId, tenantName, open, onClose }: DialogProps) {
         <DialogHeader>
           <DialogTitle>Offrir un plan à {tenantName}</DialogTitle>
           <DialogDescription>
-            Le plan est actif sans paiement pour la durée choisie, sans renouvellement automatique : il prend fin à
-            l’échéance et l’entreprise doit alors choisir un plan. Remplace le plan actuel (la période déjà payée est
-            conservée si elle est plus longue). Le motif est conservé dans le journal d’audit.
+            Le plan est actif sans paiement pour la durée choisie, sans renouvellement automatique :
+            il prend fin à l’échéance et l’entreprise doit alors choisir un plan. Remplace le plan
+            actuel (la période déjà payée est conservée si elle est plus longue). Le motif est
+            conservé dans le journal d’audit.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
           <Field id="offer-price" label="Plan et prix" required error={errors.planPriceId?.message}>
             {isLoading ? (
-              <p className="text-sm text-muted-foreground">Chargement des plans…</p>
+              <p className="text-muted-foreground text-sm">Chargement des plans…</p>
             ) : isError || prices.length === 0 ? (
-              <p className="text-sm text-danger">Aucun plan disponible.</p>
+              <p className="text-danger text-sm">Aucun plan disponible.</p>
             ) : (
               <Controller
                 control={control}
@@ -339,11 +412,28 @@ function OfferDialog({ tenantId, tenantName, open, onClose }: DialogProps) {
               />
             )}
           </Field>
-          <Field id="offer-days" label="Durée offerte (jours)" required error={errors.days?.message}>
-            <Input id="offer-days" type="number" inputMode="numeric" min={1} max={3650} {...register("days")} />
+          <Field
+            id="offer-days"
+            label="Durée offerte (jours)"
+            required
+            error={errors.days?.message}
+          >
+            <Input
+              id="offer-days"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={3650}
+              {...register("days")}
+            />
           </Field>
           <Field id="offer-reason" label="Motif" required error={errors.reason?.message}>
-            <Textarea id="offer-reason" rows={2} placeholder="Ex. partenariat, geste commercial, pilote" {...register("reason")} />
+            <Textarea
+              id="offer-reason"
+              rows={2}
+              placeholder="Ex. partenariat, geste commercial, pilote"
+              {...register("reason")}
+            />
           </Field>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>

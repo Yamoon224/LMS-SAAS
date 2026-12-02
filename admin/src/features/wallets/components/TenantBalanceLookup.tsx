@@ -15,7 +15,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field } from "@/components/ui/form-bar";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { StatCard } from "@/components/ui/stat-card";
 import { useTenants } from "@/features/tenants/hooks/useTenants";
 import { formatAmount } from "@/lib/format";
@@ -35,10 +41,13 @@ export function TenantBalanceLookup() {
     defaultValues: { tenantId: "" },
   });
 
-  const { data: balance, isFetching, isError, error, refetch } = useTenantBalance(
-    lookupTenantId ?? "",
-    lookupTenantId !== null,
-  );
+  const {
+    data: balance,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useTenantBalance(lookupTenantId ?? "", lookupTenantId !== null);
 
   return (
     <Card>
@@ -51,7 +60,7 @@ export function TenantBalanceLookup() {
           className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
           noValidate
         >
-          <Field id="balance-tenant" label="Entreprise" error={errors.tenantId?.message}>
+          <Field id="balance-tenant" required label="Entreprise" error={errors.tenantId?.message}>
             {tenants && tenants.length > 0 ? (
               <Controller
                 control={control}
@@ -72,7 +81,11 @@ export function TenantBalanceLookup() {
                 )}
               />
             ) : (
-              <Input id="balance-tenant" placeholder="Identifiant de l’entreprise" {...register("tenantId")} />
+              <Input
+                id="balance-tenant"
+                placeholder="Identifiant de l’entreprise"
+                {...register("tenantId")}
+              />
             )}
           </Field>
           <Button type="submit" disabled={isFetching}>

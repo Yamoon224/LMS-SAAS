@@ -17,8 +17,8 @@ vi.mock("../api/auth.api", () => ({ login: (...args: unknown[]) => loginMock(...
 import { LoginForm } from "./LoginForm";
 
 async function fill(user: ReturnType<typeof userEvent.setup>, email: string, password: string) {
-  if (email) await user.type(screen.getByLabelText("E-mail"), email);
-  if (password) await user.type(screen.getByLabelText("Mot de passe"), password);
+  if (email) await user.type(screen.getByLabelText(/^E-mail/), email);
+  if (password) await user.type(screen.getByLabelText(/^Mot de passe/), password);
   await user.click(screen.getByRole("button", { name: /Se connecter/ }));
 }
 
@@ -61,7 +61,10 @@ describe("LoginForm", () => {
     await fill(user, "admin@example.com", "ChangeMe123!");
     await waitFor(() => expect(push).toHaveBeenCalledWith("/tenants"));
     expect(refresh).toHaveBeenCalled();
-    expect(loginMock).toHaveBeenCalledWith({ email: "admin@example.com", password: "ChangeMe123!" });
+    expect(loginMock).toHaveBeenCalledWith({
+      email: "admin@example.com",
+      password: "ChangeMe123!",
+    });
   });
 
   it("désactive le bouton pendant l'envoi", async () => {
@@ -70,7 +73,9 @@ describe("LoginForm", () => {
     const user = userEvent.setup();
     render(<LoginForm />);
     await fill(user, "admin@example.com", "ChangeMe123!");
-    await waitFor(() => expect(screen.getByRole("button", { name: /Se connecter/ })).toBeDisabled());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Se connecter/ })).toBeDisabled(),
+    );
     resolve("done");
   });
 });

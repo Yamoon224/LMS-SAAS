@@ -92,19 +92,25 @@ export function ScheduleLiveSessionDialog({ courseId, onSchedule }: ScheduleLive
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="live-title">Titre</Label>
+            <Label htmlFor="live-title" required>
+              Titre
+            </Label>
             <Input id="live-title" placeholder="Session de questions-réponses" {...register("title")} />
             {errors.title && <p className="text-xs text-danger">{errors.title.message}</p>}
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="live-start">Début</Label>
+              <Label htmlFor="live-start" required>
+                Début
+              </Label>
               <Input id="live-start" type="datetime-local" {...register("startAt")} />
               {errors.startAt && <p className="text-xs text-danger">{errors.startAt.message}</p>}
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="live-duration">Durée (minutes)</Label>
+              <Label htmlFor="live-duration" required>
+                Durée (minutes)
+              </Label>
               <Input id="live-duration" placeholder="Ex. : 60" type="number" min={1} {...register("durationMinutes")} />
               {errors.durationMinutes && <p className="text-xs text-danger">{errors.durationMinutes.message}</p>}
             </div>
@@ -112,7 +118,9 @@ export function ScheduleLiveSessionDialog({ courseId, onSchedule }: ScheduleLive
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="live-timezone">Fuseau horaire</Label>
+              <Label htmlFor="live-timezone" required>
+                Fuseau horaire
+              </Label>
               <Input id="live-timezone" placeholder="Africa/Abidjan" {...register("timezone")} />
               {errors.timezone && <p className="text-xs text-danger">{errors.timezone.message}</p>}
             </div>

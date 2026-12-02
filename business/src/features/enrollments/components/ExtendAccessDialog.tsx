@@ -66,7 +66,9 @@ export function ExtendAccessDialog({ isPending, onExtend }: ExtendAccessDialogPr
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="additionalDays">Jours supplémentaires</Label>
+            <Label htmlFor="additionalDays" required>
+              Jours supplémentaires
+            </Label>
             <Input id="additionalDays" placeholder="Ex. : 30" type="number" min={1} {...register("additionalDays")} />
             {errors.additionalDays && (
               <p className="text-xs text-danger">{errors.additionalDays.message}</p>
