@@ -17,12 +17,12 @@ export function clampQuestionCount(kind: QuestionGenerationKind, value: number):
   return Math.min(max, Math.max(min, Math.trunc(value)));
 }
 
-/** L'examen est toujours remplacé ; le quiz l'est seulement si l'utilisateur le demande. */
+/** Quiz comme examen : les questions existantes ne sont remplacées que si l'utilisateur le demande. */
 export function replacesExisting(
-  kind: QuestionGenerationKind,
+  _kind: QuestionGenerationKind,
   mode: QuestionGenerationMode,
 ): boolean {
-  return kind === "exam" || mode === "replace";
+  return mode === "replace";
 }
 
 /** Le bouton « Générer » est actif seulement si la confirmation de remplacement (le cas échéant) est cochée. */

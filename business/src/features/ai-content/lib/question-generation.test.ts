@@ -25,12 +25,14 @@ describe("question-generation", () => {
   it("exige une confirmation uniquement quand des questions sont remplacées", () => {
     expect(replacesExisting("quiz", "append")).toBe(false);
     expect(replacesExisting("quiz", "replace")).toBe(true);
-    expect(replacesExisting("exam", "append")).toBe(true);
+    expect(replacesExisting("exam", "append")).toBe(false);
+    expect(replacesExisting("exam", "replace")).toBe(true);
     expect(canSubmitGeneration("quiz", "append", false)).toBe(true);
     expect(canSubmitGeneration("quiz", "replace", false)).toBe(false);
     expect(canSubmitGeneration("quiz", "replace", true)).toBe(true);
-    expect(canSubmitGeneration("exam", "append", false)).toBe(false);
-    expect(canSubmitGeneration("exam", "append", true)).toBe(true);
+    expect(canSubmitGeneration("exam", "append", false)).toBe(true);
+    expect(canSubmitGeneration("exam", "replace", false)).toBe(false);
+    expect(canSubmitGeneration("exam", "replace", true)).toBe(true);
   });
 
   it("accorde le message de réussite et rappelle la relecture", () => {

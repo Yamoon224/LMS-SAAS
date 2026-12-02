@@ -54,7 +54,7 @@ function build(
         lessons: [{ title: "L", text: "t" }],
       })),
     }),
-    replaceExam: jest.fn().mockResolvedValue({ examId: "e1", questions: 2 }),
+    saveExamQuestions: jest.fn().mockResolvedValue({ examId: "e1", questions: 2 }),
     readModuleDigest: jest.fn().mockResolvedValue({ title: "M", lessons: [] }),
     quizHasAttempts: jest.fn().mockResolvedValue(false),
     examHasAttempts: jest.fn().mockResolvedValue(options.examHasAttempts ?? false),
@@ -183,7 +183,7 @@ describe("GenerateExamUseCase", () => {
       ctx.repository,
     ).execute({ courseId: "c1", tenantId: "t1", questionsCount: 6 });
     expect(result).toEqual({ examId: "e1", questions: 2 });
-    expect(ctx.repository.replaceExam.mock.calls[0]?.[1]).toHaveLength(6);
+    expect(ctx.repository.saveExamQuestions.mock.calls[0]?.[1]).toHaveLength(6);
     expect(ctx.generator.generate.mock.calls[0]?.[0].user).toContain("Module 1 : M");
   });
 
@@ -195,7 +195,7 @@ describe("GenerateExamUseCase", () => {
         tenantId: "t1",
       }),
     ).rejects.toBeInstanceOf(CourseWithoutModuleError);
-    expect(empty.repository.replaceExam).not.toHaveBeenCalled();
+    expect(empty.repository.saveExamQuestions).not.toHaveBeenCalled();
   });
 
   it("accepte une formation publiée mais refuse de remplacer un examen déjà passé", async () => {
@@ -209,16 +209,25 @@ describe("GenerateExamUseCase", () => {
       tenantId: "t1",
       questionsCount: 6,
     });
-    expect(published.repository.replaceExam).toHaveBeenCalled();
+    expect(published.repository.saveExamQuestions).toHaveBeenCalled();
 
     const taken = build({ response, examHasAttempts: true });
     await expect(
       new GenerateExamUseCase(taken.courses, taken.generator, taken.repository).execute({
         courseId: "c1",
         tenantId: "t1",
+        mode: "replace",
       }),
     ).rejects.toBeInstanceOf(ExamHasAttemptsError);
     expect(taken.generator.generate).not.toHaveBeenCalled();
+
+    // Ajouter des questions reste permis même quand l'examen a déjà des tentatives.
+    await new GenerateExamUseCase(taken.courses, taken.generator, taken.repository).execute({
+      courseId: "c1",
+      tenantId: "t1",
+      questionsCount: 6,
+    });
+    expect(taken.repository.saveExamQuestions.mock.calls[0]?.[2]).toBe("append");
   });
 
   it("n'écrit pas l'examen quand il y a trop peu de questions valides", async () => {
@@ -229,6 +238,6 @@ describe("GenerateExamUseCase", () => {
         tenantId: "t1",
       }),
     ).rejects.toBeInstanceOf(AiInvalidResponseError);
-    expect(ctx.repository.replaceExam).not.toHaveBeenCalled();
+    expect(ctx.repository.saveExamQuestions).not.toHaveBeenCalled();
   });
 });

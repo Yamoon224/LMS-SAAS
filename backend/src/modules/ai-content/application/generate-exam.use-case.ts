@@ -16,6 +16,7 @@ export interface GenerateExamInput {
   tenantId: string;
   language?: string;
   questionsCount?: number;
+  mode?: "append" | "replace";
 }
 
 /** Génère les questions de l'examen final à partir du contenu existant, puis crée ou remplace l'examen. */
@@ -32,8 +33,11 @@ export class GenerateExamUseCase {
 
     const digest = await this.repository.readContentDigest(input.courseId);
     if (digest.modules.length === 0) throw new CourseWithoutModuleError();
+    const mode = input.mode ?? "append";
     // Refus avant l'appel au fournisseur : inutile de payer une génération qui ne pourra pas être enregistrée.
-    if (await this.repository.examHasAttempts(input.courseId)) throw new ExamHasAttemptsError();
+    if (mode === "replace" && (await this.repository.examHasAttempts(input.courseId))) {
+      throw new ExamHasAttemptsError();
+    }
 
     const questionsCount = input.questionsCount ?? 9;
     const json = await generateJson(this.generator, {
@@ -49,6 +53,6 @@ export class GenerateExamUseCase {
       max: questionsCount,
     });
 
-    return this.repository.replaceExam(input.courseId, questions);
+    return this.repository.saveExamQuestions(input.courseId, questions, mode);
   }
 }

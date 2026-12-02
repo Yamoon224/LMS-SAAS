@@ -69,7 +69,7 @@ function build(
   const repository: jest.Mocked<AiContentRepositoryPort> = {
     createModule: jest.fn(),
     readContentDigest: jest.fn(),
-    replaceExam: jest.fn(),
+    saveExamQuestions: jest.fn(),
     examHasAttempts: jest.fn().mockResolvedValue(false),
     readModuleDigest: jest.fn().mockResolvedValue({
       title: "Les bases",

@@ -33,10 +33,14 @@ export interface AiContentRepositoryPort {
   ): Promise<{ quizId: string; questions: number }>;
   /** Vrai si l'examen de la formation existe et a déjà des tentatives d'apprenants. */
   examHasAttempts(courseId: string): Promise<boolean>;
-  /** Crée l'examen ou remplace ses questions, en une transaction. */
-  replaceExam(
+  /**
+   * Crée l'examen au besoin puis ajoute des questions à l'existant ou les remplace, en une transaction.
+   * Lève ExamHasAttemptsError si « replace » vise un examen qui a des tentatives.
+   */
+  saveExamQuestions(
     courseId: string,
     questions: GeneratedQuestion[],
+    mode: QuizMode,
   ): Promise<{ examId: string; questions: number }>;
 }
 

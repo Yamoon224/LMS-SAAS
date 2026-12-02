@@ -95,28 +95,21 @@ function ExistingQuestions({
   const count = existing > 0 ? ` (${existing})` : "";
   return (
     <>
-      {kind === "quiz" ? (
-        <fieldset className="flex flex-col gap-1" disabled={pending}>
-          <legend className="mb-1 text-sm font-medium">Questions existantes{count}</legend>
-          {MODE_OPTIONS.map(([value, label]) => (
-            <label key={value} className="flex min-h-[44px] items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name={`ai-${kind}-mode`}
-                value={value}
-                checked={mode === value}
-                onChange={() => onModeChange(value)}
-              />
-              {label}
-            </label>
-          ))}
-        </fieldset>
-      ) : (
-        <p className="border-border bg-accent/40 rounded-md border p-3 text-sm">
-          Les questions actuelles de l&apos;examen{count} seront remplacées par les questions
-          générées.
-        </p>
-      )}
+      <fieldset className="flex flex-col gap-1" disabled={pending}>
+        <legend className="mb-1 text-sm font-medium">Questions existantes{count}</legend>
+        {MODE_OPTIONS.map(([value, label]) => (
+          <label key={value} className="flex min-h-[44px] items-center gap-2 text-sm">
+            <input
+              type="radio"
+              name={`ai-${kind}-mode`}
+              value={value}
+              checked={mode === value}
+              onChange={() => onModeChange(value)}
+            />
+            {label}
+          </label>
+        ))}
+      </fieldset>
 
       {confirmed !== null && (
         <div className="flex items-start gap-2 text-sm">
@@ -207,7 +200,7 @@ export function AiGenerateQuestionsDialog({ kind, courseId, moduleId }: Props) {
       const result =
         kind === "quiz"
           ? await quizMutation.mutateAsync({ ...body, mode })
-          : await examMutation.mutateAsync(body);
+          : await examMutation.mutateAsync({ ...body, mode });
       toast.success(generationSuccessMessage(result.questions));
       setOpen(false);
       setConfirmed(false);

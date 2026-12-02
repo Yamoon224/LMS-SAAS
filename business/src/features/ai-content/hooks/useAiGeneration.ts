@@ -40,6 +40,7 @@ export function useAiGeneration(course: Pick<CourseDetail, "id" | "sourceLocale"
       await requestExam(course.id, {
         language: course.sourceLocale,
         questionsCount: options.examQuestionsCount,
+        mode: "append",
       });
       return;
     }

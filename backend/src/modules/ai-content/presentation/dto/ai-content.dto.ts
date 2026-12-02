@@ -118,6 +118,17 @@ export class GenerateExamDto {
   @Min(6)
   @Max(20)
   questionsCount?: number;
+
+  @ApiProperty({
+    required: false,
+    enum: ["append", "replace"],
+    default: "append",
+    description:
+      "append : ajoute aux questions existantes ; replace : les remplace (refusé si l'examen a des tentatives)",
+  })
+  @IsOptional()
+  @IsIn(["append", "replace"])
+  mode?: "append" | "replace";
 }
 
 export class GenerateQuizDto {

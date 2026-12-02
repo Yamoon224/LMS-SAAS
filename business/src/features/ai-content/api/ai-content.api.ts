@@ -58,9 +58,10 @@ export async function requestModule(
 export interface ExamRequest {
   language?: string;
   questionsCount: number;
+  mode: "append" | "replace";
 }
 
-/** POST /exam : génère (ou remplace) l'examen final. */
+/** POST /exam : génère des questions pour l'examen final (ajout ou remplacement). */
 export async function requestExam(courseId: string, body: ExamRequest): Promise<AiExamResult> {
   return aiExamResultSchema.parse(
     await apiClient.post<unknown, ExamRequest>(`${base(courseId)}/exam`, body),

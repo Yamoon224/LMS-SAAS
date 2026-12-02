@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
 import { PrismaService } from "@shared/prisma/prisma.service";
 
-import { QuizHasAttemptsError } from "../domain/ai-content.errors";
+import { ExamHasAttemptsError, QuizHasAttemptsError } from "../domain/ai-content.errors";
 import type { AiContentRepositoryPort } from "../domain/ai-content.repository.port";
 import type {
   CourseContentDigest,
@@ -174,7 +174,7 @@ export class AiContentPrismaRepository implements AiContentRepositoryPort {
     });
   }
 
-  async replaceExam(courseId: string, questions: GeneratedQuestion[]) {
+  async saveExamQuestions(courseId: string, questions: GeneratedQuestion[], mode: QuizMode) {
     return this.prisma.$transaction(async (tx) => {
       const existing = await tx.exam.findUnique({ where: { courseId }, select: { id: true } });
       const settings = {
@@ -184,16 +184,26 @@ export class AiContentPrismaRepository implements AiContentRepositoryPort {
         allowReentry: false,
       };
       let examId: string;
+      let start = 0;
       if (existing) {
         examId = existing.id;
-        await tx.question.deleteMany({ where: { examId } });
-        await tx.exam.update({ where: { id: examId }, data: settings });
+        if (mode === "replace") {
+          if ((await tx.attempt.count({ where: { examId } })) > 0) throw new ExamHasAttemptsError();
+          await tx.question.deleteMany({ where: { examId } });
+          await tx.exam.update({ where: { id: examId }, data: settings });
+        } else {
+          const last = await tx.question.aggregate({ where: { examId }, _max: { order: true } });
+          start = last._max.order ?? 0;
+        }
       } else {
         examId = (await tx.exam.create({ data: { courseId, ...settings } })).id;
       }
       for (const [index, question] of questions.entries()) {
         await tx.question.create({
-          data: { ...toQuestionData(question, index + 1), exam: { connect: { id: examId } } },
+          data: {
+            ...toQuestionData(question, start + index + 1),
+            exam: { connect: { id: examId } },
+          },
         });
       }
       return { examId, questions: questions.length };
