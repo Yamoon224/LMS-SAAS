@@ -25,8 +25,8 @@ export const viewport: Viewport = {
 const RTL_LOCALES = ["ar"];
 const defaultLocale = "fr";
 
-// Applique le thème mémorisé avant l'hydratation (évite un flash clair → sombre).
-const THEME_SCRIPT = `try{var t=localStorage.getItem("admin-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}`;
+// Applique le thème mémorisé avant l'hydratation (évite un flash). Clair par défaut : le sombre n'est appliqué que s'il a été choisi explicitement.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("admin-theme");if(t==="dark"){document.documentElement.classList.add("dark")}}catch(e){}`;
 
 export default function RootLayout({
   children,
