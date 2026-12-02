@@ -2,7 +2,8 @@ import { vf, type SeedCourse } from "./types";
 
 export const MARKETING_DIGITAL: SeedCourse = {
   title: "Marketing digital : les bases",
-  subtitle: "Cibler, attirer et convertir vos clients en ligne, puis mesurer et optimiser vos actions",
+  subtitle:
+    "Cibler, attirer et convertir vos clients en ligne, puis mesurer et optimiser vos actions",
   description:
     "Une formation d'initiation pour toute personne qui doit promouvoir une activité sur internet. Vous apprendrez à définir votre cible et votre proposition de valeur, à choisir les bons canaux (réseaux sociaux, e-mailing, SEO, publicité en ligne), à créer du contenu utile, puis à suivre vos indicateurs pour améliorer vos résultats.",
   category: "Marketing",
@@ -11,7 +12,8 @@ export const MARKETING_DIGITAL: SeedCourse = {
   modules: [
     {
       title: "Comprendre sa cible et sa proposition de valeur",
-      description: "Définir à qui l'on s'adresse, ce que l'on promet et comment le client avance vers l'achat.",
+      description:
+        "Définir à qui l'on s'adresse, ce que l'on promet et comment le client avance vers l'achat.",
       minutes: 80,
       lessons: [
         {
@@ -75,7 +77,10 @@ export const MARKETING_DIGITAL: SeedCourse = {
           statement: "Qu'est-ce qu'un persona ?",
           options: [
             { label: "Un client réel qui a signé un contrat" },
-            { label: "Un portrait fictif du client type, fondé sur des données réelles", correct: true },
+            {
+              label: "Un portrait fictif du client type, fondé sur des données réelles",
+              correct: true,
+            },
             { label: "Un logiciel de publicité" },
             { label: "Un concurrent direct" },
           ],
@@ -99,12 +104,17 @@ export const MARKETING_DIGITAL: SeedCourse = {
             { label: "Le chiffre d'affaires de l'entreprise" },
           ],
         },
-        vf("Dans un entonnoir de conversion, tout le monde passe de l'étape de découverte à l'achat.", false, "À chaque étape, une partie des personnes quitte le parcours."),
+        vf(
+          "Dans un entonnoir de conversion, tout le monde passe de l'étape de découverte à l'achat.",
+          false,
+          "À chaque étape, une partie des personnes quitte le parcours.",
+        ),
       ],
     },
     {
       title: "Canaux et création de contenu",
-      description: "Choisir les canaux adaptés (réseaux sociaux, e-mailing, SEO, publicité) et produire du contenu utile.",
+      description:
+        "Choisir les canaux adaptés (réseaux sociaux, e-mailing, SEO, publicité) et produire du contenu utile.",
       minutes: 90,
       lessons: [
         {
@@ -162,14 +172,18 @@ export const MARKETING_DIGITAL: SeedCourse = {
         {
           statement: "Que signifie SEO ?",
           options: [
-            { label: "Search Engine Optimization : l'optimisation pour les moteurs de recherche", correct: true },
+            {
+              label: "Search Engine Optimization : l'optimisation pour les moteurs de recherche",
+              correct: true,
+            },
             { label: "Social Email Offer" },
             { label: "Sales Entry Order" },
             { label: "Site Edition Online" },
           ],
         },
         {
-          statement: "En publicité sur moteur de recherche (SEA), comment paie-t-on le plus souvent ?",
+          statement:
+            "En publicité sur moteur de recherche (SEA), comment paie-t-on le plus souvent ?",
           options: [
             { label: "Au nombre d'employés de l'entreprise" },
             { label: "Une somme fixe annuelle, sans lien avec les résultats" },
@@ -187,12 +201,17 @@ export const MARKETING_DIGITAL: SeedCourse = {
             { label: "Segmenter la liste selon les intérêts", correct: true },
           ],
         },
-        vf("Le SEO consiste à payer pour apparaître en tête des résultats de recherche.", false, "Le SEO concerne les résultats naturels ; payer des annonces relève du SEA."),
+        vf(
+          "Le SEO consiste à payer pour apparaître en tête des résultats de recherche.",
+          false,
+          "Le SEO concerne les résultats naturels ; payer des annonces relève du SEA.",
+        ),
       ],
     },
     {
       title: "Mesurer la performance et optimiser",
-      description: "Suivre les bons indicateurs, calculer conversion et coût d'acquisition, puis améliorer par les tests.",
+      description:
+        "Suivre les bons indicateurs, calculer conversion et coût d'acquisition, puis améliorer par les tests.",
       minutes: 70,
       lessons: [
         {
@@ -246,7 +265,8 @@ export const MARKETING_DIGITAL: SeedCourse = {
       ],
       quiz: [
         {
-          statement: "40 ventes ont été réalisées pour 2 000 visiteurs. Quel est le taux de conversion ?",
+          statement:
+            "40 ventes ont été réalisées pour 2 000 visiteurs. Quel est le taux de conversion ?",
           options: [
             { label: "0,2 %" },
             { label: "2 %", correct: true },
@@ -259,14 +279,19 @@ export const MARKETING_DIGITAL: SeedCourse = {
           statement: "Comment calcule-t-on le coût d'acquisition client (CAC) ?",
           options: [
             { label: "Chiffre d'affaires divisé par le nombre de visiteurs" },
-            { label: "Dépenses marketing et commerciales divisées par le nombre de nouveaux clients", correct: true },
+            {
+              label:
+                "Dépenses marketing et commerciales divisées par le nombre de nouveaux clients",
+              correct: true,
+            },
             { label: "Nombre de clics multiplié par le prix de l'annonce" },
             { label: "Marge divisée par le nombre d'abonnés" },
           ],
         },
         {
           kind: "MULTIPLE_CHOICE",
-          statement: "Quels éléments sont des bonnes pratiques d'un test A/B ? (plusieurs réponses)",
+          statement:
+            "Quels éléments sont des bonnes pratiques d'un test A/B ? (plusieurs réponses)",
           options: [
             { label: "Ne changer qu'une variable à la fois", correct: true },
             { label: "Définir l'indicateur d'évaluation avant le test", correct: true },
@@ -274,7 +299,11 @@ export const MARKETING_DIGITAL: SeedCourse = {
             { label: "Formuler une hypothèse claire", correct: true },
           ],
         },
-        vf("Le nombre d'abonnés est toujours le meilleur indicateur de rentabilité.", false, "C'est souvent un indicateur de vanité : il ne dit pas si l'entreprise gagne de l'argent."),
+        vf(
+          "Le nombre d'abonnés est toujours le meilleur indicateur de rentabilité.",
+          false,
+          "C'est souvent un indicateur de vanité : il ne dit pas si l'entreprise gagne de l'argent.",
+        ),
       ],
     },
   ],
@@ -289,7 +318,8 @@ export const MARKETING_DIGITAL: SeedCourse = {
       ],
     },
     {
-      statement: "À quelle étape du parcours client propose-t-on de préférence des comparatifs et des études de cas ?",
+      statement:
+        "À quelle étape du parcours client propose-t-on de préférence des comparatifs et des études de cas ?",
       options: [
         { label: "La découverte" },
         { label: "La fidélisation" },
@@ -297,9 +327,13 @@ export const MARKETING_DIGITAL: SeedCourse = {
         { label: "Aucune" },
       ],
     },
-    vf("Un bénéfice décrit ce que le client gagne, tandis qu'une caractéristique décrit le produit.", true),
+    vf(
+      "Un bénéfice décrit ce que le client gagne, tandis qu'une caractéristique décrit le produit.",
+      true,
+    ),
     {
-      statement: "Pour un service destiné aux entreprises, quel réseau social est souvent le plus pertinent ?",
+      statement:
+        "Pour un service destiné aux entreprises, quel réseau social est souvent le plus pertinent ?",
       options: [
         { label: "LinkedIn", correct: true },
         { label: "Aucun réseau social n'est utile" },
@@ -321,13 +355,17 @@ export const MARKETING_DIGITAL: SeedCourse = {
       statement: "Quelle phrase est exacte au sujet du SEO et de la publicité en ligne ?",
       options: [
         { label: "Les deux donnent des résultats instantanés et durables" },
-        { label: "Le SEO s'accumule dans le temps, la publicité s'arrête avec le budget", correct: true },
+        {
+          label: "Le SEO s'accumule dans le temps, la publicité s'arrête avec le budget",
+          correct: true,
+        },
         { label: "La publicité en ligne ne peut pas être ciblée" },
         { label: "Le SEO s'achète directement aux moteurs de recherche" },
       ],
     },
     {
-      statement: "Une campagne a coûté 1 500 euros et a permis d'obtenir 30 nouveaux clients. Quel est le CAC ?",
+      statement:
+        "Une campagne a coûté 1 500 euros et a permis d'obtenir 30 nouveaux clients. Quel est le CAC ?",
       options: [
         { label: "5 euros" },
         { label: "30 euros" },
@@ -345,6 +383,9 @@ export const MARKETING_DIGITAL: SeedCourse = {
         { label: "Parce que cela coûte moins cher en publicité" },
       ],
     },
-    vf("Un e-mail commercial doit proposer un lien de désinscription et reposer sur un consentement clair.", true),
+    vf(
+      "Un e-mail commercial doit proposer un lien de désinscription et reposer sur un consentement clair.",
+      true,
+    ),
   ],
 };

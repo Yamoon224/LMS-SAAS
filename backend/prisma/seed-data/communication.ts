@@ -74,7 +74,8 @@ export const COMMUNICATION: SeedCourse = {
             { label: "Choisir le canal de communication" },
             { label: "Réduire le nombre de participants" },
           ],
-          explanation: "Le retour du récepteur permet à l'émetteur de s'assurer de la bonne compréhension.",
+          explanation:
+            "Le retour du récepteur permet à l'émetteur de s'assurer de la bonne compréhension.",
         },
         {
           statement: "Laquelle de ces questions est une question ouverte ?",
@@ -84,7 +85,8 @@ export const COMMUNICATION: SeedCourse = {
             { label: "Le projet est-il terminé ?" },
             { label: "As-tu reçu mon e-mail ?" },
           ],
-          explanation: "Une question ouverte commence souvent par « comment », « pourquoi » ou « qu'est-ce que » et appelle un développement.",
+          explanation:
+            "Une question ouverte commence souvent par « comment », « pourquoi » ou « qu'est-ce que » et appelle un développement.",
         },
         {
           kind: "MULTIPLE_CHOICE",
@@ -105,7 +107,8 @@ export const COMMUNICATION: SeedCourse = {
     },
     {
       title: "Écrire pour être lu",
-      description: "Rédiger des e-mails clairs, structurer ses idées et produire des comptes rendus utiles.",
+      description:
+        "Rédiger des e-mails clairs, structurer ses idées et produire des comptes rendus utiles.",
       minutes: 80,
       lessons: [
         {
@@ -173,7 +176,8 @@ export const COMMUNICATION: SeedCourse = {
             { label: "Validation du budget formation avant mercredi 17 h", correct: true },
             { label: "Bonjour" },
           ],
-          explanation: "L'objet doit annoncer le sujet et, si possible, l'action et l'échéance attendues.",
+          explanation:
+            "L'objet doit annoncer le sujet et, si possible, l'action et l'échéance attendues.",
         },
         {
           statement: "Dans la méthode pyramidale, que place-t-on en premier ?",
@@ -186,7 +190,8 @@ export const COMMUNICATION: SeedCourse = {
         },
         {
           kind: "MULTIPLE_CHOICE",
-          statement: "Quels éléments doit contenir une action dans un compte rendu ? (plusieurs réponses)",
+          statement:
+            "Quels éléments doit contenir une action dans un compte rendu ? (plusieurs réponses)",
           options: [
             { label: "Un responsable", correct: true },
             { label: "Une échéance", correct: true },
@@ -194,12 +199,17 @@ export const COMMUNICATION: SeedCourse = {
             { label: "Une description claire de ce qui est attendu", correct: true },
           ],
         },
-        vf("Il vaut mieux utiliser « Répondre à tous » systématiquement pour que tout le monde soit informé.", false, "Cela encombre les boîtes de réception : on ne l'utilise que si tous ont besoin de la réponse."),
+        vf(
+          "Il vaut mieux utiliser « Répondre à tous » systématiquement pour que tout le monde soit informé.",
+          false,
+          "Cela encombre les boîtes de réception : on ne l'utilise que si tous ont besoin de la réponse.",
+        ),
       ],
     },
     {
       title: "S'exprimer à l'oral",
-      description: "Prendre la parole en réunion, présenter avec impact et donner un feedback constructif.",
+      description:
+        "Prendre la parole en réunion, présenter avec impact et donner un feedback constructif.",
       minutes: 85,
       lessons: [
         {
@@ -274,13 +284,19 @@ export const COMMUNICATION: SeedCourse = {
           options: [
             { label: "Tu es toujours en retard." },
             { label: "Tu n'es pas fiable." },
-            { label: "Hier, tu es arrivé à 9 h 20 alors que la réunion commençait à 9 h ; nous avons dû t'attendre pour démarrer.", correct: true },
+            {
+              label:
+                "Hier, tu es arrivé à 9 h 20 alors que la réunion commençait à 9 h ; nous avons dû t'attendre pour démarrer.",
+              correct: true,
+            },
             { label: "Fais un effort." },
           ],
-          explanation: "Elle décrit une situation précise, un comportement observable et son impact, sans jugement.",
+          explanation:
+            "Elle décrit une situation précise, un comportement observable et son impact, sans jugement.",
         },
         {
-          statement: "Quelle proportion approximative d'une présentation devrait être consacrée au développement ?",
+          statement:
+            "Quelle proportion approximative d'une présentation devrait être consacrée au développement ?",
           options: [
             { label: "Environ 10 %" },
             { label: "Environ 50 %" },
@@ -288,7 +304,11 @@ export const COMMUNICATION: SeedCourse = {
             { label: "100 %" },
           ],
         },
-        vf("Pour gérer le trac, il est préférable de lire ses diapositives mot à mot.", false, "Le support accompagne l'orateur ; la lecture mot à mot coupe le lien avec le public."),
+        vf(
+          "Pour gérer le trac, il est préférable de lire ses diapositives mot à mot.",
+          false,
+          "Le support accompagne l'orateur ; la lecture mot à mot coupe le lien avec le public.",
+        ),
       ],
     },
   ],
@@ -303,7 +323,8 @@ export const COMMUNICATION: SeedCourse = {
       ],
     },
     {
-      statement: "Quelle technique consiste à redire avec ses propres mots ce que l'autre a exprimé ?",
+      statement:
+        "Quelle technique consiste à redire avec ses propres mots ce que l'autre a exprimé ?",
       options: [
         { label: "La reformulation", correct: true },
         { label: "L'interruption" },
@@ -311,11 +332,17 @@ export const COMMUNICATION: SeedCourse = {
         { label: "La synthèse finale" },
       ],
     },
-    vf("Quand les mots et le langage corporel se contredisent, l'interlocuteur tend à croire le non verbal.", true),
+    vf(
+      "Quand les mots et le langage corporel se contredisent, l'interlocuteur tend à croire le non verbal.",
+      true,
+    ),
     {
       statement: "Que doit permettre un bon objet d'e-mail ?",
       options: [
-        { label: "Comprendre le sujet et l'action attendue avant d'ouvrir le message", correct: true },
+        {
+          label: "Comprendre le sujet et l'action attendue avant d'ouvrir le message",
+          correct: true,
+        },
         { label: "Faire paraître le message plus long" },
         { label: "Remplacer le corps du message" },
         { label: "Cacher l'urgence" },
@@ -332,7 +359,8 @@ export const COMMUNICATION: SeedCourse = {
     },
     {
       kind: "MULTIPLE_CHOICE",
-      statement: "Quelles informations figurent dans un plan d'actions de compte rendu ? (plusieurs réponses)",
+      statement:
+        "Quelles informations figurent dans un plan d'actions de compte rendu ? (plusieurs réponses)",
       options: [
         { label: "Ce qui doit être fait", correct: true },
         { label: "La personne responsable", correct: true },
@@ -341,7 +369,8 @@ export const COMMUNICATION: SeedCourse = {
       ],
     },
     {
-      statement: "Combien d'arguments recommande-t-on généralement de prévoir pour une intervention courte en réunion ?",
+      statement:
+        "Combien d'arguments recommande-t-on généralement de prévoir pour une intervention courte en réunion ?",
       options: [
         { label: "Deux ou trois", correct: true },
         { label: "Dix" },
@@ -358,6 +387,9 @@ export const COMMUNICATION: SeedCourse = {
         { label: "L'ignorance du sujet" },
       ],
     },
-    vf("Un feedback efficace porte sur un comportement observable plutôt que sur la personne.", true),
+    vf(
+      "Un feedback efficace porte sur un comportement observable plutôt que sur la personne.",
+      true,
+    ),
   ],
 };

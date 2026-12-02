@@ -11,7 +11,8 @@ export const NEGOCIATION: SeedCourse = {
   modules: [
     {
       title: "Préparer sa négociation",
-      description: "Clarifier ses objectifs, ses marges de manœuvre et sa meilleure alternative avant d'entrer en discussion.",
+      description:
+        "Clarifier ses objectifs, ses marges de manœuvre et sa meilleure alternative avant d'entrer en discussion.",
       minutes: 85,
       lessons: [
         {
@@ -70,14 +71,18 @@ export const NEGOCIATION: SeedCourse = {
         {
           statement: "Que signifie BATNA ?",
           options: [
-            { label: "La meilleure solution de rechange en cas d'échec de la négociation", correct: true },
+            {
+              label: "La meilleure solution de rechange en cas d'échec de la négociation",
+              correct: true,
+            },
             { label: "Le budget annuel total de l'entreprise" },
             { label: "Le barème d'achat technique et normalisé" },
             { label: "Le bilan annuel des ventes" },
           ],
         },
         {
-          statement: "Quelle approche cherche à agrandir le gâteau en jouant sur plusieurs variables ?",
+          statement:
+            "Quelle approche cherche à agrandir le gâteau en jouant sur plusieurs variables ?",
           options: [
             { label: "L'approche distributive" },
             { label: "L'approche intégrative", correct: true },
@@ -98,13 +103,14 @@ export const NEGOCIATION: SeedCourse = {
         vf(
           "Un BATNA solide renforce le pouvoir de négociation.",
           true,
-          "Si vous disposez d'une bonne alternative, vous pouvez refuser un mauvais accord."
+          "Si vous disposez d'une bonne alternative, vous pouvez refuser un mauvais accord.",
         ),
       ],
     },
     {
       title: "Découvrir, argumenter et traiter les objections",
-      description: "Comprendre le besoin du client, présenter une proposition de valeur et répondre aux freins.",
+      description:
+        "Comprendre le besoin du client, présenter une proposition de valeur et répondre aux freins.",
       minutes: 90,
       lessons: [
         {
@@ -189,7 +195,8 @@ export const NEGOCIATION: SeedCourse = {
         },
         {
           kind: "MULTIPLE_CHOICE",
-          statement: "Quelles étapes font partie du traitement d'une objection ? (plusieurs réponses)",
+          statement:
+            "Quelles étapes font partie du traitement d'une objection ? (plusieurs réponses)",
           options: [
             { label: "Écouter sans interrompre", correct: true },
             { label: "Contredire immédiatement le client" },
@@ -200,13 +207,14 @@ export const NEGOCIATION: SeedCourse = {
         vf(
           "Une objection est toujours un refus définitif de la part du client.",
           false,
-          "Elle exprime souvent un doute ou un besoin d'information, donc un intérêt."
+          "Elle exprime souvent un doute ou un besoin d'information, donc un intérêt.",
         ),
       ],
     },
     {
       title: "Conclure, négocier les concessions et fidéliser",
-      description: "Obtenir l'accord, gérer les échanges de concessions et construire une relation durable.",
+      description:
+        "Obtenir l'accord, gérer les échanges de concessions et construire une relation durable.",
       minutes: 80,
       lessons: [
         {
@@ -277,7 +285,10 @@ export const NEGOCIATION: SeedCourse = {
             { label: "Accepter tout de suite pour éviter le conflit" },
             { label: "Refuser sans expliquer" },
             { label: "Raccrocher" },
-            { label: "Conditionner la remise à une contrepartie, comme un volume supérieur", correct: true },
+            {
+              label: "Conditionner la remise à une contrepartie, comme un volume supérieur",
+              correct: true,
+            },
           ],
         },
         {
@@ -291,7 +302,8 @@ export const NEGOCIATION: SeedCourse = {
           ],
         },
         {
-          statement: "Quelle technique de conclusion propose deux options qui supposent toutes deux l'accord ?",
+          statement:
+            "Quelle technique de conclusion propose deux options qui supposent toutes deux l'accord ?",
           options: [
             { label: "Le choix alternatif", correct: true },
             { label: "Le silence prolongé" },
@@ -299,10 +311,7 @@ export const NEGOCIATION: SeedCourse = {
             { label: "Le report" },
           ],
         },
-        vf(
-          "Conserver un client coûte généralement moins cher que d'en acquérir un nouveau.",
-          true
-        ),
+        vf("Conserver un client coûte généralement moins cher que d'en acquérir un nouveau.", true),
       ],
     },
   ],
@@ -311,7 +320,11 @@ export const NEGOCIATION: SeedCourse = {
       statement: "Quelle différence y a-t-il entre une position et un intérêt ?",
       options: [
         { label: "Il n'y en a aucune" },
-        { label: "La position est la demande exprimée, l'intérêt est la raison profonde derrière elle", correct: true },
+        {
+          label:
+            "La position est la demande exprimée, l'intérêt est la raison profonde derrière elle",
+          correct: true,
+        },
         { label: "L'intérêt est le prix, la position est le délai" },
         { label: "La position est toujours cachée" },
       ],
@@ -321,7 +334,11 @@ export const NEGOCIATION: SeedCourse = {
       options: [
         { label: "Le prix catalogue" },
         { label: "Le premier prix proposé" },
-        { label: "Le point en dessous duquel on refuse, car la meilleure alternative est préférable", correct: true },
+        {
+          label:
+            "Le point en dessous duquel on refuse, car la meilleure alternative est préférable",
+          correct: true,
+        },
         { label: "La date de fin de la négociation" },
       ],
     },
@@ -344,15 +361,15 @@ export const NEGOCIATION: SeedCourse = {
         { label: "Planifier les livraisons" },
       ],
     },
-    vf(
-      "Dans la méthode CAB, le bénéfice se rattache au besoin exprimé par le client.",
-      true
-    ),
+    vf("Dans la méthode CAB, le bénéfice se rattache au besoin exprimé par le client.", true),
     {
       statement: "Un client dit « c'est trop cher ». Quelle est la meilleure première réaction ?",
       options: [
         { label: "Baisser immédiatement le prix" },
-        { label: "Demander « trop cher par rapport à quoi ? » pour comprendre l'objection", correct: true },
+        {
+          label: "Demander « trop cher par rapport à quoi ? » pour comprendre l'objection",
+          correct: true,
+        },
         { label: "Lui dire qu'il a tort" },
         { label: "Mettre fin à l'entretien" },
       ],
@@ -361,7 +378,10 @@ export const NEGOCIATION: SeedCourse = {
       statement: "Pourquoi faut-il éviter de céder une remise sans contrepartie ?",
       options: [
         { label: "Parce que la loi l'interdit" },
-        { label: "Parce que le client apprend qu'insister paie et que la valeur de l'offre baisse", correct: true },
+        {
+          label: "Parce que le client apprend qu'insister paie et que la valeur de l'offre baisse",
+          correct: true,
+        },
         { label: "Parce que cela allonge la réunion" },
         { label: "Parce que le client sera plus content" },
       ],
@@ -379,7 +399,7 @@ export const NEGOCIATION: SeedCourse = {
     vf(
       "Après un accord oral, il est inutile de le confirmer par écrit.",
       false,
-      "Un écrit précisant prix, délais et modalités évite les malentendus."
+      "Un écrit précisant prix, délais et modalités évite les malentendus.",
     ),
   ],
 };

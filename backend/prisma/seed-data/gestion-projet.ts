@@ -11,7 +11,8 @@ export const GESTION_PROJET: SeedCourse = {
   modules: [
     {
       title: "Cadrer le projet",
-      description: "Définir les objectifs, le périmètre et identifier les parties prenantes avant de démarrer.",
+      description:
+        "Définir les objectifs, le périmètre et identifier les parties prenantes avant de démarrer.",
       minutes: 75,
       lessons: [
         {
@@ -82,7 +83,8 @@ export const GESTION_PROJET: SeedCourse = {
         },
         {
           kind: "MULTIPLE_CHOICE",
-          statement: "Quelles sont les trois contraintes du triangle d'un projet ? (plusieurs réponses)",
+          statement:
+            "Quelles sont les trois contraintes du triangle d'un projet ? (plusieurs réponses)",
           options: [
             { label: "Le périmètre (et la qualité)", correct: true },
             { label: "Les délais", correct: true },
@@ -102,13 +104,14 @@ export const GESTION_PROJET: SeedCourse = {
         vf(
           "Un périmètre explicitement validé aide à limiter la dérive du projet (scope creep).",
           true,
-          "Il sert de référence pour refuser ou renégocier les demandes supplémentaires."
+          "Il sert de référence pour refuser ou renégocier les demandes supplémentaires.",
         ),
       ],
     },
     {
       title: "Planifier : WBS, Gantt et risques",
-      description: "Découper le travail, ordonnancer les tâches et anticiper ce qui peut mal tourner.",
+      description:
+        "Découper le travail, ordonnancer les tâches et anticiper ce qui peut mal tourner.",
       minutes: 90,
       lessons: [
         {
@@ -178,7 +181,10 @@ export const GESTION_PROJET: SeedCourse = {
           options: [
             { label: "Chaque tâche doit durer 100 jours" },
             { label: "Le budget doit être dépensé à 100 %" },
-            { label: "Les éléments d'un niveau couvrent la totalité du travail du niveau supérieur", correct: true },
+            {
+              label: "Les éléments d'un niveau couvrent la totalité du travail du niveau supérieur",
+              correct: true,
+            },
             { label: "Toutes les tâches doivent être terminées en même temps" },
           ],
         },
@@ -186,14 +192,19 @@ export const GESTION_PROJET: SeedCourse = {
           statement: "Dans un diagramme de Gantt, qu'est-ce que le chemin critique ?",
           options: [
             { label: "La tâche la plus coûteuse" },
-            { label: "La séquence de tâches dépendantes la plus longue, qui détermine la date de fin", correct: true },
+            {
+              label:
+                "La séquence de tâches dépendantes la plus longue, qui détermine la date de fin",
+              correct: true,
+            },
             { label: "Le chemin pour atteindre le bureau du client" },
             { label: "La liste des risques majeurs" },
           ],
         },
         {
           kind: "MULTIPLE_CHOICE",
-          statement: "Quelles sont des stratégies de réponse à un risque négatif ? (plusieurs réponses)",
+          statement:
+            "Quelles sont des stratégies de réponse à un risque négatif ? (plusieurs réponses)",
           options: [
             { label: "Éviter", correct: true },
             { label: "Ignorer sans le documenter" },
@@ -204,13 +215,14 @@ export const GESTION_PROJET: SeedCourse = {
         vf(
           "Un risque est un événement qui s'est déjà produit.",
           false,
-          "Un risque est un événement incertain ; lorsqu'il se produit, il devient un problème."
+          "Un risque est un événement incertain ; lorsqu'il se produit, il devient un problème.",
         ),
       ],
     },
     {
       title: "Suivre, communiquer et clôturer",
-      description: "Piloter l'avancement, informer les bonnes personnes et tirer les leçons du projet.",
+      description:
+        "Piloter l'avancement, informer les bonnes personnes et tirer les leçons du projet.",
       minutes: 75,
       lessons: [
         {
@@ -306,14 +318,15 @@ export const GESTION_PROJET: SeedCourse = {
         vf(
           "Le retour d'expérience vise à désigner un coupable des difficultés rencontrées.",
           false,
-          "Il cherche les causes et les enseignements pour s'améliorer, sans reproche."
+          "Il cherche les causes et les enseignements pour s'améliorer, sans reproche.",
         ),
       ],
     },
   ],
   exam: [
     {
-      statement: "Dans le triangle des contraintes d'un projet, que se passe-t-il généralement si l'on ajoute du périmètre sans changer le reste ?",
+      statement:
+        "Dans le triangle des contraintes d'un projet, que se passe-t-il généralement si l'on ajoute du périmètre sans changer le reste ?",
       options: [
         { label: "Rien, les contraintes sont indépendantes" },
         { label: "Les délais ou les coûts sont mis sous tension", correct: true },
@@ -332,7 +345,8 @@ export const GESTION_PROJET: SeedCourse = {
     },
     {
       kind: "MULTIPLE_CHOICE",
-      statement: "Quels critères permettent de classer les parties prenantes dans la matrice ? (plusieurs réponses)",
+      statement:
+        "Quels critères permettent de classer les parties prenantes dans la matrice ? (plusieurs réponses)",
       options: [
         { label: "Le pouvoir d'influence", correct: true },
         { label: "L'âge" },
@@ -352,7 +366,7 @@ export const GESTION_PROJET: SeedCourse = {
     vf(
       "Un retard sur une tâche du chemin critique retarde la date de fin du projet.",
       true,
-      "Par définition, les tâches du chemin critique n'ont pas de marge."
+      "Par définition, les tâches du chemin critique n'ont pas de marge.",
     ),
     {
       statement: "Comment est souvent calculée la criticité d'un risque ?",
@@ -374,17 +388,21 @@ export const GESTION_PROJET: SeedCourse = {
     },
     {
       kind: "MULTIPLE_CHOICE",
-      statement: "Quelles pratiques favorisent un bon suivi et une bonne communication ? (plusieurs réponses)",
+      statement:
+        "Quelles pratiques favorisent un bon suivi et une bonne communication ? (plusieurs réponses)",
       options: [
         { label: "Un tableau de bord avec des indicateurs d'avancement", correct: true },
-        { label: "Une demande écrite et une analyse d'impact pour chaque changement important", correct: true },
+        {
+          label: "Une demande écrite et une analyse d'impact pour chaque changement important",
+          correct: true,
+        },
         { label: "Annoncer tôt les mauvaises nouvelles avec des solutions", correct: true },
         { label: "Ne jamais mettre à jour le planning" },
       ],
     },
     vf(
       "La clôture d'un projet comprend la recette des livrables, le bilan et le retour d'expérience.",
-      true
+      true,
     ),
   ],
 };

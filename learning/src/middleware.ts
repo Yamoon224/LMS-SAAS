@@ -11,7 +11,13 @@ const ACCESS_TOKEN_COOKIE = "learning_access_token";
 const REFRESH_TOKEN_COOKIE = "learning_refresh_token";
 
 /** Routes réservées aux apprenants connectés (catalogue, fiches et /verify restent publics). */
-const PROTECTED_PREFIXES = ["/my-learning", "/certificates", "/notifications", "/purchases", "/profile"];
+const PROTECTED_PREFIXES = [
+  "/my-learning",
+  "/certificates",
+  "/notifications",
+  "/purchases",
+  "/profile",
+];
 
 /** Slug du tenant depuis `{slug}.{baseDomain}` ; undefined pour admin.*, api.*, *-backoffice.*. */
 function resolveTenantSlug(request: NextRequest): string | undefined {
@@ -69,9 +75,15 @@ export function middleware(request: NextRequest): NextResponse {
 
   // ?lang=xx : langue adressable par URL (liens hreflang) ; appliquée à cette requête et mémorisée un an.
   const lang = parseLangParam(request.nextUrl.searchParams.get("lang"));
-  if (lang) requestHeaders.set("cookie", withCookie(request.headers.get("cookie"), LOCALE_COOKIE, lang));
+  if (lang)
+    requestHeaders.set("cookie", withCookie(request.headers.get("cookie"), LOCALE_COOKIE, lang));
   const response = NextResponse.next({ request: { headers: requestHeaders } });
-  if (lang) response.cookies.set(LOCALE_COOKIE, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  if (lang)
+    response.cookies.set(LOCALE_COOKIE, lang, {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: "lax",
+    });
   return response;
 }
 

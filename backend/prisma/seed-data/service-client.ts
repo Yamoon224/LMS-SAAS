@@ -11,7 +11,8 @@ export const SERVICE_CLIENT: SeedCourse = {
   modules: [
     {
       title: "Comprendre le client et bien l'accueillir",
-      description: "Identifier les attentes du client, soigner le premier contact et communiquer avec clarté.",
+      description:
+        "Identifier les attentes du client, soigner le premier contact et communiquer avec clarté.",
       minutes: 65,
       lessons: [
         {
@@ -70,7 +71,10 @@ export const SERVICE_CLIENT: SeedCourse = {
           options: [
             { label: "Une exigence écrite dans le contrat" },
             { label: "Une demande formulée à voix haute" },
-            { label: "Ce qu'il juge évident sans l'exprimer, comme un produit qui fonctionne", correct: true },
+            {
+              label: "Ce qu'il juge évident sans l'exprimer, comme un produit qui fonctionne",
+              correct: true,
+            },
             { label: "Une réduction de prix" },
           ],
         },
@@ -94,12 +98,16 @@ export const SERVICE_CLIENT: SeedCourse = {
           ],
           explanation: "Elle indique ce qui est possible plutôt que ce qui ne l'est pas.",
         },
-        vf("Avant de mettre un client en attente au téléphone, il faut lui demander son accord.", true),
+        vf(
+          "Avant de mettre un client en attente au téléphone, il faut lui demander son accord.",
+          true,
+        ),
       ],
     },
     {
       title: "Traiter les réclamations et gérer le client mécontent",
-      description: "Appliquer une méthode simple d'écoute, de reformulation et de solution, même sous tension.",
+      description:
+        "Appliquer une méthode simple d'écoute, de reformulation et de solution, même sous tension.",
       minutes: 75,
       lessons: [
         {
@@ -172,7 +180,8 @@ export const SERVICE_CLIENT: SeedCourse = {
         },
         {
           kind: "MULTIPLE_CHOICE",
-          statement: "Que peut-on proposer pour clore une réclamation justifiée ? (plusieurs réponses)",
+          statement:
+            "Que peut-on proposer pour clore une réclamation justifiée ? (plusieurs réponses)",
           options: [
             { label: "Un remplacement du produit", correct: true },
             { label: "Un remboursement", correct: true },
@@ -180,12 +189,17 @@ export const SERVICE_CLIENT: SeedCourse = {
             { label: "Un geste commercial avec un délai précis", correct: true },
           ],
         },
-        vf("S'excuser pour la gêne occasionnée revient toujours à reconnaître une faute juridique.", false, "Cela reconnaît le ressenti du client, pas une responsabilité juridique."),
+        vf(
+          "S'excuser pour la gêne occasionnée revient toujours à reconnaître une faute juridique.",
+          false,
+          "Cela reconnaît le ressenti du client, pas une responsabilité juridique.",
+        ),
       ],
     },
     {
       title: "Mesurer la satisfaction et fidéliser",
-      description: "Utiliser le NPS et le CSAT, exploiter les retours et construire une relation durable.",
+      description:
+        "Utiliser le NPS et le CSAT, exploiter les retours et construire une relation durable.",
       minutes: 70,
       lessons: [
         {
@@ -270,7 +284,11 @@ export const SERVICE_CLIENT: SeedCourse = {
             { label: "La réduction de l'effort demandé au client", correct: true },
           ],
         },
-        vf("Un NPS peut être négatif.", true, "Il varie de -100 à +100 : il est négatif quand il y a plus de détracteurs que de promoteurs."),
+        vf(
+          "Un NPS peut être négatif.",
+          true,
+          "Il varie de -100 à +100 : il est négatif quand il y a plus de détracteurs que de promoteurs.",
+        ),
       ],
     },
   ],
@@ -294,7 +312,10 @@ export const SERVICE_CLIENT: SeedCourse = {
         { label: "Reconnaître rapidement le client qui attend", correct: true },
       ],
     },
-    vf("Ne promettre que ce que l'on peut tenir fait partie d'une communication claire avec le client.", true),
+    vf(
+      "Ne promettre que ce que l'on peut tenir fait partie d'une communication claire avec le client.",
+      true,
+    ),
     {
       statement: "Quelle reformulation illustre la méthode de traitement d'une réclamation ?",
       options: [
@@ -308,7 +329,10 @@ export const SERVICE_CLIENT: SeedCourse = {
     {
       statement: "Un client devient insultant malgré un rappel du cadre. Que faire ?",
       options: [
-        { label: "Mettre fin poliment à l'échange et faire intervenir un responsable", correct: true },
+        {
+          label: "Mettre fin poliment à l'échange et faire intervenir un responsable",
+          correct: true,
+        },
         { label: "Répondre sur le même ton" },
         { label: "Lui accorder tout ce qu'il demande" },
         { label: "Continuer sans réagir" },
@@ -325,13 +349,9 @@ export const SERVICE_CLIENT: SeedCourse = {
       ],
     },
     {
-      statement: "Sur 100 répondants au NPS, 60 sont promoteurs, 25 passifs et 15 détracteurs. Quel est le NPS ?",
-      options: [
-        { label: "85" },
-        { label: "60" },
-        { label: "45", correct: true },
-        { label: "25" },
-      ],
+      statement:
+        "Sur 100 répondants au NPS, 60 sont promoteurs, 25 passifs et 15 détracteurs. Quel est le NPS ?",
+      options: [{ label: "85" }, { label: "60" }, { label: "45", correct: true }, { label: "25" }],
       explanation: "60 % de promoteurs moins 15 % de détracteurs donnent 45.",
     },
     vf("Le CSAT mesure la satisfaction après une interaction précise.", true),
@@ -339,7 +359,10 @@ export const SERVICE_CLIENT: SeedCourse = {
       statement: "Que mesure le Customer Effort Score (CES) ?",
       options: [
         { label: "Le nombre de produits achetés" },
-        { label: "L'effort ressenti par le client pour obtenir ce dont il a besoin", correct: true },
+        {
+          label: "L'effort ressenti par le client pour obtenir ce dont il a besoin",
+          correct: true,
+        },
         { label: "Le chiffre d'affaires par client" },
         { label: "Le temps de travail du conseiller" },
       ],

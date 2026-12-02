@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { ErrorState } from "@/components/feedback/states";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { getCatalogue } from "@/features/catalogue/api/catalogue.server";
-import { CatalogueFilters } from "@/features/catalogue/components/CatalogueFilters";
 import { CatalogueEmptyState } from "@/features/catalogue/components/CatalogueEmptyState";
+import { CatalogueFilters } from "@/features/catalogue/components/CatalogueFilters";
 import { CataloguePagination } from "@/features/catalogue/components/CataloguePagination";
 import { CourseCard } from "@/features/catalogue/components/CourseCard";
 import {

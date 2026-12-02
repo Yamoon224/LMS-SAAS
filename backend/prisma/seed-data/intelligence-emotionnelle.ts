@@ -2,7 +2,8 @@ import { vf, type SeedCourse } from "./types";
 
 export const INTELLIGENCE_EMOTIONNELLE: SeedCourse = {
   title: "Intelligence émotionnelle au travail",
-  subtitle: "Mieux comprendre ses émotions, se maîtriser et construire des relations professionnelles solides",
+  subtitle:
+    "Mieux comprendre ses émotions, se maîtriser et construire des relations professionnelles solides",
   description:
     "Une formation pour développer les compétences émotionnelles qui font la différence en entreprise. Vous y apprendrez à identifier vos émotions, à garder la maîtrise de vous-même sous pression et à mieux comprendre celles des autres. Chaque module propose des méthodes concrètes à appliquer dans vos échanges quotidiens avec vos collègues, votre hiérarchie et vos clients.",
   category: "Soft skills",
@@ -11,7 +12,8 @@ export const INTELLIGENCE_EMOTIONNELLE: SeedCourse = {
   modules: [
     {
       title: "Conscience de soi et émotions",
-      description: "Comprendre ce qu'est l'intelligence émotionnelle, reconnaître ses émotions et identifier ses déclencheurs.",
+      description:
+        "Comprendre ce qu'est l'intelligence émotionnelle, reconnaître ses émotions et identifier ses déclencheurs.",
       minutes: 70,
       lessons: [
         {
@@ -85,7 +87,8 @@ export const INTELLIGENCE_EMOTIONNELLE: SeedCourse = {
         },
         {
           kind: "MULTIPLE_CHOICE",
-          statement: "Quelles sont des composantes de l'intelligence émotionnelle selon Goleman ? (plusieurs réponses)",
+          statement:
+            "Quelles sont des composantes de l'intelligence émotionnelle selon Goleman ? (plusieurs réponses)",
           options: [
             { label: "La conscience de soi", correct: true },
             { label: "L'empathie", correct: true },
@@ -196,12 +199,17 @@ export const INTELLIGENCE_EMOTIONNELLE: SeedCourse = {
           ],
           explanation: "Par exemple : « il est peut-être débordé » plutôt que « il me méprise ».",
         },
-        vf("Maîtriser ses émotions signifie les supprimer complètement.", false, "Il s'agit de choisir son comportement, pas de nier ce que l'on ressent."),
+        vf(
+          "Maîtriser ses émotions signifie les supprimer complètement.",
+          false,
+          "Il s'agit de choisir son comportement, pas de nier ce que l'on ressent.",
+        ),
       ],
     },
     {
       title: "Empathie et relations professionnelles",
-      description: "Comprendre les émotions des autres, écouter activement et communiquer de façon constructive.",
+      description:
+        "Comprendre les émotions des autres, écouter activement et communiquer de façon constructive.",
       minutes: 75,
       lessons: [
         {
@@ -295,7 +303,11 @@ export const INTELLIGENCE_EMOTIONNELLE: SeedCourse = {
             { label: "Besoin, observation, demande, sentiment" },
           ],
         },
-        vf("Être empathique oblige à être d'accord avec l'autre personne.", false, "On peut comprendre le point de vue de l'autre sans l'approuver."),
+        vf(
+          "Être empathique oblige à être d'accord avec l'autre personne.",
+          false,
+          "On peut comprendre le point de vue de l'autre sans l'approuver.",
+        ),
       ],
     },
   ],
@@ -306,12 +318,16 @@ export const INTELLIGENCE_EMOTIONNELLE: SeedCourse = {
         { label: "Un test de quotient intellectuel" },
         { label: "La capacité à supprimer toutes ses émotions" },
         { label: "Un style de management autoritaire" },
-        { label: "La capacité à percevoir, comprendre et gérer ses émotions et celles des autres", correct: true },
+        {
+          label: "La capacité à percevoir, comprendre et gérer ses émotions et celles des autres",
+          correct: true,
+        },
       ],
     },
     {
       kind: "MULTIPLE_CHOICE",
-      statement: "Quelles émotions font partie des six émotions universelles d'Ekman ? (plusieurs réponses)",
+      statement:
+        "Quelles émotions font partie des six émotions universelles d'Ekman ? (plusieurs réponses)",
       options: [
         { label: "La joie", correct: true },
         { label: "La colère", correct: true },
@@ -323,14 +339,18 @@ export const INTELLIGENCE_EMOTIONNELLE: SeedCourse = {
     {
       statement: "Que désigne le « détournement amygdalien » ?",
       options: [
-        { label: "Une réaction impulsive déclenchée avant la réflexion face à une menace perçue", correct: true },
+        {
+          label: "Une réaction impulsive déclenchée avant la réflexion face à une menace perçue",
+          correct: true,
+        },
         { label: "Une technique de relaxation" },
         { label: "Une méthode de communication" },
         { label: "Une maladie du sommeil" },
       ],
     },
     {
-      statement: "Quelle technique de respiration vise environ six respirations par minute pendant cinq minutes ?",
+      statement:
+        "Quelle technique de respiration vise environ six respirations par minute pendant cinq minutes ?",
       options: [
         { label: "L'apnée prolongée" },
         { label: "La cohérence cardiaque", correct: true },
@@ -353,7 +373,10 @@ export const INTELLIGENCE_EMOTIONNELLE: SeedCourse = {
       options: [
         { label: "« Tu ne respectes jamais rien. »" },
         { label: "« Tu es incompétent. »" },
-        { label: "« Je me sens mal à l'aise quand les délais changent sans prévenir. »", correct: true },
+        {
+          label: "« Je me sens mal à l'aise quand les délais changent sans prévenir. »",
+          correct: true,
+        },
         { label: "« Tout le monde pense comme moi. »" },
       ],
       explanation: "Elle décrit un ressenti à la première personne au lieu de juger l'autre.",

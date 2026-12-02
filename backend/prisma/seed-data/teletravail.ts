@@ -11,7 +11,8 @@ export const TELETRAVAIL: SeedCourse = {
   modules: [
     {
       title: "S'organiser pour travailler à distance",
-      description: "Aménager son espace, structurer ses journées et préserver l'équilibre entre vie pro et vie privée.",
+      description:
+        "Aménager son espace, structurer ses journées et préserver l'équilibre entre vie pro et vie privée.",
       minutes: 55,
       lessons: [
         {
@@ -73,7 +74,8 @@ export const TELETRAVAIL: SeedCourse = {
         },
         {
           kind: "MULTIPLE_CHOICE",
-          statement: "Quelles pratiques aident à structurer sa journée à distance ? (plusieurs réponses)",
+          statement:
+            "Quelles pratiques aident à structurer sa journée à distance ? (plusieurs réponses)",
           options: [
             { label: "Définir ses trois priorités du jour", correct: true },
             { label: "Travailler par blocs avec des pauses", correct: true },
@@ -90,12 +92,16 @@ export const TELETRAVAIL: SeedCourse = {
             { label: "11 heures consécutives", correct: true },
           ],
         },
-        vf("Le droit à la déconnexion permet de ne pas répondre aux sollicitations professionnelles en dehors du temps de travail.", true),
+        vf(
+          "Le droit à la déconnexion permet de ne pas répondre aux sollicitations professionnelles en dehors du temps de travail.",
+          true,
+        ),
       ],
     },
     {
       title: "Communiquer et collaborer avec les bons outils",
-      description: "Choisir le bon canal, réussir ses visioconférences et partager l'information sans perdre le fil.",
+      description:
+        "Choisir le bon canal, réussir ses visioconférences et partager l'information sans perdre le fil.",
       minutes: 65,
       lessons: [
         {
@@ -156,7 +162,8 @@ export const TELETRAVAIL: SeedCourse = {
       ],
       quiz: [
         {
-          statement: "Quel canal est le plus adapté pour traiter un désaccord délicat avec un collègue ?",
+          statement:
+            "Quel canal est le plus adapté pour traiter un désaccord délicat avec un collègue ?",
           options: [
             { label: "Un échange par appel ou visioconférence", correct: true },
             { label: "Une longue chaîne de messages écrits" },
@@ -176,7 +183,8 @@ export const TELETRAVAIL: SeedCourse = {
         },
         {
           kind: "MULTIPLE_CHOICE",
-          statement: "Quelles bonnes pratiques s'appliquent à une visioconférence ? (plusieurs réponses)",
+          statement:
+            "Quelles bonnes pratiques s'appliquent à une visioconférence ? (plusieurs réponses)",
           options: [
             { label: "Envoyer un ordre du jour à l'avance", correct: true },
             { label: "Couper son micro quand on ne parle pas", correct: true },
@@ -184,12 +192,17 @@ export const TELETRAVAIL: SeedCourse = {
             { label: "Envoyer un compte rendu avec les actions", correct: true },
           ],
         },
-        vf("Envoyer de nombreuses pièces jointes est le meilleur moyen d'éviter les versions contradictoires d'un document.", false, "Un document partagé en ligne garde une seule version à jour."),
+        vf(
+          "Envoyer de nombreuses pièces jointes est le meilleur moyen d'éviter les versions contradictoires d'un document.",
+          false,
+          "Un document partagé en ligne garde une seule version à jour.",
+        ),
       ],
     },
     {
       title: "Cohésion, confiance et suivi des résultats",
-      description: "Entretenir le lien social, instaurer la confiance et piloter par les résultats plutôt que par la surveillance.",
+      description:
+        "Entretenir le lien social, instaurer la confiance et piloter par les résultats plutôt que par la surveillance.",
       minutes: 60,
       lessons: [
         {
@@ -257,7 +270,8 @@ export const TELETRAVAIL: SeedCourse = {
         },
         {
           kind: "MULTIPLE_CHOICE",
-          statement: "Qu'est-ce qui renforce la confiance au sein d'une équipe à distance ? (plusieurs réponses)",
+          statement:
+            "Qu'est-ce qui renforce la confiance au sein d'une équipe à distance ? (plusieurs réponses)",
           options: [
             { label: "Tenir ses engagements", correct: true },
             { label: "Surveiller les heures de connexion de chacun" },
@@ -266,7 +280,8 @@ export const TELETRAVAIL: SeedCourse = {
           ],
         },
         {
-          statement: "Quel indicateur reflète le mieux le travail réel d'un collaborateur à distance ?",
+          statement:
+            "Quel indicateur reflète le mieux le travail réel d'un collaborateur à distance ?",
           options: [
             { label: "Le nombre d'heures de connexion" },
             { label: "Le nombre d'e-mails envoyés" },
@@ -282,14 +297,19 @@ export const TELETRAVAIL: SeedCourse = {
     {
       statement: "Pourquoi est-il utile de disposer d'un espace de travail dédié ?",
       options: [
-        { label: "Cela permet de séparer le temps de travail du temps de repos et protège la posture", correct: true },
+        {
+          label:
+            "Cela permet de séparer le temps de travail du temps de repos et protège la posture",
+          correct: true,
+        },
         { label: "Cela dispense de respecter des horaires" },
         { label: "Cela interdit de faire des pauses" },
         { label: "Cela évite d'utiliser la visioconférence" },
       ],
     },
     {
-      statement: "À partir de quelle durée de travail une pause d'au moins 20 minutes est-elle obligatoire en France ?",
+      statement:
+        "À partir de quelle durée de travail une pause d'au moins 20 minutes est-elle obligatoire en France ?",
       options: [
         { label: "4 heures" },
         { label: "5 heures" },
@@ -297,7 +317,10 @@ export const TELETRAVAIL: SeedCourse = {
         { label: "8 heures" },
       ],
     },
-    vf("Le droit à la déconnexion concerne les sollicitations professionnelles en dehors du temps de travail.", true),
+    vf(
+      "Le droit à la déconnexion concerne les sollicitations professionnelles en dehors du temps de travail.",
+      true,
+    ),
     {
       kind: "MULTIPLE_CHOICE",
       statement: "Quelles actions aident à se déconnecter le soir ? (plusieurs réponses)",
@@ -330,7 +353,10 @@ export const TELETRAVAIL: SeedCourse = {
       statement: "Quel avantage principal offre un document partagé en ligne ?",
       options: [
         { label: "Il évite d'avoir à nommer les fichiers" },
-        { label: "Il permet de travailler à plusieurs sur une seule version à jour", correct: true },
+        {
+          label: "Il permet de travailler à plusieurs sur une seule version à jour",
+          correct: true,
+        },
         { label: "Il supprime toute gestion des droits d'accès" },
         { label: "Il oblige à se réunir en personne" },
       ],
@@ -339,11 +365,18 @@ export const TELETRAVAIL: SeedCourse = {
       statement: "Quel est le meilleur moyen de suivre le travail d'un collaborateur à distance ?",
       options: [
         { label: "Vérifier en continu qu'il est connecté" },
-        { label: "Convenir d'objectifs clairs, de jalons et d'entretiens réguliers", correct: true },
+        {
+          label: "Convenir d'objectifs clairs, de jalons et d'entretiens réguliers",
+          correct: true,
+        },
         { label: "Lui envoyer des messages toutes les heures" },
         { label: "Ne jamais échanger avec lui" },
       ],
     },
-    vf("Dans une équipe à distance, la cohésion se construit sans effort et n'a pas besoin de rituels.", false, "Sans les échanges de couloir, il faut organiser volontairement des moments de lien."),
+    vf(
+      "Dans une équipe à distance, la cohésion se construit sans effort et n'a pas besoin de rituels.",
+      false,
+      "Sans les échanges de couloir, il faut organiser volontairement des moments de lien.",
+    ),
   ],
 };

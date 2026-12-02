@@ -2,7 +2,8 @@ import { vf, type SeedCourse } from "./types";
 
 export const DECISION_PROBLEMES: SeedCourse = {
   title: "Prise de décision et résolution de problèmes",
-  subtitle: "Définir, analyser et résoudre un problème avec des méthodes structurées, puis décider et suivre l'action",
+  subtitle:
+    "Définir, analyser et résoudre un problème avec des méthodes structurées, puis décider et suivre l'action",
   description:
     "Une formation méthodologique pour aborder un problème sans se précipiter sur la première solution. Vous apprendrez à le définir avec le QQOQCCP et les 5 pourquoi, à en analyser les causes avec Ishikawa et Pareto, puis à générer des solutions, décider avec des critères pondérés et piloter le résultat avec le cycle PDCA.",
   category: "Efficacité professionnelle",
@@ -11,7 +12,8 @@ export const DECISION_PROBLEMES: SeedCourse = {
   modules: [
     {
       title: "Définir le problème",
-      description: "Distinguer symptôme et problème, le décrire précisément avec le QQOQCCP et remonter à la cause avec les 5 pourquoi.",
+      description:
+        "Distinguer symptôme et problème, le décrire précisément avec le QQOQCCP et remonter à la cause avec les 5 pourquoi.",
       minutes: 80,
       lessons: [
         {
@@ -94,7 +96,8 @@ export const DECISION_PROBLEMES: SeedCourse = {
         },
         {
           kind: "MULTIPLE_CHOICE",
-          statement: "Quelles pratiques améliorent la définition d'un problème ? (plusieurs réponses)",
+          statement:
+            "Quelles pratiques améliorent la définition d'un problème ? (plusieurs réponses)",
           options: [
             { label: "S'appuyer sur des données mesurées", correct: true },
             { label: "Y inclure d'emblée la solution souhaitée" },
@@ -111,7 +114,8 @@ export const DECISION_PROBLEMES: SeedCourse = {
     },
     {
       title: "Analyser les causes et trouver des solutions",
-      description: "Utiliser le diagramme d'Ishikawa et le Pareto pour prioriser les causes, puis générer des solutions créatives.",
+      description:
+        "Utiliser le diagramme d'Ishikawa et le Pareto pour prioriser les causes, puis générer des solutions créatives.",
       minutes: 80,
       lessons: [
         {
@@ -212,7 +216,8 @@ export const DECISION_PROBLEMES: SeedCourse = {
     },
     {
       title: "Décider, planifier et évaluer",
-      description: "Choisir avec des critères pondérés, bâtir un plan d'action et boucler la démarche avec le cycle PDCA.",
+      description:
+        "Choisir avec des critères pondérés, bâtir un plan d'action et boucler la démarche avec le cycle PDCA.",
       minutes: 80,
       lessons: [
         {
@@ -279,10 +284,14 @@ export const DECISION_PROBLEMES: SeedCourse = {
       ],
       quiz: [
         {
-          statement: "Dans une matrice à critères pondérés, comment calcule-t-on le score d'une solution ?",
+          statement:
+            "Dans une matrice à critères pondérés, comment calcule-t-on le score d'une solution ?",
           options: [
             { label: "On retient seulement la meilleure note obtenue" },
-            { label: "On additionne les notes multipliées par la pondération de chaque critère", correct: true },
+            {
+              label: "On additionne les notes multipliées par la pondération de chaque critère",
+              correct: true,
+            },
             { label: "On vote à main levée sans notation" },
             { label: "On soustrait le coût de l'efficacité uniquement" },
           ],
@@ -318,7 +327,10 @@ export const DECISION_PROBLEMES: SeedCourse = {
       statement: "Pourquoi faut-il distinguer le symptôme de la cause d'un problème ?",
       options: [
         { label: "Parce que cela allonge les réunions" },
-        { label: "Parce que traiter seulement le symptôme laisse le problème revenir", correct: true },
+        {
+          label: "Parce que traiter seulement le symptôme laisse le problème revenir",
+          correct: true,
+        },
         { label: "Parce que les symptômes n'existent pas en entreprise" },
         { label: "Parce que seule la cause est mesurable" },
       ],
@@ -343,7 +355,8 @@ export const DECISION_PROBLEMES: SeedCourse = {
       ],
     },
     {
-      statement: "Quel outil permet de classer les causes d'un problème par fréquence pour prioriser l'action ?",
+      statement:
+        "Quel outil permet de classer les causes d'un problème par fréquence pour prioriser l'action ?",
       options: [
         { label: "Le diagramme de Pareto", correct: true },
         { label: "Le diagramme d'Ishikawa" },
@@ -356,7 +369,8 @@ export const DECISION_PROBLEMES: SeedCourse = {
       true,
     ),
     {
-      statement: "Sur 200 réclamations, 90 portent sur les retards et 50 sur la facturation. Quelle part des réclamations ces deux causes représentent-elles ?",
+      statement:
+        "Sur 200 réclamations, 90 portent sur les retards et 50 sur la facturation. Quelle part des réclamations ces deux causes représentent-elles ?",
       options: [
         { label: "45 %" },
         { label: "55 %" },
@@ -367,7 +381,8 @@ export const DECISION_PROBLEMES: SeedCourse = {
     },
     {
       kind: "MULTIPLE_CHOICE",
-      statement: "Quelles règles s'appliquent à la phase de production d'idées d'un brainstorming ? (plusieurs réponses)",
+      statement:
+        "Quelles règles s'appliquent à la phase de production d'idées d'un brainstorming ? (plusieurs réponses)",
       options: [
         { label: "Viser la quantité d'idées", correct: true },
         { label: "Écarter immédiatement toute idée inhabituelle" },
@@ -376,7 +391,8 @@ export const DECISION_PROBLEMES: SeedCourse = {
       ],
     },
     {
-      statement: "La solution A obtient 4 en efficacité (pondération 5) et 2 en coût (pondération 3). Quel est son score ?",
+      statement:
+        "La solution A obtient 4 en efficacité (pondération 5) et 2 en coût (pondération 3). Quel est son score ?",
       options: [
         { label: "20 points" },
         { label: "6 points" },

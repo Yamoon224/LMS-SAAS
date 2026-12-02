@@ -19,7 +19,8 @@ const prisma = new PrismaClient();
 const TENANT_SLUG = process.env.SEED_TENANT_SLUG || "demo";
 
 /** Photos libres de droits (Unsplash), une par formation. */
-const photo = (id: string): string => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1200&h=675&q=80`;
+const photo = (id: string): string =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1200&h=675&q=80`;
 const COURSES: Array<{ course: SeedCourse; cover: string }> = [
   { course: COMMUNICATION, cover: photo("1517245386807-bb43f82c33c4") },
   { course: MANAGEMENT, cover: photo("1521737604893-d14cc237f11d") },
@@ -39,11 +40,15 @@ const COURSES: Array<{ course: SeedCourse; cover: string }> = [
 const escapeHtml = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-function questionData(q: SeedQuestion, order: number): Omit<Prisma.QuestionUncheckedCreateInput, "quizId" | "examId"> {
+function questionData(
+  q: SeedQuestion,
+  order: number,
+): Omit<Prisma.QuestionUncheckedCreateInput, "quizId" | "examId"> {
   const correct = q.options.filter((o) => o.correct).length;
   const kind = q.kind ?? "SINGLE_CHOICE";
   if (correct === 0) throw new Error(`Question sans bonne réponse : ${q.statement}`);
-  if (kind !== "MULTIPLE_CHOICE" && correct !== 1) throw new Error(`Une seule bonne réponse attendue : ${q.statement}`);
+  if (kind !== "MULTIPLE_CHOICE" && correct !== 1)
+    throw new Error(`Une seule bonne réponse attendue : ${q.statement}`);
   return {
     type: kind,
     statementHtml: `<p>${escapeHtml(q.statement)}</p>`,
@@ -57,13 +62,21 @@ function questionData(q: SeedQuestion, order: number): Omit<Prisma.QuestionUnche
 }
 
 async function seedCourse(tenantId: string, c: SeedCourse, cover: string): Promise<void> {
-  const exists = await prisma.course.findFirst({ where: { tenantId, title: c.title }, select: { id: true } });
+  const exists = await prisma.course.findFirst({
+    where: { tenantId, title: c.title },
+    select: { id: true },
+  });
   if (exists) {
-    await prisma.course.updateMany({ where: { id: exists.id, coverImageUrl: null }, data: { coverImageUrl: cover } });
+    await prisma.course.updateMany({
+      where: { id: exists.id, coverImageUrl: null },
+      data: { coverImageUrl: cover },
+    });
     console.log(`= déjà présente : ${c.title}`);
     return;
   }
-  const template = await prisma.certificateTemplate.findFirst({ where: { tenantId, isDefault: true } });
+  const template = await prisma.certificateTemplate.findFirst({
+    where: { tenantId, isDefault: true },
+  });
 
   await prisma.$transaction(async (tx) => {
     const course = await tx.course.create({
@@ -99,7 +112,14 @@ async function seedCourse(tenantId: string, c: SeedCourse, cover: string): Promi
       });
       for (const [li, l] of m.lessons.entries()) {
         await tx.lesson.create({
-          data: { moduleId: mod.id, title: l.title, order: li + 1, contentHtml: l.html, resourceType: "TEXT", isMandatory: true },
+          data: {
+            moduleId: mod.id,
+            title: l.title,
+            order: li + 1,
+            contentHtml: l.html,
+            resourceType: "TEXT",
+            isMandatory: true,
+          },
         });
       }
       const quiz = await tx.quiz.create({
@@ -113,12 +133,20 @@ async function seedCourse(tenantId: string, c: SeedCourse, cover: string): Promi
         },
       });
       for (const [qi, q] of m.quiz.entries()) {
-        await tx.question.create({ data: { ...questionData(q, qi + 1), quizId: quiz.id } as never });
+        await tx.question.create({
+          data: { ...questionData(q, qi + 1), quizId: quiz.id } as never,
+        });
       }
     }
 
     const exam = await tx.exam.create({
-      data: { courseId: course.id, passingScorePercent: 60, maxAttempts: 3, timeLimitMinutes: 30, allowReentry: false },
+      data: {
+        courseId: course.id,
+        passingScorePercent: 60,
+        maxAttempts: 3,
+        timeLimitMinutes: 30,
+        allowReentry: false,
+      },
     });
     for (const [qi, q] of c.exam.entries()) {
       await tx.question.create({ data: { ...questionData(q, qi + 1), examId: exam.id } as never });
@@ -128,11 +156,17 @@ async function seedCourse(tenantId: string, c: SeedCourse, cover: string): Promi
 }
 
 async function main(): Promise<void> {
-  const tenant = await prisma.tenant.findFirst({ where: { slug: TENANT_SLUG }, select: { id: true } });
-  if (!tenant) throw new Error(`Tenant "${TENANT_SLUG}" introuvable : lancer d'abord le seed des comptes.`);
+  const tenant = await prisma.tenant.findFirst({
+    where: { slug: TENANT_SLUG },
+    select: { id: true },
+  });
+  if (!tenant)
+    throw new Error(`Tenant "${TENANT_SLUG}" introuvable : lancer d'abord le seed des comptes.`);
 
   // Modèle de certificat par défaut (sans lui, aucune attestation ne peut être délivrée).
-  let template = await prisma.certificateTemplate.findFirst({ where: { tenantId: tenant.id, isDefault: true } });
+  let template = await prisma.certificateTemplate.findFirst({
+    where: { tenantId: tenant.id, isDefault: true },
+  });
   if (!template) {
     template = await prisma.certificateTemplate.create({
       data: { tenantId: tenant.id, name: "Attestation standard", design: {}, isDefault: true },

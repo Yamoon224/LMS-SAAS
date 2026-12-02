@@ -49,8 +49,7 @@ export function middleware(request: NextRequest): NextResponse {
   const isAuthApiRoute = pathname.startsWith("/api/auth/");
 
   // --- 1. Résolution du tenant depuis le sous-domaine ---
-  const host =
-    request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
   const hostname = host.split(":")[0] ?? "";
   const baseDomain = process.env.NEXT_PUBLIC_APP_BASE_DOMAIN ?? "";
 
@@ -76,7 +75,8 @@ export function middleware(request: NextRequest): NextResponse {
   }
 
   // Le cookie d'accès (15 min) expire avant le refresh token (7 j) : le proxy rafraîchit en silence.
-  const hasSession = request.cookies.has(ACCESS_TOKEN_COOKIE) || request.cookies.has(REFRESH_TOKEN_COOKIE);
+  const hasSession =
+    request.cookies.has(ACCESS_TOKEN_COOKIE) || request.cookies.has(REFRESH_TOKEN_COOKIE);
 
   // Racine non authentifiée : la page de connexion est servie directement sur "/" (l'URL ne change pas).
   if (!hasSession && pathname === "/") {

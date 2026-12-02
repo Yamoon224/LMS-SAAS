@@ -11,7 +11,8 @@ export const FINANCE_NON_FINANCIERS: SeedCourse = {
   modules: [
     {
       title: "Lire un bilan et un compte de résultat",
-      description: "Comprendre ce que racontent les deux documents financiers de base de l'entreprise.",
+      description:
+        "Comprendre ce que racontent les deux documents financiers de base de l'entreprise.",
       minutes: 70,
       lessons: [
         {
@@ -76,7 +77,10 @@ export const FINANCE_NON_FINANCIERS: SeedCourse = {
             { label: "Ce que l'entreprise doit à ses créanciers" },
             { label: "Les bénéfices de l'année uniquement" },
             { label: "Les ventes de la période" },
-            { label: "Ce que l'entreprise possède (immobilisations, stocks, créances, trésorerie)", correct: true },
+            {
+              label: "Ce que l'entreprise possède (immobilisations, stocks, créances, trésorerie)",
+              correct: true,
+            },
           ],
         },
         {
@@ -103,7 +107,8 @@ export const FINANCE_NON_FINANCIERS: SeedCourse = {
     },
     {
       title: "Coûts, marge et seuil de rentabilité",
-      description: "Distinguer les types de coûts, calculer une marge et savoir combien vendre pour ne pas perdre d'argent.",
+      description:
+        "Distinguer les types de coûts, calculer une marge et savoir combien vendre pour ne pas perdre d'argent.",
       minutes: 70,
       lessons: [
         {
@@ -172,7 +177,8 @@ export const FINANCE_NON_FINANCIERS: SeedCourse = {
           ],
         },
         {
-          statement: "Un produit se vend 8 000 XOF hors taxes pour un coût variable de 5 000 XOF. Quelle est la marge unitaire ?",
+          statement:
+            "Un produit se vend 8 000 XOF hors taxes pour un coût variable de 5 000 XOF. Quelle est la marge unitaire ?",
           options: [
             { label: "13 000 XOF" },
             { label: "3 000 XOF", correct: true },
@@ -181,7 +187,8 @@ export const FINANCE_NON_FINANCIERS: SeedCourse = {
           ],
         },
         {
-          statement: "Les coûts fixes sont de 600 000 XOF et le taux de marge sur coûts variables de 30 %. Quel est le seuil de rentabilité ?",
+          statement:
+            "Les coûts fixes sont de 600 000 XOF et le taux de marge sur coûts variables de 30 %. Quel est le seuil de rentabilité ?",
           options: [
             { label: "180 000 XOF" },
             { label: "600 000 XOF" },
@@ -190,12 +197,16 @@ export const FINANCE_NON_FINANCIERS: SeedCourse = {
           ],
           explanation: "600 000 / 0,30 = 2 000 000 XOF.",
         },
-        vf("Le seuil de rentabilité est le chiffre d'affaires pour lequel le résultat est nul.", true),
+        vf(
+          "Le seuil de rentabilité est le chiffre d'affaires pour lequel le résultat est nul.",
+          true,
+        ),
       ],
     },
     {
       title: "Trésorerie, budget et indicateurs de pilotage",
-      description: "Suivre l'argent disponible, planifier avec un budget et utiliser quelques indicateurs clés.",
+      description:
+        "Suivre l'argent disponible, planifier avec un budget et utiliser quelques indicateurs clés.",
       minutes: 70,
       lessons: [
         {
@@ -263,7 +274,11 @@ export const FINANCE_NON_FINANCIERS: SeedCourse = {
           statement: "Pourquoi une entreprise bénéficiaire peut-elle manquer de trésorerie ?",
           options: [
             { label: "Parce que le bénéfice est toujours imaginaire" },
-            { label: "Parce que les clients peuvent payer en retard alors que les dépenses sont déjà réglées", correct: true },
+            {
+              label:
+                "Parce que les clients peuvent payer en retard alors que les dépenses sont déjà réglées",
+              correct: true,
+            },
             { label: "Parce que la trésorerie n'existe pas au bilan" },
             { label: "Parce que les charges sont nulles" },
           ],
@@ -279,7 +294,8 @@ export const FINANCE_NON_FINANCIERS: SeedCourse = {
           ],
         },
         {
-          statement: "Le chiffre d'affaires passe de 8 000 000 à 10 000 000 XOF. Quelle est la croissance ?",
+          statement:
+            "Le chiffre d'affaires passe de 8 000 000 à 10 000 000 XOF. Quelle est la croissance ?",
           options: [
             { label: "2 %" },
             { label: "20 %" },
@@ -288,7 +304,11 @@ export const FINANCE_NON_FINANCIERS: SeedCourse = {
           ],
           explanation: "(10 000 000 - 8 000 000) / 8 000 000 = 25 %.",
         },
-        vf("Un budget doit rester figé toute l'année, même si le contexte change.", false, "On peut le réviser lorsque les hypothèses changent."),
+        vf(
+          "Un budget doit rester figé toute l'année, même si le contexte change.",
+          false,
+          "On peut le réviser lorsque les hypothèses changent.",
+        ),
       ],
     },
   ],
@@ -303,7 +323,8 @@ export const FINANCE_NON_FINANCIERS: SeedCourse = {
       ],
     },
     {
-      statement: "Une entreprise a 5 000 000 XOF de produits et 4 200 000 XOF de charges sur l'année. Quel est son résultat ?",
+      statement:
+        "Une entreprise a 5 000 000 XOF de produits et 4 200 000 XOF de charges sur l'année. Quel est son résultat ?",
       options: [
         { label: "Une perte de 800 000 XOF" },
         { label: "Un bénéfice de 800 000 XOF", correct: true },
@@ -311,7 +332,10 @@ export const FINANCE_NON_FINANCIERS: SeedCourse = {
         { label: "Un résultat nul" },
       ],
     },
-    vf("Le bilan est une photographie du patrimoine à une date donnée, alors que le compte de résultat retrace l'activité d'une période.", true),
+    vf(
+      "Le bilan est une photographie du patrimoine à une date donnée, alors que le compte de résultat retrace l'activité d'une période.",
+      true,
+    ),
     {
       kind: "MULTIPLE_CHOICE",
       statement: "Parmi ces dépenses, lesquelles sont des coûts fixes ? (plusieurs réponses)",
@@ -323,7 +347,8 @@ export const FINANCE_NON_FINANCIERS: SeedCourse = {
       ],
     },
     {
-      statement: "Un article se vend 10 000 XOF hors taxes, son coût variable est de 6 000 XOF. Quel est le taux de marge sur coûts variables ?",
+      statement:
+        "Un article se vend 10 000 XOF hors taxes, son coût variable est de 6 000 XOF. Quel est le taux de marge sur coûts variables ?",
       options: [
         { label: "40 %", correct: true },
         { label: "4 %" },
@@ -333,7 +358,8 @@ export const FINANCE_NON_FINANCIERS: SeedCourse = {
       explanation: "Marge de 4 000 XOF sur un prix de 10 000 XOF, soit 40 %.",
     },
     {
-      statement: "Les coûts fixes sont de 900 000 XOF par mois et le taux de marge sur coûts variables est de 30 %. Quel est le seuil de rentabilité mensuel ?",
+      statement:
+        "Les coûts fixes sont de 900 000 XOF par mois et le taux de marge sur coûts variables est de 30 %. Quel est le seuil de rentabilité mensuel ?",
       options: [
         { label: "270 000 XOF" },
         { label: "1 200 000 XOF" },
@@ -360,6 +386,10 @@ export const FINANCE_NON_FINANCIERS: SeedCourse = {
         { label: "Arrêter de suivre le budget" },
       ],
     },
-    vf("Une entreprise qui affiche un bénéfice dispose forcément de l'argent correspondant en banque.", false, "Les délais de paiement, les stocks et les investissements créent un décalage entre résultat et trésorerie."),
+    vf(
+      "Une entreprise qui affiche un bénéfice dispose forcément de l'argent correspondant en banque.",
+      false,
+      "Les délais de paiement, les stocks et les investissements créent un décalage entre résultat et trésorerie.",
+    ),
   ],
 };

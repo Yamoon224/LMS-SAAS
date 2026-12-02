@@ -30,6 +30,67 @@ function Field({
   );
 }
 
+function CategoryNav({
+  copy,
+  filters,
+  facets,
+  total,
+}: {
+  copy: Copy;
+  filters: Filters;
+  facets: CataloguePage["facets"];
+  total?: number;
+}) {
+  if (facets.categories.length === 0) return null;
+  return (
+    <nav
+      aria-label={copy.catalogue.categoryLabel}
+      className="border-line bg-card rounded-xl border p-2"
+    >
+      <p className="text-subtle px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider">
+        {copy.catalogue.categoryLabel}
+      </p>
+      <ul className="flex flex-col">
+        {[{ value: undefined, count: total }, ...facets.categories].map((item) => {
+          const active = filters.category === item.value;
+          return (
+            <li key={item.value ?? "all"}>
+              <Link
+                href={catalogueHref(filters, { category: item.value })}
+                aria-current={active ? "true" : undefined}
+                className={cn(
+                  "group relative flex min-h-[44px] items-center justify-between gap-3 rounded-lg px-3 text-sm transition-colors",
+                  active
+                    ? "bg-primary/10 text-primary font-semibold"
+                    : "text-subtle hover:bg-primary/5 hover:text-ink",
+                )}
+              >
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="bg-primary absolute inset-y-2 start-0 w-1 rounded-full"
+                  />
+                )}
+                <span className="truncate">{item.value ?? copy.catalogue.allCategories}</span>
+                {item.count !== undefined && (
+                  <span
+                    className={cn(
+                      "rounded-full px-2 py-0.5 text-xs tabular-nums",
+                      active ? "bg-primary text-primary-foreground" : "bg-line/60 text-subtle",
+                    )}
+                  >
+                    {item.count}
+                  </span>
+                )}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
 /**
  * Filtres du catalogue : formulaire GET natif (fonctionne sans JavaScript, état dans l'URL, liens partageables).
  * Composant serveur : aucune logique côté client.
@@ -57,53 +118,7 @@ export function CatalogueFilters({
 
   return (
     <div className="flex flex-col gap-5">
-      {facets.categories.length > 0 && (
-        <nav
-          aria-label={copy.catalogue.categoryLabel}
-          className="border-line bg-card rounded-xl border p-2"
-        >
-          <p className="text-subtle px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider">
-            {copy.catalogue.categoryLabel}
-          </p>
-          <ul className="flex flex-col">
-            {[{ value: undefined, count: total }, ...facets.categories].map((item) => {
-              const active = filters.category === item.value;
-              return (
-                <li key={item.value ?? "all"}>
-                  <Link
-                    href={catalogueHref(filters, { category: item.value })}
-                    aria-current={active ? "true" : undefined}
-                    className={cn(
-                      "group relative flex min-h-[44px] items-center justify-between gap-3 rounded-lg px-3 text-sm transition-colors",
-                      active
-                        ? "bg-primary/10 text-primary font-semibold"
-                        : "text-subtle hover:bg-primary/5 hover:text-ink",
-                    )}
-                  >
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        className="bg-primary absolute inset-y-2 start-0 w-1 rounded-full"
-                      />
-                    )}
-                    <span className="truncate">{item.value ?? copy.catalogue.allCategories}</span>
-                    {item.count !== undefined && (
-                      <span
-                        className={cn(
-                          "rounded-full px-2 py-0.5 text-xs tabular-nums",
-                          active ? "bg-primary text-primary-foreground" : "bg-line/60 text-subtle",
-                        )}
-                      >
-                        {item.count}
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      )}
+      <CategoryNav copy={copy} filters={filters} facets={facets} total={total} />
 
       <form
         action="/courses"

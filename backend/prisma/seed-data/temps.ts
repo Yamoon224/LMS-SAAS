@@ -11,7 +11,8 @@ export const TEMPS: SeedCourse = {
   modules: [
     {
       title: "Comprendre son rapport au temps",
-      description: "Faire le point sur ses habitudes, repérer les voleurs de temps et appliquer la loi de Pareto.",
+      description:
+        "Faire le point sur ses habitudes, repérer les voleurs de temps et appliquer la loi de Pareto.",
       minutes: 65,
       lessons: [
         {
@@ -94,7 +95,8 @@ export const TEMPS: SeedCourse = {
           ],
         },
         {
-          statement: "Selon la loi de Pareto appliquée au temps, qu'est-ce qui produit l'essentiel des résultats ?",
+          statement:
+            "Selon la loi de Pareto appliquée au temps, qu'est-ce qui produit l'essentiel des résultats ?",
           options: [
             { label: "Environ 20 % des activités", correct: true },
             { label: "Toutes les activités à parts égales" },
@@ -102,12 +104,16 @@ export const TEMPS: SeedCourse = {
             { label: "Les tâches urgentes uniquement" },
           ],
         },
-        vf("On ne peut pas « gérer le temps » en lui-même : on gère surtout ses priorités et ses comportements.", true),
+        vf(
+          "On ne peut pas « gérer le temps » en lui-même : on gère surtout ses priorités et ses comportements.",
+          true,
+        ),
       ],
     },
     {
       title: "Organiser et prioriser",
-      description: "Trier avec la matrice d'Eisenhower, planifier sa semaine et tenir une liste de tâches efficace.",
+      description:
+        "Trier avec la matrice d'Eisenhower, planifier sa semaine et tenir une liste de tâches efficace.",
       minutes: 70,
       lessons: [
         {
@@ -162,7 +168,8 @@ export const TEMPS: SeedCourse = {
       ],
       quiz: [
         {
-          statement: "Dans la matrice d'Eisenhower, que faire d'une tâche importante mais non urgente ?",
+          statement:
+            "Dans la matrice d'Eisenhower, que faire d'une tâche importante mais non urgente ?",
           options: [
             { label: "La planifier", correct: true },
             { label: "La supprimer" },
@@ -171,7 +178,8 @@ export const TEMPS: SeedCourse = {
           ],
         },
         {
-          statement: "Quelle marge de temps est recommandée dans un planning hebdomadaire pour les imprévus ?",
+          statement:
+            "Quelle marge de temps est recommandée dans un planning hebdomadaire pour les imprévus ?",
           options: [
             { label: "Aucune" },
             { label: "Environ 20 à 30 %", correct: true },
@@ -193,7 +201,8 @@ export const TEMPS: SeedCourse = {
     },
     {
       title: "Rester concentré",
-      description: "Travailler en profondeur, maîtriser les sollicitations et préserver son énergie.",
+      description:
+        "Travailler en profondeur, maîtriser les sollicitations et préserver son énergie.",
       minutes: 75,
       lessons: [
         {
@@ -258,7 +267,8 @@ export const TEMPS: SeedCourse = {
       ],
       quiz: [
         {
-          statement: "Dans la technique Pomodoro classique, quelle est la durée d'une séquence de travail ?",
+          statement:
+            "Dans la technique Pomodoro classique, quelle est la durée d'une séquence de travail ?",
           options: [
             { label: "5 minutes" },
             { label: "25 minutes", correct: true },
@@ -285,7 +295,11 @@ export const TEMPS: SeedCourse = {
             { label: "Peu importe, l'énergie ne compte pas" },
           ],
         },
-        vf("Prendre des pauses régulières est une perte de temps qui réduit la productivité.", false, "Les pauses préservent l'attention et l'énergie sur la durée."),
+        vf(
+          "Prendre des pauses régulières est une perte de temps qui réduit la productivité.",
+          false,
+          "Les pauses préservent l'attention et l'énergie sur la durée.",
+        ),
       ],
     },
   ],
@@ -305,7 +319,7 @@ export const TEMPS: SeedCourse = {
       options: [
         { label: "Les interruptions répétées", correct: true },
         { label: "Le perfectionnisme excessif", correct: true },
-        { label: "Une planification hebdomadaire", },
+        { label: "Une planification hebdomadaire" },
         { label: "La difficulté à dire non", correct: true },
       ],
     },
@@ -319,7 +333,8 @@ export const TEMPS: SeedCourse = {
       ],
     },
     {
-      statement: "Dans la matrice d'Eisenhower, quelle catégorie construit les résultats à long terme ?",
+      statement:
+        "Dans la matrice d'Eisenhower, quelle catégorie construit les résultats à long terme ?",
       options: [
         { label: "Important mais non urgent", correct: true },
         { label: "Urgent mais peu important" },
@@ -327,7 +342,11 @@ export const TEMPS: SeedCourse = {
         { label: "Important et urgent uniquement" },
       ],
     },
-    vf("Il est conseillé de remplir son planning à 100 % sans aucune marge.", false, "Prévoir 20 à 30 % de marge permet d'absorber les imprévus."),
+    vf(
+      "Il est conseillé de remplir son planning à 100 % sans aucune marge.",
+      false,
+      "Prévoir 20 à 30 % de marge permet d'absorber les imprévus.",
+    ),
     {
       statement: "Une tâche qui prend moins de deux minutes doit être :",
       options: [
@@ -338,7 +357,8 @@ export const TEMPS: SeedCourse = {
       ],
     },
     {
-      statement: "Combien de séquences de travail précèdent la pause longue dans la technique Pomodoro ?",
+      statement:
+        "Combien de séquences de travail précèdent la pause longue dans la technique Pomodoro ?",
       options: [
         { label: "Quatre", correct: true },
         { label: "Une" },
@@ -347,7 +367,8 @@ export const TEMPS: SeedCourse = {
       ],
     },
     {
-      statement: "Quelle réponse est la plus adaptée à une sollicitation pendant une plage de concentration ?",
+      statement:
+        "Quelle réponse est la plus adaptée à une sollicitation pendant une plage de concentration ?",
       options: [
         { label: "« Je ne suis pas disponible maintenant, je te réponds à 15 h. »", correct: true },
         { label: "Ignorer la personne sans explication" },
@@ -355,6 +376,9 @@ export const TEMPS: SeedCourse = {
         { label: "Se mettre en colère" },
       ],
     },
-    vf("La gestion de l'énergie (sommeil, pauses, activité physique) contribue à la productivité.", true),
+    vf(
+      "La gestion de l'énergie (sommeil, pauses, activité physique) contribue à la productivité.",
+      true,
+    ),
   ],
 };

@@ -11,7 +11,8 @@ export const ENTREPRENEURIAT: SeedCourse = {
   modules: [
     {
       title: "De l'idée au projet",
-      description: "Valider une idée par l'étude de marché, formuler sa proposition de valeur et structurer son modèle économique.",
+      description:
+        "Valider une idée par l'étude de marché, formuler sa proposition de valeur et structurer son modèle économique.",
       minutes: 90,
       lessons: [
         {
@@ -100,12 +101,17 @@ export const ENTREPRENEURIAT: SeedCourse = {
             { label: "Le logo de l'entreprise" },
           ],
         },
-        vf("Un produit minimum viable doit être un produit parfait et complet avant d'être présenté aux clients.", false, "Il s'agit de la version la plus simple permettant d'apprendre des vrais clients."),
+        vf(
+          "Un produit minimum viable doit être un produit parfait et complet avant d'être présenté aux clients.",
+          false,
+          "Il s'agit de la version la plus simple permettant d'apprendre des vrais clients.",
+        ),
       ],
     },
     {
       title: "Financer et structurer son projet",
-      description: "Rédiger un business plan, chiffrer ses besoins de financement et choisir un statut juridique.",
+      description:
+        "Rédiger un business plan, chiffrer ses besoins de financement et choisir un statut juridique.",
       minutes: 90,
       lessons: [
         {
@@ -178,7 +184,8 @@ export const ENTREPRENEURIAT: SeedCourse = {
           ],
         },
         {
-          statement: "Les charges fixes sont de 6 000 euros et le taux de marge sur coûts variables est de 40 %. Quel est le seuil de rentabilité ?",
+          statement:
+            "Les charges fixes sont de 6 000 euros et le taux de marge sur coûts variables est de 40 %. Quel est le seuil de rentabilité ?",
           options: [
             { label: "2 400 euros" },
             { label: "10 000 euros" },
@@ -189,7 +196,8 @@ export const ENTREPRENEURIAT: SeedCourse = {
         },
         {
           kind: "MULTIPLE_CHOICE",
-          statement: "Quelles sont des sources de financement possibles pour un projet ? (plusieurs réponses)",
+          statement:
+            "Quelles sont des sources de financement possibles pour un projet ? (plusieurs réponses)",
           options: [
             { label: "L'apport personnel", correct: true },
             { label: "Le prêt bancaire", correct: true },
@@ -197,12 +205,17 @@ export const ENTREPRENEURIAT: SeedCourse = {
             { label: "L'attente d'un chiffre d'affaires non encore réalisé, sans aucune réserve" },
           ],
         },
-        vf("Un investisseur qui entre au capital devient associé de l'entreprise.", true, "Contrairement à un prêt, il reçoit une part de l'entreprise et non un remboursement fixe."),
+        vf(
+          "Un investisseur qui entre au capital devient associé de l'entreprise.",
+          true,
+          "Contrairement à un prêt, il reçoit une part de l'entreprise et non un remboursement fixe.",
+        ),
       ],
     },
     {
       title: "Lancer et développer son activité",
-      description: "Vendre, décrocher ses premiers clients et piloter son entreprise avec quelques indicateurs.",
+      description:
+        "Vendre, décrocher ses premiers clients et piloter son entreprise avec quelques indicateurs.",
       minutes: 90,
       lessons: [
         {
@@ -267,7 +280,8 @@ export const ENTREPRENEURIAT: SeedCourse = {
       ],
       quiz: [
         {
-          statement: "Un produit vendu 50 euros hors taxes coûte 30 euros à produire. Quel est le taux de marge ?",
+          statement:
+            "Un produit vendu 50 euros hors taxes coûte 30 euros à produire. Quel est le taux de marge ?",
           options: [
             { label: "20 %" },
             { label: "30 %" },
@@ -295,7 +309,10 @@ export const ENTREPRENEURIAT: SeedCourse = {
             { label: "Le prix que l'on souhaiterait gagner sans autre justification" },
           ],
         },
-        vf("Les factures clients impayées peuvent mettre en danger la trésorerie d'une entreprise rentable.", true),
+        vf(
+          "Les factures clients impayées peuvent mettre en danger la trésorerie d'une entreprise rentable.",
+          true,
+        ),
       ],
     },
   ],
@@ -310,22 +327,34 @@ export const ENTREPRENEURIAT: SeedCourse = {
       ],
     },
     {
-      statement: "Que signifie la séquence « construire, mesurer, apprendre » de la démarche Lean Startup ?",
+      statement:
+        "Que signifie la séquence « construire, mesurer, apprendre » de la démarche Lean Startup ?",
       options: [
         { label: "Construire un produit complet avant tout test" },
-        { label: "Tester vite une version simple, mesurer les retours et en tirer des enseignements", correct: true },
+        {
+          label:
+            "Tester vite une version simple, mesurer les retours et en tirer des enseignements",
+          correct: true,
+        },
         { label: "Mesurer uniquement après la fermeture de l'entreprise" },
         { label: "Apprendre sans jamais construire" },
       ],
     },
-    vf("Le business model canvas est un document figé qui ne doit plus être modifié après sa rédaction.", false, "Ce sont des hypothèses, à ajuster à mesure que l'on apprend de ses clients."),
+    vf(
+      "Le business model canvas est un document figé qui ne doit plus être modifié après sa rédaction.",
+      false,
+      "Ce sont des hypothèses, à ajuster à mesure que l'on apprend de ses clients.",
+    ),
     {
       statement: "Que représente le seuil de rentabilité ?",
       options: [
         { label: "Le chiffre d'affaires maximum possible" },
         { label: "Le prix minimum d'un produit" },
         { label: "Le salaire de l'entrepreneur" },
-        { label: "Le chiffre d'affaires à partir duquel l'activité ne perd plus d'argent", correct: true },
+        {
+          label: "Le chiffre d'affaires à partir duquel l'activité ne perd plus d'argent",
+          correct: true,
+        },
       ],
     },
     {
@@ -339,9 +368,13 @@ export const ENTREPRENEURIAT: SeedCourse = {
       ],
     },
     {
-      statement: "Quelle est la différence essentielle entre un prêt bancaire et l'entrée d'un investisseur au capital ?",
+      statement:
+        "Quelle est la différence essentielle entre un prêt bancaire et l'entrée d'un investisseur au capital ?",
       options: [
-        { label: "Le prêt se rembourse avec intérêts, l'investisseur devient associé", correct: true },
+        {
+          label: "Le prêt se rembourse avec intérêts, l'investisseur devient associé",
+          correct: true,
+        },
         { label: "Aucune différence" },
         { label: "L'investisseur se rembourse toujours en premier" },
         { label: "Le prêt donne droit à une part de l'entreprise" },
@@ -352,12 +385,17 @@ export const ENTREPRENEURIAT: SeedCourse = {
       options: [
         { label: "La couleur du logo" },
         { label: "Le nombre de réseaux sociaux utilisés" },
-        { label: "Le niveau de risque, la protection du patrimoine et la présence d'associés ou d'investisseurs", correct: true },
+        {
+          label:
+            "Le niveau de risque, la protection du patrimoine et la présence d'associés ou d'investisseurs",
+          correct: true,
+        },
         { label: "La ville du siège de l'entreprise uniquement" },
       ],
     },
     {
-      statement: "Un service coûte 60 euros à produire et se vend 100 euros hors taxes. Quel est le taux de marge ?",
+      statement:
+        "Un service coûte 60 euros à produire et se vend 100 euros hors taxes. Quel est le taux de marge ?",
       options: [
         { label: "40 %", correct: true },
         { label: "60 %" },

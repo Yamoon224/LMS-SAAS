@@ -11,7 +11,8 @@ export const STRESS_BIEN_ETRE: SeedCourse = {
   modules: [
     {
       title: "Comprendre le stress",
-      description: "Définir le stress, connaître ses mécanismes et repérer ses signaux d'alerte et ses sources au travail.",
+      description:
+        "Définir le stress, connaître ses mécanismes et repérer ses signaux d'alerte et ses sources au travail.",
       minutes: 70,
       lessons: [
         {
@@ -71,7 +72,8 @@ export const STRESS_BIEN_ETRE: SeedCourse = {
           ],
         },
         {
-          statement: "Dans le syndrome général d'adaptation de Selye, quelle est la dernière phase ?",
+          statement:
+            "Dans le syndrome général d'adaptation de Selye, quelle est la dernière phase ?",
           options: [
             { label: "L'alarme" },
             { label: "La résistance" },
@@ -82,7 +84,8 @@ export const STRESS_BIEN_ETRE: SeedCourse = {
         },
         {
           kind: "MULTIPLE_CHOICE",
-          statement: "Parmi ces signes, lesquels peuvent être des signaux d'alerte du stress ? (plusieurs réponses)",
+          statement:
+            "Parmi ces signes, lesquels peuvent être des signaux d'alerte du stress ? (plusieurs réponses)",
           options: [
             { label: "Des troubles du sommeil", correct: true },
             { label: "Des difficultés de concentration", correct: true },
@@ -98,7 +101,8 @@ export const STRESS_BIEN_ETRE: SeedCourse = {
     },
     {
       title: "Techniques de régulation",
-      description: "Pratiquer la respiration, structurer ses pauses et soigner son hygiène de vie pour mieux gérer la pression.",
+      description:
+        "Pratiquer la respiration, structurer ses pauses et soigner son hygiène de vie pour mieux gérer la pression.",
       minutes: 75,
       lessons: [
         {
@@ -158,7 +162,8 @@ export const STRESS_BIEN_ETRE: SeedCourse = {
       ],
       quiz: [
         {
-          statement: "Dans la méthode de cohérence cardiaque « 365 », que représente le chiffre 6 ?",
+          statement:
+            "Dans la méthode de cohérence cardiaque « 365 », que représente le chiffre 6 ?",
           options: [
             { label: "Le nombre de séances par jour" },
             { label: "Le nombre de minutes par séance" },
@@ -167,7 +172,8 @@ export const STRESS_BIEN_ETRE: SeedCourse = {
           ],
         },
         {
-          statement: "Dans la technique Pomodoro classique, quelle est la durée d'une période de travail ?",
+          statement:
+            "Dans la technique Pomodoro classique, quelle est la durée d'une période de travail ?",
           options: [
             { label: "25 minutes", correct: true },
             { label: "5 minutes" },
@@ -194,7 +200,8 @@ export const STRESS_BIEN_ETRE: SeedCourse = {
     },
     {
       title: "Prévenir l'épuisement et trouver l'équilibre",
-      description: "Repérer le burn-out, aménager son poste et préserver l'équilibre entre vie professionnelle et personnelle.",
+      description:
+        "Repérer le burn-out, aménager son poste et préserver l'équilibre entre vie professionnelle et personnelle.",
       minutes: 65,
       lessons: [
         {
@@ -274,7 +281,8 @@ export const STRESS_BIEN_ETRE: SeedCourse = {
         },
         {
           kind: "MULTIPLE_CHOICE",
-          statement: "Quelles habitudes aident à préserver l'équilibre vie pro-perso ? (plusieurs réponses)",
+          statement:
+            "Quelles habitudes aident à préserver l'équilibre vie pro-perso ? (plusieurs réponses)",
           options: [
             { label: "Couper les notifications professionnelles en soirée", correct: true },
             { label: "Répondre aux messages de travail pendant les congés" },
@@ -294,14 +302,19 @@ export const STRESS_BIEN_ETRE: SeedCourse = {
     {
       statement: "Quelle est la différence entre eustress et distress ?",
       options: [
-        { label: "L'eustress est un stress modéré qui stimule, le distress un stress excessif qui nuit", correct: true },
+        {
+          label:
+            "L'eustress est un stress modéré qui stimule, le distress un stress excessif qui nuit",
+          correct: true,
+        },
         { label: "L'eustress est toujours physique, le distress toujours mental" },
         { label: "Il n'y en a aucune, ce sont deux noms du même état" },
         { label: "L'eustress est un stress chronique, le distress un stress ponctuel" },
       ],
     },
     {
-      statement: "Quelle phase du syndrome général d'adaptation correspond à la mobilisation immédiate de l'organisme ?",
+      statement:
+        "Quelle phase du syndrome général d'adaptation correspond à la mobilisation immédiate de l'organisme ?",
       options: [
         { label: "L'épuisement" },
         { label: "La résistance" },
@@ -311,7 +324,8 @@ export const STRESS_BIEN_ETRE: SeedCourse = {
     },
     {
       kind: "MULTIPLE_CHOICE",
-      statement: "Quelles situations de travail constituent des sources fréquentes de stress ? (plusieurs réponses)",
+      statement:
+        "Quelles situations de travail constituent des sources fréquentes de stress ? (plusieurs réponses)",
       options: [
         { label: "Des objectifs flous ou contradictoires", correct: true },
         { label: "Une autonomie suffisante et un soutien de l'équipe" },
@@ -325,7 +339,8 @@ export const STRESS_BIEN_ETRE: SeedCourse = {
       "C'est la répétition et la durée des signaux qui doivent alerter.",
     ),
     {
-      statement: "Combien de temps dure une séance de cohérence cardiaque dans la méthode « 365 » ?",
+      statement:
+        "Combien de temps dure une séance de cohérence cardiaque dans la méthode « 365 » ?",
       options: [
         { label: "1 minute" },
         { label: "5 minutes", correct: true },
@@ -335,7 +350,8 @@ export const STRESS_BIEN_ETRE: SeedCourse = {
     },
     {
       kind: "MULTIPLE_CHOICE",
-      statement: "Quels éléments relèvent de l'hygiène de vie qui aide à gérer le stress ? (plusieurs réponses)",
+      statement:
+        "Quels éléments relèvent de l'hygiène de vie qui aide à gérer le stress ? (plusieurs réponses)",
       options: [
         { label: "Dormir en moyenne 7 à 9 heures par nuit", correct: true },
         { label: "Pratiquer une activité physique régulière", correct: true },
@@ -348,18 +364,26 @@ export const STRESS_BIEN_ETRE: SeedCourse = {
       true,
     ),
     {
-      statement: "Quelle est l'attitude la plus adaptée dès l'apparition de signes durables d'épuisement ?",
+      statement:
+        "Quelle est l'attitude la plus adaptée dès l'apparition de signes durables d'épuisement ?",
       options: [
         { label: "Attendre que cela passe en travaillant davantage" },
         { label: "Cacher son état pour ne pas inquiéter" },
         { label: "Démissionner immédiatement sans en parler" },
-        { label: "En parler tôt à son manager, au médecin du travail ou à son médecin", correct: true },
+        {
+          label: "En parler tôt à son manager, au médecin du travail ou à son médecin",
+          correct: true,
+        },
       ],
     },
     {
       statement: "Que prévoit le droit à la déconnexion inscrit dans le Code du travail français ?",
       options: [
-        { label: "La possibilité de réguler l'usage des outils numériques en dehors du temps de travail", correct: true },
+        {
+          label:
+            "La possibilité de réguler l'usage des outils numériques en dehors du temps de travail",
+          correct: true,
+        },
         { label: "L'interdiction totale d'utiliser un ordinateur au travail" },
         { label: "Un congé supplémentaire de dix jours par an" },
         { label: "La fin obligatoire de toute réunion à 17 heures" },

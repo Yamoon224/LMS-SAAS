@@ -11,7 +11,8 @@ export const MANAGEMENT: SeedCourse = {
   modules: [
     {
       title: "Devenir manager",
-      description: "Comprendre son nouveau rôle, adapter son style de management et incarner l'exemplarité.",
+      description:
+        "Comprendre son nouveau rôle, adapter son style de management et incarner l'exemplarité.",
       minutes: 85,
       lessons: [
         {
@@ -70,7 +71,8 @@ export const MANAGEMENT: SeedCourse = {
       ],
       quiz: [
         {
-          statement: "Quelle est la principale évolution pour un collaborateur qui devient manager ?",
+          statement:
+            "Quelle est la principale évolution pour un collaborateur qui devient manager ?",
           options: [
             { label: "Sa réussite se mesure aux résultats de son équipe", correct: true },
             { label: "Il doit désormais tout faire lui-même" },
@@ -79,7 +81,8 @@ export const MANAGEMENT: SeedCourse = {
           ],
         },
         {
-          statement: "Un collaborateur débutant et très motivé sur une tâche nécessite plutôt un style :",
+          statement:
+            "Un collaborateur débutant et très motivé sur une tâche nécessite plutôt un style :",
           options: [
             { label: "Délégatif" },
             { label: "Directif", correct: true },
@@ -90,7 +93,8 @@ export const MANAGEMENT: SeedCourse = {
         },
         {
           kind: "MULTIPLE_CHOICE",
-          statement: "Quels éléments relèvent d'une posture managériale solide ? (plusieurs réponses)",
+          statement:
+            "Quels éléments relèvent d'une posture managériale solide ? (plusieurs réponses)",
           options: [
             { label: "La cohérence entre les paroles et les actes", correct: true },
             { label: "L'équité dans l'application des règles", correct: true },
@@ -98,12 +102,16 @@ export const MANAGEMENT: SeedCourse = {
             { label: "La transparence sur l'information utile", correct: true },
           ],
         },
-        vf("Un même collaborateur peut demander des styles de management différents selon les tâches.", true),
+        vf(
+          "Un même collaborateur peut demander des styles de management différents selon les tâches.",
+          true,
+        ),
       ],
     },
     {
       title: "Motiver et déléguer",
-      description: "Activer les bons leviers de motivation, déléguer efficacement et suivre sans micro-manager.",
+      description:
+        "Activer les bons leviers de motivation, déléguer efficacement et suivre sans micro-manager.",
       minutes: 90,
       lessons: [
         {
@@ -159,7 +167,8 @@ export const MANAGEMENT: SeedCourse = {
       ],
       quiz: [
         {
-          statement: "Selon Herzberg, que provoque l'absence de facteurs d'hygiène (conditions de travail, sécurité) ?",
+          statement:
+            "Selon Herzberg, que provoque l'absence de facteurs d'hygiène (conditions de travail, sécurité) ?",
           options: [
             { label: "De la démotivation", correct: true },
             { label: "Une forte motivation" },
@@ -169,7 +178,8 @@ export const MANAGEMENT: SeedCourse = {
         },
         {
           kind: "MULTIPLE_CHOICE",
-          statement: "Quels sont les trois moteurs de la motivation décrits par Daniel Pink ? (plusieurs réponses)",
+          statement:
+            "Quels sont les trois moteurs de la motivation décrits par Daniel Pink ? (plusieurs réponses)",
           options: [
             { label: "L'autonomie", correct: true },
             { label: "La maîtrise", correct: true },
@@ -178,7 +188,8 @@ export const MANAGEMENT: SeedCourse = {
           ],
         },
         {
-          statement: "Après une délégation, qui reste responsable du résultat final vis-à-vis de la hiérarchie ?",
+          statement:
+            "Après une délégation, qui reste responsable du résultat final vis-à-vis de la hiérarchie ?",
           options: [
             { label: "Uniquement le collaborateur" },
             { label: "Le manager", correct: true },
@@ -186,12 +197,17 @@ export const MANAGEMENT: SeedCourse = {
             { label: "Le client" },
           ],
         },
-        vf("Le micro-management améliore l'autonomie des collaborateurs.", false, "Il décourage l'initiative et ralentit les décisions."),
+        vf(
+          "Le micro-management améliore l'autonomie des collaborateurs.",
+          false,
+          "Il décourage l'initiative et ralentit les décisions.",
+        ),
       ],
     },
     {
       title: "Conduire l'équipe",
-      description: "Fixer des objectifs clairs, animer des réunions efficaces et traiter les conflits.",
+      description:
+        "Fixer des objectifs clairs, animer des réunions efficaces et traiter les conflits.",
       minutes: 95,
       lessons: [
         {
@@ -285,7 +301,11 @@ export const MANAGEMENT: SeedCourse = {
             { label: "En parler à toute l'équipe" },
           ],
         },
-        vf("Tout conflit au sein d'une équipe est négatif et doit être évité à tout prix.", false, "Les désaccords sur les idées peuvent enrichir le travail ; c'est l'hostilité personnelle qui pose problème."),
+        vf(
+          "Tout conflit au sein d'une équipe est négatif et doit être évité à tout prix.",
+          false,
+          "Les désaccords sur les idées peuvent enrichir le travail ; c'est l'hostilité personnelle qui pose problème.",
+        ),
       ],
     },
   ],
@@ -300,7 +320,8 @@ export const MANAGEMENT: SeedCourse = {
       ],
     },
     {
-      statement: "Un collaborateur compétent et motivé qui peut travailler seul relève plutôt d'un style :",
+      statement:
+        "Un collaborateur compétent et motivé qui peut travailler seul relève plutôt d'un style :",
       options: [
         { label: "Délégatif", correct: true },
         { label: "Directif" },
@@ -310,7 +331,8 @@ export const MANAGEMENT: SeedCourse = {
     },
     vf("Le droit à l'erreur fait partie d'une posture managériale constructive.", true),
     {
-      statement: "Parmi ces éléments, lequel est un facteur de motivation (et non d'hygiène) selon Herzberg ?",
+      statement:
+        "Parmi ces éléments, lequel est un facteur de motivation (et non d'hygiène) selon Herzberg ?",
       options: [
         { label: "Les conditions matérielles de travail" },
         { label: "La reconnaissance du travail accompli", correct: true },
@@ -355,6 +377,9 @@ export const MANAGEMENT: SeedCourse = {
         { label: "Laisser une seule personne parler" },
       ],
     },
-    vf("Face à un conflit, le manager doit rester neutre et recentrer l'échange sur les faits et l'objectif commun.", true),
+    vf(
+      "Face à un conflit, le manager doit rester neutre et recentrer l'échange sur les faits et l'objectif commun.",
+      true,
+    ),
   ],
 };
