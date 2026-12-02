@@ -1,0 +1,133 @@
+name: Deploy
+
+# Déclenché automatiquement quand le workflow CI réussit sur main :
+#   1. build des 5 images (backend, migrate, admin, business, learning) dans GitHub Actions, push sur GHCR ;
+#   2. déploiement SSH : le serveur ne fait que `docker compose pull` + `up -d` (aucun build sur le serveur,
+#      aucun identifiant GitHub persistant : login GHCR avec le GITHUB_TOKEN du job, valable le temps du job).
+# Les migrations Prisma rejouent via le service "migrate".
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  DEPLOY_DIR: /opt/saas-lms
+  APP_BASE_DOMAIN: ${{ vars.APP_BASE_DOMAIN || 'lms.voxo.chat' }}
+
+jobs:
+  images:
+    name: Build ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { image: backend, dockerfile: deploy/docker/Dockerfile.backend, target: runtime, app: "" }
+          - { image: migrate, dockerfile: deploy/docker/Dockerfile.backend, target: migrate, app: "" }
+          - { image: admin, dockerfile: deploy/docker/Dockerfile.next, target: "", app: admin }
+          - { image: business, dockerfile: deploy/docker/Dockerfile.next, target: "", app: business }
+          - { image: learning, dockerfile: deploy/docker/Dockerfile.next, target: "", app: learning }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Compute image name
+        id: meta
+        run: |
+          repo="${GITHUB_REPOSITORY,,}"
+          sha="${{ github.event.workflow_run.head_sha || github.sha }}"
+          echo "name=ghcr.io/${repo}-${{ matrix.image }}" >> "$GITHUB_OUTPUT"
+          echo "tag=${sha::12}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          target: ${{ matrix.target }}
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.name }}:${{ steps.meta.outputs.tag }}
+            ${{ steps.meta.outputs.name }}:latest
+          build-args: |
+            APP=${{ matrix.app }}
+            NEXT_PUBLIC_API_URL=https://api.${{ env.APP_BASE_DOMAIN }}/v1
+            NEXT_PUBLIC_APP_BASE_DOMAIN=${{ env.APP_BASE_DOMAIN }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,scope=${{ matrix.image }},mode=max
+
+  deploy:
+    name: Deploy to production
+    needs: images
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ secrets.DEPLOY_HOST }}
+          SSH_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+          printf 'Host prod\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n' \
+            "$SSH_HOST" "${SSH_USER:-root}" > ~/.ssh/config
+
+      - name: Upload deploy files
+        run: |
+          ssh prod "mkdir -p $DEPLOY_DIR/deploy"
+          tar -c deploy/docker-compose.yml deploy/docker-compose.traefik.yml deploy/backup deploy/traefik \
+            | ssh prod "tar -x -C $DEPLOY_DIR"
+
+      - name: Pull images and restart
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          repo="${GITHUB_REPOSITORY,,}"
+          sha="${{ github.event.workflow_run.head_sha || github.sha }}"
+          printf '%s' "$GHCR_TOKEN" | ssh prod "docker login ghcr.io -u '${{ github.actor }}' --password-stdin"
+          ssh prod "cd $DEPLOY_DIR && test -f deploy/.env.prod && \
+            export IMAGE_PREFIX=ghcr.io/${repo} IMAGE_TAG=${sha::12} && \
+            C='docker compose --env-file deploy/.env.prod -f deploy/docker-compose.yml -f deploy/docker-compose.traefik.yml' && \
+            \$C pull && \
+            \$C up -d --no-build --remove-orphans && \
+            docker logout ghcr.io && docker image prune -f --filter 'until=168h'"
+
+      - name: Health check
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "https://api.${APP_BASE_DOMAIN}/v1/health" >/dev/null; then
+              echo "API OK"; exit 0
+            fi
+            echo "Attente ($i/30)…"; sleep 20
+          done
+          echo "L'API ne répond pas après le déploiement" >&2
+          ssh prod "cd $DEPLOY_DIR && docker compose --env-file deploy/.env.prod -f deploy/docker-compose.yml -f deploy/docker-compose.traefik.yml ps; docker logs --tail 60 saas-lms-prod-backend-1" || true
+          exit 1

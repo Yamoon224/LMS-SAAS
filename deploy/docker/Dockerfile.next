@@ -33,6 +33,7 @@ COPY learning/package.json learning/
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile --filter ${APP}...
 COPY ${APP} ${APP}
+ENV NODE_OPTIONS=--max-old-space-size=3072
 RUN pnpm --filter ${APP} build
 # Les dossiers public/ sont optionnels : on garantit leur existence pour le COPY de l'étape finale.
 RUN mkdir -p ${APP}/public

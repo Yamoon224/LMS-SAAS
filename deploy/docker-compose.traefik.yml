@@ -1,0 +1,72 @@
+# Override : le serveur de production a déjà un Traefik (ports 80/443). Caddy est donc désactivé
+# et les 4 services exposés sont routés par Traefik via des labels (réseau externe "dokploy-network").
+# Le certificat joker *.{APP_BASE_DOMAIN} est fourni par deploy/traefik/issue-wildcard-cert.sh (provider fichier).
+#
+#   docker compose --env-file deploy/.env.prod -f deploy/docker-compose.yml -f deploy/docker-compose.traefik.yml up -d --build
+name: saas-lms-prod
+
+services:
+  caddy:
+    profiles: [caddy] # non démarré par défaut
+
+  backend:
+    networks: [edge, data, proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.lms-api.rule: Host(`api.${APP_BASE_DOMAIN}`)
+      traefik.http.routers.lms-api.entrypoints: websecure
+      traefik.http.routers.lms-api.tls.certresolver: letsencrypt # HTTP-01 par hôte (pas de joker sans token DNS)
+      traefik.http.routers.lms-api.priority: "100"
+      traefik.http.routers.lms-api.middlewares: lms-body-limit
+      traefik.http.services.lms-api.loadbalancer.server.port: "3001"
+      traefik.http.services.lms-api.loadbalancer.healthcheck.path: /v1/health
+      traefik.http.services.lms-api.loadbalancer.healthcheck.interval: 15s
+      # Taille maximale des corps de requête (téléversements de médias) : 110 Mo.
+      traefik.http.middlewares.lms-body-limit.buffering.maxRequestBodyBytes: "115343360"
+      # Redirection HTTP -> HTTPS pour tout *.{APP_BASE_DOMAIN}
+      traefik.http.routers.lms-http.rule: HostRegexp(`^([a-z0-9-]+\.)?lms\.voxo\.chat$`)
+      traefik.http.routers.lms-http.entrypoints: web
+      traefik.http.routers.lms-http.priority: "1000"
+      traefik.http.routers.lms-http.middlewares: lms-https
+      traefik.http.middlewares.lms-https.redirectscheme.scheme: https
+      traefik.http.middlewares.lms-https.redirectscheme.permanent: "true"
+
+  admin:
+    networks: [edge, proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.lms-admin.rule: Host(`admin.${APP_BASE_DOMAIN}`)
+      traefik.http.routers.lms-admin.entrypoints: websecure
+      traefik.http.routers.lms-admin.tls.certresolver: letsencrypt # HTTP-01 par hôte (pas de joker sans token DNS)
+      traefik.http.routers.lms-admin.priority: "100"
+      traefik.http.services.lms-admin.loadbalancer.server.port: "3000"
+
+  business:
+    networks: [edge, proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.lms-business.rule: HostRegexp(`^[a-z0-9-]+-backoffice\.lms\.voxo\.chat$`)
+      traefik.http.routers.lms-business.entrypoints: websecure
+      traefik.http.routers.lms-business.tls: "true"
+      traefik.http.routers.lms-business.priority: "50"
+      traefik.http.services.lms-business.loadbalancer.server.port: "3000"
+
+  learning:
+    networks: [edge, proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      # Tous les autres sous-domaines : vitrine apprenant de l'entreprise {slug}.
+      traefik.http.routers.lms-learning.rule: HostRegexp(`^[a-z0-9-]+\.lms\.voxo\.chat$`)
+      traefik.http.routers.lms-learning.entrypoints: websecure
+      traefik.http.routers.lms-learning.tls: "true"
+      traefik.http.routers.lms-learning.priority: "1"
+      traefik.http.services.lms-learning.loadbalancer.server.port: "3000"
+
+networks:
+  proxy:
+    name: dokploy-network
+    external: true

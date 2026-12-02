@@ -22,6 +22,7 @@ COPY learning/package.json learning/
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile --filter backend...
 COPY backend backend
+ENV NODE_OPTIONS=--max-old-space-size=3072
 RUN pnpm --filter backend db:generate && pnpm --filter backend build
 # Dépendances autonomes du backend (pnpm deploy), puis client Prisma généré dans ce répertoire.
 RUN pnpm --filter backend deploy /out \
