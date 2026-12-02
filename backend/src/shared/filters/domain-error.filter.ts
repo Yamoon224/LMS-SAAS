@@ -1,10 +1,13 @@
 import type { ArgumentsHost, ExceptionFilter } from "@nestjs/common";
 import { Catch, HttpStatus, Logger } from "@nestjs/common";
 import {
+  BadGatewayDomainError,
+  ConflictDomainError,
   ForbiddenActionError,
   InvalidStateTransitionError,
   NotFoundDomainError,
   QuotaExceededError,
+  ServiceUnavailableDomainError,
   SubscriptionRequiredError,
   TenantMismatchError,
   TenantNotResolvedError,
@@ -21,7 +24,10 @@ import type { Response } from "express";
 export class DomainErrorFilter implements ExceptionFilter {
   private readonly logger = new Logger(DomainErrorFilter.name);
 
-  private static readonly STATUS_BY_ERROR = new Map<new (...args: never[]) => DomainError, HttpStatus>([
+  private static readonly STATUS_BY_ERROR = new Map<
+    new (...args: never[]) => DomainError,
+    HttpStatus
+  >([
     [TenantNotResolvedError, HttpStatus.NOT_FOUND],
     [TenantMismatchError, HttpStatus.FORBIDDEN],
     [SubscriptionRequiredError, HttpStatus.PAYMENT_REQUIRED],
@@ -31,10 +37,20 @@ export class DomainErrorFilter implements ExceptionFilter {
     [InvalidStateTransitionError, HttpStatus.CONFLICT],
   ]);
 
+  /** Familles d'erreurs (classes de base) : un module déclare une sous-classe sans toucher à ce filtre. */
+  private static statusByBase(exception: DomainError): HttpStatus {
+    if (exception instanceof ConflictDomainError) return HttpStatus.CONFLICT;
+    if (exception instanceof BadGatewayDomainError) return HttpStatus.BAD_GATEWAY;
+    if (exception instanceof ServiceUnavailableDomainError) return HttpStatus.SERVICE_UNAVAILABLE;
+    return HttpStatus.BAD_REQUEST;
+  }
+
   catch(exception: DomainError, host: ArgumentsHost): void {
     const response = host.switchToHttp().getResponse<Response>();
     const errorConstructor = exception.constructor as new (...args: never[]) => DomainError;
-    const status = DomainErrorFilter.STATUS_BY_ERROR.get(errorConstructor) ?? HttpStatus.BAD_REQUEST;
+    const status =
+      DomainErrorFilter.STATUS_BY_ERROR.get(errorConstructor) ??
+      DomainErrorFilter.statusByBase(exception);
 
     this.logger.warn(`${exception.code}: ${exception.message}`);
 

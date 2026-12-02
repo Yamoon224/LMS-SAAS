@@ -5,7 +5,13 @@ import { DomainError } from "@shared/errors";
  * Chaque champ nomme la variable d'environnement qui sert de repli : la configuration saisie dans l'Admin
  * l'emporte, l'environnement reste la valeur de départ et le moyen de configurer un relais interne.
  */
-export const INTEGRATION_PROVIDERS = ["AI_TRANSLATION", "EMAIL_SMTP", "SMS_GATEWAY", "GOOGLE_CALENDAR"] as const;
+export const INTEGRATION_PROVIDERS = [
+  "AI_TRANSLATION",
+  "AI_CONTENT",
+  "EMAIL_SMTP",
+  "SMS_GATEWAY",
+  "GOOGLE_CALENDAR",
+] as const;
 export type IntegrationProvider = (typeof INTEGRATION_PROVIDERS)[number];
 
 export type FieldKind = "text" | "url" | "host" | "port" | "boolean" | "email" | "pem";
@@ -44,7 +50,48 @@ export const CATALOG: readonly ProviderDefinition[] = [
         envVar: "TRANSLATION_API_URL",
         defaultValue: "https://api-free.deepl.com/v2/translate",
       },
-      { key: "apiKey", label: "Clé API", kind: "text", secret: true, required: true, envVar: "TRANSLATION_API_KEY" },
+      {
+        key: "apiKey",
+        label: "Clé API",
+        kind: "text",
+        secret: true,
+        required: true,
+        envVar: "TRANSLATION_API_KEY",
+      },
+    ],
+  },
+  {
+    provider: "AI_CONTENT",
+    label: "IA de génération de contenu",
+    description:
+      "Modèle de langage (API Messages d'Anthropic) qui rédige les plans, leçons, quiz et examens des formations.",
+    fields: [
+      {
+        key: "apiUrl",
+        label: "URL de l'API",
+        kind: "url",
+        secret: false,
+        required: true,
+        envVar: "AI_CONTENT_API_URL",
+        defaultValue: "https://openrouter.ai/api/v1/chat/completions",
+      },
+      {
+        key: "apiKey",
+        label: "Clé API",
+        kind: "text",
+        secret: true,
+        required: true,
+        envVar: "AI_CONTENT_API_KEY",
+      },
+      {
+        key: "model",
+        label: "Modèle",
+        kind: "text",
+        secret: false,
+        required: false,
+        envVar: "AI_CONTENT_MODEL",
+        defaultValue: "anthropic/claude-haiku-5.5",
+      },
     ],
   },
   {
@@ -52,12 +99,56 @@ export const CATALOG: readonly ProviderDefinition[] = [
     label: "E-mail (SMTP)",
     description: "Relais SMTP pour les e-mails transactionnels (invitations, factures, rappels).",
     fields: [
-      { key: "host", label: "Serveur SMTP", kind: "host", secret: false, required: true, envVar: "SMTP_HOST" },
-      { key: "port", label: "Port", kind: "port", secret: false, required: true, envVar: "SMTP_PORT", defaultValue: "587" },
-      { key: "secure", label: "Connexion TLS directe", kind: "boolean", secret: false, required: false, envVar: "SMTP_SECURE", defaultValue: "false" },
-      { key: "user", label: "Identifiant", kind: "text", secret: false, required: false, envVar: "SMTP_USER" },
-      { key: "password", label: "Mot de passe", kind: "text", secret: true, required: false, envVar: "SMTP_PASSWORD" },
-      { key: "fromAddress", label: "Adresse d'expédition", kind: "email", secret: false, required: true, envVar: "SMTP_FROM_ADDRESS" },
+      {
+        key: "host",
+        label: "Serveur SMTP",
+        kind: "host",
+        secret: false,
+        required: true,
+        envVar: "SMTP_HOST",
+      },
+      {
+        key: "port",
+        label: "Port",
+        kind: "port",
+        secret: false,
+        required: true,
+        envVar: "SMTP_PORT",
+        defaultValue: "587",
+      },
+      {
+        key: "secure",
+        label: "Connexion TLS directe",
+        kind: "boolean",
+        secret: false,
+        required: false,
+        envVar: "SMTP_SECURE",
+        defaultValue: "false",
+      },
+      {
+        key: "user",
+        label: "Identifiant",
+        kind: "text",
+        secret: false,
+        required: false,
+        envVar: "SMTP_USER",
+      },
+      {
+        key: "password",
+        label: "Mot de passe",
+        kind: "text",
+        secret: true,
+        required: false,
+        envVar: "SMTP_PASSWORD",
+      },
+      {
+        key: "fromAddress",
+        label: "Adresse d'expédition",
+        kind: "email",
+        secret: false,
+        required: true,
+        envVar: "SMTP_FROM_ADDRESS",
+      },
     ],
   },
   {
@@ -65,19 +156,64 @@ export const CATALOG: readonly ProviderDefinition[] = [
     label: "Passerelle SMS",
     description: "Passerelle HTTP d'envoi de SMS. Sans URL, les SMS ne sont pas envoyés.",
     fields: [
-      { key: "apiUrl", label: "URL de l'API", kind: "url", secret: false, required: true, envVar: "SMS_API_URL" },
-      { key: "apiKey", label: "Clé API", kind: "text", secret: true, required: true, envVar: "SMS_API_KEY" },
-      { key: "senderId", label: "Nom d'expéditeur", kind: "text", secret: false, required: false, envVar: "SMS_SENDER_ID", defaultValue: "SaaSLMS" },
+      {
+        key: "apiUrl",
+        label: "URL de l'API",
+        kind: "url",
+        secret: false,
+        required: true,
+        envVar: "SMS_API_URL",
+      },
+      {
+        key: "apiKey",
+        label: "Clé API",
+        kind: "text",
+        secret: true,
+        required: true,
+        envVar: "SMS_API_KEY",
+      },
+      {
+        key: "senderId",
+        label: "Nom d'expéditeur",
+        kind: "text",
+        secret: false,
+        required: false,
+        envVar: "SMS_SENDER_ID",
+        defaultValue: "SaaSLMS",
+      },
     ],
   },
   {
     provider: "GOOGLE_CALENDAR",
     label: "Google Calendar / Meet",
-    description: "Compte de service Google qui crée les événements et les liens Meet des sessions en direct.",
+    description:
+      "Compte de service Google qui crée les événements et les liens Meet des sessions en direct.",
     fields: [
-      { key: "serviceAccountEmail", label: "E-mail du compte de service", kind: "email", secret: false, required: true, envVar: "GOOGLE_SERVICE_ACCOUNT_EMAIL" },
-      { key: "privateKey", label: "Clé privée", kind: "pem", secret: true, required: true, envVar: "GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY" },
-      { key: "calendarId", label: "Identifiant du calendrier", kind: "text", secret: false, required: false, envVar: "GOOGLE_CALENDAR_ID", defaultValue: "primary" },
+      {
+        key: "serviceAccountEmail",
+        label: "E-mail du compte de service",
+        kind: "email",
+        secret: false,
+        required: true,
+        envVar: "GOOGLE_SERVICE_ACCOUNT_EMAIL",
+      },
+      {
+        key: "privateKey",
+        label: "Clé privée",
+        kind: "pem",
+        secret: true,
+        required: true,
+        envVar: "GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY",
+      },
+      {
+        key: "calendarId",
+        label: "Identifiant du calendrier",
+        kind: "text",
+        secret: false,
+        required: false,
+        envVar: "GOOGLE_CALENDAR_ID",
+        defaultValue: "primary",
+      },
     ],
   },
 ];
@@ -114,8 +250,14 @@ function isPrivateIpv4(host: string): boolean {
   if (!match) return false;
   const [a, b] = [Number(match[1]), Number(match[2])];
   return (
-    a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    a >= 224
   );
 }
 
@@ -131,12 +273,14 @@ function isPrivateIpv6(host: string): boolean {
 export function hostProblem(host: string): string | null {
   const lower = host.trim().toLowerCase().replace(/\.$/, "");
   if (lower === "") return "L'hôte est vide.";
-  if (/[\s/@?#]/.test(lower)) return "L'hôte ne doit contenir ni schéma, ni chemin, ni identifiants.";
+  if (/[\s/@?#]/.test(lower))
+    return "L'hôte ne doit contenir ni schéma, ni chemin, ni identifiants.";
   const noDot = !lower.includes(".") && !lower.includes(":");
   if (lower === "localhost" || /\.(localhost|local|internal|lan|home|corp)$/.test(lower) || noDot) {
     return "Un hôte local ou interne n'est pas accepté ici.";
   }
-  if (isPrivateIpv4(lower) || isPrivateIpv6(lower)) return "Une adresse privée ou réservée n'est pas acceptée ici.";
+  if (isPrivateIpv4(lower) || isPrivateIpv6(lower))
+    return "Une adresse privée ou réservée n'est pas acceptée ici.";
   return null;
 }
 
@@ -167,14 +311,18 @@ function fieldProblem(field: FieldDefinition, value: string): string | null {
       return hostProblem(value);
     case "port": {
       const port = Number(value);
-      return Number.isInteger(port) && port >= 1 && port <= 65535 ? null : "Le port doit être un entier entre 1 et 65535.";
+      return Number.isInteger(port) && port >= 1 && port <= 65535
+        ? null
+        : "Le port doit être un entier entre 1 et 65535.";
     }
     case "boolean":
       return value === "true" || value === "false" ? null : "La valeur doit être vrai ou faux.";
     case "email":
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? null : "L'adresse e-mail est invalide.";
     case "pem":
-      return value.includes("BEGIN PRIVATE KEY") ? null : "La clé privée doit être au format PEM (BEGIN PRIVATE KEY).";
+      return value.includes("BEGIN PRIVATE KEY")
+        ? null
+        : "La clé privée doit être au format PEM (BEGIN PRIVATE KEY).";
     default:
       return value.length > 2000 ? "La valeur est trop longue." : null;
   }
@@ -217,12 +365,19 @@ function collectSecret(
     result.newSecrets[field.key] = raw;
   }
   const willHave = !cleared && (raw !== "" || storedSecretKeys.has(field.key));
-  if (!willHave && missingWithoutFallback(field, env)) problems.push(`${field.label} : champ obligatoire.`);
+  if (!willHave && missingWithoutFallback(field, env))
+    problems.push(`${field.label} : champ obligatoire.`);
   return problems;
 }
 
-function collectPlain(field: FieldDefinition, raw: string, env: NodeJS.ProcessEnv, result: ValidatedConfig): string[] {
-  if (raw === "") return missingWithoutFallback(field, env) ? [`${field.label} : champ obligatoire.`] : [];
+function collectPlain(
+  field: FieldDefinition,
+  raw: string,
+  env: NodeJS.ProcessEnv,
+  result: ValidatedConfig,
+): string[] {
+  if (raw === "")
+    return missingWithoutFallback(field, env) ? [`${field.label} : champ obligatoire.`] : [];
   const problem = fieldProblem(field, raw);
   result.values[field.key] = raw;
   return problem ? [`${field.label} : ${problem}`] : [];
@@ -269,7 +424,8 @@ export function resolveValues(
 ): Record<string, string> {
   const resolved: Record<string, string> = {};
   for (const field of getDefinition(provider).fields) {
-    resolved[field.key] = normalize(stored[field.key]) || normalize(env[field.envVar]) || field.defaultValue || "";
+    resolved[field.key] =
+      normalize(stored[field.key]) || normalize(env[field.envVar]) || field.defaultValue || "";
   }
   return resolved;
 }

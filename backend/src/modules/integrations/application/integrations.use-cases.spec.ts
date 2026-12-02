@@ -155,9 +155,9 @@ describe("liste", () => {
     expect(sms?.source).toBe("PLATFORM");
   });
 
-  it("liste les quatre intégrations, même sans rien d'enregistré", async () => {
+  it("liste les cinq intégrations, même sans rien d'enregistré", async () => {
     const list = await new ListIntegrationsUseCase(ctx.repository).execute();
-    expect(list.map((entry) => entry.provider)).toEqual(["AI_TRANSLATION", "EMAIL_SMTP", "SMS_GATEWAY", "GOOGLE_CALENDAR"]);
+    expect(list.map((entry) => entry.provider)).toEqual(["AI_TRANSLATION", "AI_CONTENT", "EMAIL_SMTP", "SMS_GATEWAY", "GOOGLE_CALENDAR"]);
     expect(list.find((entry) => entry.provider === "SMS_GATEWAY")?.source).toBe("NONE");
   });
 });

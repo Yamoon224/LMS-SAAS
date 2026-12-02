@@ -2,7 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { ResolveIntegrationUseCase } from "./application/integrations.use-cases";
 
-export type IntegrationName = "AI_TRANSLATION" | "EMAIL_SMTP" | "SMS_GATEWAY" | "GOOGLE_CALENDAR";
+export type IntegrationName =
+  "AI_TRANSLATION" | "AI_CONTENT" | "EMAIL_SMTP" | "SMS_GATEWAY" | "GOOGLE_CALENDAR";
 
 /**
  * Seule API publique du module integrations. Les modules qui parlent à un fournisseur externe (e-mail, SMS,

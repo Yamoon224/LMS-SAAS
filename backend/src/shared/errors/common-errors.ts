@@ -37,6 +37,15 @@ export class NotFoundDomainError extends DomainError {
   readonly code = "RESSOURCE_INTROUVABLE";
 }
 
+/** Base des erreurs de conflit d'état métier : l'API répond 409 avec le `code` de la sous-classe. */
+export abstract class ConflictDomainError extends DomainError {}
+
+/** Base des erreurs d'un service externe injoignable ou incohérent : l'API répond 502. */
+export abstract class BadGatewayDomainError extends DomainError {}
+
+/** Base des erreurs de fonctionnalité non configurée (clé API absente) : l'API répond 503. */
+export abstract class ServiceUnavailableDomainError extends DomainError {}
+
 /** Thrown when an entity is not in a state that allows the requested transition. */
 export class InvalidStateTransitionError extends DomainError {
   readonly code = "TRANSITION_INVALIDE";

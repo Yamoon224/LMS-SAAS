@@ -174,7 +174,7 @@ describe("configSource", () => {
 
 describe("catalogue", () => {
   it("chaque provider a au moins un secret ou un champ, et des clés uniques", () => {
-    for (const provider of ["AI_TRANSLATION", "EMAIL_SMTP", "SMS_GATEWAY", "GOOGLE_CALENDAR"]) {
+    for (const provider of ["AI_TRANSLATION", "AI_CONTENT", "EMAIL_SMTP", "SMS_GATEWAY", "GOOGLE_CALENDAR"]) {
       const keys = getDefinition(provider).fields.map((field) => field.key);
       expect(new Set(keys).size).toBe(keys.length);
     }

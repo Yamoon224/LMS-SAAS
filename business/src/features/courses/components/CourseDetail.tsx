@@ -10,8 +10,12 @@ import { ErrorBanner } from "@/components/feedback/ErrorBanner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AiContentPanel } from "@/features/ai-content/components/AiContentPanel";
 import { useCourse } from "@/features/courses/hooks/useCourse";
-import { COURSE_TYPE_LABELS, PROGRESSION_MODE_LABELS } from "@/features/courses/schemas/course.schema";
+import {
+  COURSE_TYPE_LABELS,
+  PROGRESSION_MODE_LABELS,
+} from "@/features/courses/schemas/course.schema";
 import { ModuleList } from "@/features/modules/components/ModuleList";
 import { ApiError } from "@/lib/api-client";
 
@@ -34,7 +38,10 @@ export function CourseDetail({ courseId }: { courseId: string }) {
   if (isError || !course) {
     const isNotFound = error instanceof ApiError && error.status === 404;
     return (
-      <ErrorBanner title={isNotFound ? "Formation introuvable." : "Impossible de charger cette formation."} error={isNotFound ? undefined : error} />
+      <ErrorBanner
+        title={isNotFound ? "Formation introuvable." : "Impossible de charger cette formation."}
+        error={isNotFound ? undefined : error}
+      />
     );
   }
 
@@ -44,7 +51,7 @@ export function CourseDetail({ courseId }: { courseId: string }) {
         <div className="min-w-0">
           <Link
             href="/courses"
-            className="mb-2 inline-flex min-h-10 items-center gap-1 text-sm text-muted-foreground hover:text-brand"
+            className="text-muted-foreground hover:text-brand mb-2 inline-flex min-h-10 items-center gap-1 text-sm"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Retour aux formations
@@ -53,7 +60,9 @@ export function CourseDetail({ courseId }: { courseId: string }) {
             <h1 className="text-2xl font-semibold tracking-tight">{course.title}</h1>
             <CourseStatusBadge status={course.status} />
           </div>
-          {course.subtitle && <p className="mt-1 text-sm text-muted-foreground">{course.subtitle}</p>}
+          {course.subtitle && (
+            <p className="text-muted-foreground mt-1 text-sm">{course.subtitle}</p>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           {course.type === "CERTIFYING" && (
@@ -115,6 +124,8 @@ export function CourseDetail({ courseId }: { courseId: string }) {
         </CardContent>
       </Card>
 
+      <AiContentPanel course={course} />
+
       <ModuleList courseId={course.id} />
     </div>
   );
@@ -123,7 +134,7 @@ export function CourseDetail({ courseId }: { courseId: string }) {
 function Field({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-xs uppercase tracking-wide text-muted-foreground">{label}</span>
+      <span className="text-muted-foreground text-xs uppercase tracking-wide">{label}</span>
       <span className={mono ? "font-mono text-xs" : "text-sm font-medium"}>{value}</span>
     </div>
   );

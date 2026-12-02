@@ -1,3 +1,4 @@
+import { AiContentModule } from "@modules/ai-content/ai-content.module";
 import { AiTranslationModule } from "@modules/ai-translation/ai-translation.module";
 import { AnalyticsModule } from "@modules/analytics/analytics.module";
 import { AssessmentsModule } from "@modules/assessments/assessments.module";
@@ -70,6 +71,7 @@ import { PrismaModule } from "@shared/prisma/prisma.module";
     LiveSessionsModule,
     CertificatesModule,
     AiTranslationModule,
+    AiContentModule,
     NotificationsModule,
     AnalyticsModule,
     AuthModule,

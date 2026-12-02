@@ -1,0 +1,22 @@
+import type { CourseContentDigest, GeneratedQuestion, ModuleToCreate } from "./generated-content";
+
+/**
+ * Persistance du contenu généré. Les tables modules, leçons, quiz, questions et examens appartiennent au contenu
+ * pédagogique : ce port ne les écrit que pour une génération, de façon transactionnelle (tout ou rien).
+ */
+export interface AiContentRepositoryPort {
+  /** Crée le module (ordre suivant), ses leçons et son quiz en une transaction. */
+  createModule(
+    courseId: string,
+    data: ModuleToCreate,
+  ): Promise<{ moduleId: string; lessons: number; questions: number }>;
+  /** Lit titres et extraits texte des leçons, dans l'ordre. */
+  readContentDigest(courseId: string): Promise<CourseContentDigest>;
+  /** Crée l'examen ou remplace ses questions, en une transaction. */
+  replaceExam(
+    courseId: string,
+    questions: GeneratedQuestion[],
+  ): Promise<{ examId: string; questions: number }>;
+}
+
+export const AI_CONTENT_REPOSITORY = Symbol("AI_CONTENT_REPOSITORY");
