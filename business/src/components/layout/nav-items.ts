@@ -65,6 +65,15 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+/** Raccourcis affichés dans la barre supérieure (entrées du menu ci-dessus, identifiées par leur href). */
+export const QUICK_LINK_HREFS = ["/courses", "/learners", "/certificates"] as const;
+
+/** Entrées du menu correspondant aux raccourcis, dans l'ordre de QUICK_LINK_HREFS. */
+export function quickLinkItems(): NavItem[] {
+  const all = NAV_GROUPS.flatMap((group) => group.items);
+  return QUICK_LINK_HREFS.flatMap((href) => all.filter((item) => item.href === href));
+}
+
 /**
  * Permission requise par route (le plus spécifique en premier). Sert à afficher « accès non
  * autorisé » au lieu d'une bannière 403 brute - UX uniquement, le backend revalide chaque appel.

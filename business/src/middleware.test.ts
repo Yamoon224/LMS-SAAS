@@ -96,6 +96,19 @@ describe("middleware business : protection des routes", () => {
   });
 
   it("ignore les cookies d'un autre front (admin_access_token)", () => {
-    expect(middleware(request("/", host, { admin_access_token: "x" })).status).toBe(307);
+    expect(middleware(request("/courses", host, { admin_access_token: "x" })).status).toBe(307);
+  });
+
+  it("sert la page de connexion sur la racine non authentifiée, sans redirection (URL inchangée)", () => {
+    const response = middleware(request("/", host));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-middleware-rewrite")).toContain("/login");
+    expect(response.headers.get("location")).toBeNull();
+  });
+
+  it("redirige les autres pages protégées vers /login?from=", () => {
+    const response = middleware(request("/courses", host));
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toContain("/login?from=%2Fcourses");
   });
 });

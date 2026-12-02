@@ -87,3 +87,12 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
 ];
+
+/** Raccourcis affichés dans la barre supérieure (entrées du menu ci-dessus, identifiées par leur href). */
+export const QUICK_LINK_HREFS = ["/tenants", "/plans", "/payments"] as const;
+
+/** Entrées du menu correspondant aux raccourcis, dans l'ordre de QUICK_LINK_HREFS. */
+export function quickLinkItems(): NavItem[] {
+  const all = NAV_GROUPS.flatMap((group) => group.items);
+  return QUICK_LINK_HREFS.flatMap((href) => all.filter((item) => item.href === href));
+}

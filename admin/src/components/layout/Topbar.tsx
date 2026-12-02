@@ -2,8 +2,10 @@
 
 import { Bell, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { quickLinkItems } from "./nav-items";
 import { UserMenu } from "./UserMenu";
 
 import { Button } from "@/components/ui/button";
@@ -70,6 +72,40 @@ function AlertsBell() {
   );
 }
 
+/**
+ * Raccourcis vers trois pages du menu (icône + libellé dès les écrans larges), filtrés par les permissions du JWT
+ * (UX seulement : le backend reste la référence). La page courante est signalée.
+ */
+function QuickLinks() {
+  const { can } = usePermissions();
+  const pathname = usePathname();
+  const items = quickLinkItems().filter((item) => !item.permission || can(item.permission));
+  if (items.length === 0) return null;
+
+  return (
+    <nav aria-label="Raccourcis" className="ml-1 flex items-center gap-1">
+      {items.map((item) => {
+        const isActive = pathname.startsWith(item.href);
+        const Icon = item.icon;
+        return (
+          <Button
+            key={item.href}
+            asChild
+            variant="ghost"
+            size="sm"
+            className={isActive ? "bg-brand/15 font-semibold text-brand hover:bg-brand/20" : "text-muted-foreground"}
+          >
+            <Link href={item.href} aria-current={isActive ? "page" : undefined} aria-label={item.label} title={item.label}>
+              <Icon className="h-4 w-4" />
+              <span className="ml-2 hidden xl:inline">{item.label}</span>
+            </Link>
+          </Button>
+        );
+      })}
+    </nav>
+  );
+}
+
 /** Barre supérieure collante : hamburger (mobile/tablette), repli (desktop), thème, déconnexion. */
 export function Topbar({ collapsed, onOpenMenu, onToggleCollapsed }: TopbarProps) {
   const { dark, toggle } = useTheme();
@@ -92,6 +128,8 @@ export function Topbar({ collapsed, onOpenMenu, onToggleCollapsed }: TopbarProps
       >
         {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
       </Button>
+
+      <QuickLinks />
 
       <div className="ml-auto flex items-center gap-1">
         {session && session.roles.length > 0 && (
