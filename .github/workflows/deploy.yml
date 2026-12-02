@@ -81,6 +81,7 @@ jobs:
     environment: production
     permissions:
       contents: read
+      packages: read # le jeton sert au `docker login ghcr.io` du serveur (pull des images)
     steps:
       - uses: actions/checkout@v4
         with:
