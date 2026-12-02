@@ -43,11 +43,8 @@ function CategoryNav({
 }) {
   if (facets.categories.length === 0) return null;
   return (
-    <nav
-      aria-label={copy.catalogue.categoryLabel}
-      className="border-line bg-card rounded-xl border p-2"
-    >
-      <p className="text-subtle px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider">
+    <nav aria-label={copy.catalogue.categoryLabel} className="p-2">
+      <p className="text-subtle px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider">
         {copy.catalogue.categoryLabel}
       </p>
       <ul className="flex flex-col">
@@ -117,7 +114,7 @@ export function CatalogueFilters({
   ];
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="border-line bg-card flex flex-col rounded-xl border">
       <CategoryNav copy={copy} filters={filters} facets={facets} total={total} />
 
       <form
@@ -125,7 +122,7 @@ export function CatalogueFilters({
         method="get"
         role="search"
         aria-label={t.title}
-        className="border-line bg-card grid grid-cols-1 gap-3 rounded-xl border p-4"
+        className="border-line grid grid-cols-1 gap-3 border-t p-4"
       >
         {filters.category && <input type="hidden" name="category" value={filters.category} />}
         <div>

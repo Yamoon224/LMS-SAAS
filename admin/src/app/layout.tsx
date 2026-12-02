@@ -1,12 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 
 import "./globals.css";
 
 import { Providers } from "./providers";
 
-const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-sans" });
-const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display" });
+const plexSans = localFont({
+  src: [
+    { path: "./fonts/ibm-plex-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
+  variable: "--font-sans",
+  display: "swap",
+});
+const spaceGrotesk = localFont({
+  src: [
+    { path: "./fonts/space-grotesk-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/space-grotesk-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/space-grotesk-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-display",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -28,13 +44,16 @@ const defaultLocale = "fr";
 // Applique le thème mémorisé avant l'hydratation (évite un flash). Clair par défaut : le sombre n'est appliqué que s'il a été choisi explicitement.
 const THEME_SCRIPT = `try{var t=localStorage.getItem("admin-theme");if(t==="dark"){document.documentElement.classList.add("dark")}}catch(e){}`;
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const dir = RTL_LOCALES.includes(defaultLocale) ? "rtl" : "ltr";
 
   return (
-    <html lang={defaultLocale} dir={dir} className={`${plexSans.variable} ${spaceGrotesk.variable}`} suppressHydrationWarning>
+    <html
+      lang={defaultLocale}
+      dir={dir}
+      className={`${plexSans.variable} ${spaceGrotesk.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
