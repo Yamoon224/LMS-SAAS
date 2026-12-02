@@ -2,11 +2,7 @@ import { CourseContentFacade } from "@modules/course-content/course-content.faca
 import { CoursesFacade } from "@modules/courses/courses.facade";
 import { Inject, Injectable } from "@nestjs/common";
 
-import {
-  CourseNotDraftError,
-  ModuleWithoutLessonError,
-  QuizHasAttemptsError,
-} from "../domain/ai-content.errors";
+import { ModuleWithoutLessonError, QuizHasAttemptsError } from "../domain/ai-content.errors";
 import { AI_CONTENT_REPOSITORY } from "../domain/ai-content.repository.port";
 import type { AiContentRepositoryPort } from "../domain/ai-content.repository.port";
 import { CONTENT_GENERATOR } from "../domain/content-generator.port";
@@ -38,7 +34,6 @@ export class GenerateQuizUseCase {
   async execute(input: GenerateQuizInput): Promise<{ quizId: string; questions: number }> {
     const courseId = await this.content.assertModuleInTenant(input.moduleId, input.tenantId);
     const course = await this.courses.findByIdInTenant(courseId, input.tenantId);
-    if (String(course.status) !== "DRAFT") throw new CourseNotDraftError();
 
     const mode = input.mode ?? "append";
     const questionsCount = input.questionsCount ?? 5;

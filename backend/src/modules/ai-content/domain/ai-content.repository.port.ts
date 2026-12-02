@@ -31,6 +31,8 @@ export interface AiContentRepositoryPort {
     questions: GeneratedQuestion[],
     mode: QuizMode,
   ): Promise<{ quizId: string; questions: number }>;
+  /** Vrai si l'examen de la formation existe et a déjà des tentatives d'apprenants. */
+  examHasAttempts(courseId: string): Promise<boolean>;
   /** Crée l'examen ou remplace ses questions, en une transaction. */
   replaceExam(
     courseId: string,

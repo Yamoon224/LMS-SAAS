@@ -22,11 +22,11 @@ export class AiProviderUnavailableError extends BadGatewayDomainError {
   readonly code = "IA_FOURNISSEUR_INDISPONIBLE";
 }
 
-/** La génération modifie le contenu : elle n'est autorisée que pour une formation en brouillon (409). */
-export class CourseNotDraftError extends ConflictDomainError {
-  readonly code = "FORMATION_NON_BROUILLON";
+/** Remplacer l'examen effacerait la base des tentatives déjà passées : refusé (409). */
+export class ExamHasAttemptsError extends ConflictDomainError {
+  readonly code = "EXAMEN_AVEC_TENTATIVES";
   constructor() {
-    super("La génération par IA n'est possible que pour une formation en brouillon.");
+    super("Cet examen a déjà des tentatives d'apprenants : il ne peut pas être régénéré.");
   }
 }
 

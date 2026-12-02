@@ -3,7 +3,6 @@ import type { CoursesFacade } from "@modules/courses/courses.facade";
 
 import {
   AiNotConfiguredError,
-  CourseNotDraftError,
   ModuleWithoutLessonError,
   QuizHasAttemptsError,
 } from "../domain/ai-content.errors";
@@ -71,6 +70,7 @@ function build(
     createModule: jest.fn(),
     readContentDigest: jest.fn(),
     replaceExam: jest.fn(),
+    examHasAttempts: jest.fn().mockResolvedValue(false),
     readModuleDigest: jest.fn().mockResolvedValue({
       title: "Les bases",
       lessons: options.lessons ?? [{ title: "L1", text: "Contenu de la leçon" }],
@@ -134,10 +134,10 @@ describe("GenerateQuizUseCase", () => {
     }
   });
 
-  it("refuse une formation qui n'est pas en brouillon", async () => {
+  it("accepte une formation déjà publiée", async () => {
     const ctx = build({ status: "PUBLISHED" });
-    await expect(ctx.useCase.execute(input)).rejects.toBeInstanceOf(CourseNotDraftError);
-    expect(ctx.generator.generate).not.toHaveBeenCalled();
+    await expect(ctx.useCase.execute(input)).resolves.toBeDefined();
+    expect(ctx.generator.generate).toHaveBeenCalled();
   });
 
   it("lève IA_NON_CONFIGUREE sans clé API", async () => {

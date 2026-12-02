@@ -155,7 +155,7 @@ function GenerationFlow({ course }: { course: CourseDetail }) {
 
 /**
  * Génération du contenu d'une formation par l'IA (titre, plan, modules, quiz, ressources, examen). Ne supprime
- * jamais rien : elle ajoute des modules à la formation (brouillon uniquement).
+ * jamais rien : elle ajoute des modules à la formation (y compris une formation déjà publiée).
  */
 export function AiContentPanel({ course }: { course: CourseDetail }) {
   const status = useAiStatus(course.id);
@@ -163,13 +163,6 @@ export function AiContentPanel({ course }: { course: CourseDetail }) {
   let body: React.ReactNode;
   if (status.isLoading) {
     body = <Skeleton className="h-10 w-full" />;
-  } else if (course.status !== "DRAFT") {
-    body = (
-      <Notice tone="info">
-        La génération n&apos;est possible que sur une formation en brouillon. Dupliquez la formation
-        pour repartir d&apos;un brouillon.
-      </Notice>
-    );
   } else if (status.isError || !status.data?.available) {
     body = (
       <Notice tone="warning">

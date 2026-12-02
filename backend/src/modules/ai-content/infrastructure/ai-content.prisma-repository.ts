@@ -132,6 +132,12 @@ export class AiContentPrismaRepository implements AiContentRepositoryPort {
     return (await this.prisma.attempt.count({ where: { quizId: quiz.id } })) > 0;
   }
 
+  async examHasAttempts(courseId: string): Promise<boolean> {
+    const exam = await this.prisma.exam.findUnique({ where: { courseId }, select: { id: true } });
+    if (!exam) return false;
+    return (await this.prisma.attempt.count({ where: { examId: exam.id } })) > 0;
+  }
+
   async saveQuizQuestions(moduleId: string, questions: GeneratedQuestion[], mode: QuizMode) {
     return this.prisma.$transaction(async (tx) => {
       const existing = await tx.quiz.findUnique({ where: { moduleId }, select: { id: true } });

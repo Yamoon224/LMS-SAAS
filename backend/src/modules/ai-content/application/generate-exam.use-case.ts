@@ -1,7 +1,7 @@
 import { CoursesFacade } from "@modules/courses/courses.facade";
 import { Inject, Injectable } from "@nestjs/common";
 
-import { CourseNotDraftError, CourseWithoutModuleError } from "../domain/ai-content.errors";
+import { CourseWithoutModuleError, ExamHasAttemptsError } from "../domain/ai-content.errors";
 import { AI_CONTENT_REPOSITORY } from "../domain/ai-content.repository.port";
 import type { AiContentRepositoryPort } from "../domain/ai-content.repository.port";
 import { CONTENT_GENERATOR } from "../domain/content-generator.port";
@@ -29,10 +29,11 @@ export class GenerateExamUseCase {
 
   async execute(input: GenerateExamInput): Promise<{ examId: string; questions: number }> {
     const course = await this.courses.findByIdInTenant(input.courseId, input.tenantId);
-    if (String(course.status) !== "DRAFT") throw new CourseNotDraftError();
 
     const digest = await this.repository.readContentDigest(input.courseId);
     if (digest.modules.length === 0) throw new CourseWithoutModuleError();
+    // Refus avant l'appel au fournisseur : inutile de payer une génération qui ne pourra pas être enregistrée.
+    if (await this.repository.examHasAttempts(input.courseId)) throw new ExamHasAttemptsError();
 
     const questionsCount = input.questionsCount ?? 9;
     const json = await generateJson(this.generator, {

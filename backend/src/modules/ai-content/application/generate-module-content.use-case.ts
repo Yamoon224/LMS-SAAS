@@ -1,7 +1,6 @@
 import { CoursesFacade } from "@modules/courses/courses.facade";
 import { Inject, Injectable } from "@nestjs/common";
 
-import { CourseNotDraftError } from "../domain/ai-content.errors";
 import { AI_CONTENT_REPOSITORY } from "../domain/ai-content.repository.port";
 import type { AiContentRepositoryPort } from "../domain/ai-content.repository.port";
 import { CONTENT_GENERATOR } from "../domain/content-generator.port";
@@ -33,7 +32,6 @@ export class GenerateModuleContentUseCase {
     input: GenerateModuleInput,
   ): Promise<{ moduleId: string; lessons: number; questions: number }> {
     const course = await this.courses.findByIdInTenant(input.courseId, input.tenantId);
-    if (String(course.status) !== "DRAFT") throw new CourseNotDraftError();
 
     const withQuiz = input.withQuiz ?? true;
     const withResources = input.withResources ?? true;

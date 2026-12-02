@@ -3,7 +3,7 @@ import type { CoursesFacade } from "@modules/courses/courses.facade";
 import {
   AiInvalidResponseError,
   AiNotConfiguredError,
-  CourseNotDraftError,
+  ExamHasAttemptsError,
   CourseWithoutModuleError,
 } from "../domain/ai-content.errors";
 import type { AiContentRepositoryPort } from "../domain/ai-content.repository.port";
@@ -25,7 +25,13 @@ const question = {
 };
 
 function build(
-  options: { available?: boolean; response?: string; status?: string; modules?: number } = {},
+  options: {
+    available?: boolean;
+    response?: string;
+    status?: string;
+    modules?: number;
+    examHasAttempts?: boolean;
+  } = {},
 ) {
   const generator: jest.Mocked<ContentGeneratorPort> = {
     isAvailable: jest.fn().mockResolvedValue(options.available ?? true),
@@ -51,6 +57,7 @@ function build(
     replaceExam: jest.fn().mockResolvedValue({ examId: "e1", questions: 2 }),
     readModuleDigest: jest.fn().mockResolvedValue({ title: "M", lessons: [] }),
     quizHasAttempts: jest.fn().mockResolvedValue(false),
+    examHasAttempts: jest.fn().mockResolvedValue(options.examHasAttempts ?? false),
     saveQuizQuestions: jest.fn().mockResolvedValue({ quizId: "q1", questions: 0 }),
   };
   return { generator, courses, repository };
@@ -154,12 +161,12 @@ describe("GenerateModuleContentUseCase", () => {
     expect(ctx.repository.createModule).not.toHaveBeenCalled();
   });
 
-  it("refuse une formation qui n'est pas en brouillon, avant tout appel à l'IA", async () => {
-    const ctx = build({ status: "PUBLISHED" });
-    await expect(
-      new GenerateModuleContentUseCase(ctx.courses, ctx.generator, ctx.repository).execute(input),
-    ).rejects.toBeInstanceOf(CourseNotDraftError);
-    expect(ctx.generator.generate).not.toHaveBeenCalled();
+  it("accepte une formation déjà publiée", async () => {
+    const ctx = build({ status: "PUBLISHED", response: valid });
+    await new GenerateModuleContentUseCase(ctx.courses, ctx.generator, ctx.repository).execute(
+      input,
+    );
+    expect(ctx.repository.createModule).toHaveBeenCalled();
   });
 });
 
@@ -188,13 +195,30 @@ describe("GenerateExamUseCase", () => {
         tenantId: "t1",
       }),
     ).rejects.toBeInstanceOf(CourseWithoutModuleError);
-    const published = build({ response, status: "PUBLISHED" });
-    await expect(
-      new GenerateExamUseCase(published.courses, published.generator, published.repository).execute(
-        { courseId: "c1", tenantId: "t1" },
-      ),
-    ).rejects.toBeInstanceOf(CourseNotDraftError);
     expect(empty.repository.replaceExam).not.toHaveBeenCalled();
+  });
+
+  it("accepte une formation publiée mais refuse de remplacer un examen déjà passé", async () => {
+    const published = build({ response, status: "PUBLISHED" });
+    await new GenerateExamUseCase(
+      published.courses,
+      published.generator,
+      published.repository,
+    ).execute({
+      courseId: "c1",
+      tenantId: "t1",
+      questionsCount: 6,
+    });
+    expect(published.repository.replaceExam).toHaveBeenCalled();
+
+    const taken = build({ response, examHasAttempts: true });
+    await expect(
+      new GenerateExamUseCase(taken.courses, taken.generator, taken.repository).execute({
+        courseId: "c1",
+        tenantId: "t1",
+      }),
+    ).rejects.toBeInstanceOf(ExamHasAttemptsError);
+    expect(taken.generator.generate).not.toHaveBeenCalled();
   });
 
   it("n'écrit pas l'examen quand il y a trop peu de questions valides", async () => {
