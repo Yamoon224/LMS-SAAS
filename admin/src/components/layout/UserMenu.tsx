@@ -2,7 +2,6 @@
 
 import { ChevronsUpDown, LogOut, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -24,14 +23,14 @@ interface UserMenuProps {
 
 /** Menu utilisateur : Profil, Paramètres, Déconnexion. */
 export function UserMenu({ variant, collapsed = false }: UserMenuProps) {
-  const router = useRouter();
   const { data: session } = useSession();
   const label = session?.roles[0] ?? "Mon compte";
 
   async function handleLogout() {
     await logout();
-    router.push("/login");
-    router.refresh();
+    // Navigation complète vers la racine : sans session, le middleware y sert la page de connexion (URL sans /login)
+    // et le cache client (session, requêtes) est réinitialisé.
+    window.location.assign("/");
   }
 
   const avatar = (
