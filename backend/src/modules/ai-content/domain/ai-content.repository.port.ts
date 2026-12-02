@@ -1,4 +1,10 @@
-import type { CourseContentDigest, GeneratedQuestion, ModuleToCreate } from "./generated-content";
+import type {
+  CourseContentDigest,
+  GeneratedQuestion,
+  ModuleDigest,
+  ModuleToCreate,
+  QuizMode,
+} from "./generated-content";
 
 /**
  * Persistance du contenu généré. Les tables modules, leçons, quiz, questions et examens appartiennent au contenu
@@ -12,6 +18,19 @@ export interface AiContentRepositoryPort {
   ): Promise<{ moduleId: string; lessons: number; questions: number }>;
   /** Lit titres et extraits texte des leçons, dans l'ordre. */
   readContentDigest(courseId: string): Promise<CourseContentDigest>;
+  /** Titre et extraits texte des leçons d'un module, dans l'ordre. */
+  readModuleDigest(moduleId: string): Promise<ModuleDigest>;
+  /** Vrai si le quiz du module existe et a déjà des tentatives d'apprenants. */
+  quizHasAttempts(moduleId: string): Promise<boolean>;
+  /**
+   * Ajoute des questions au quiz du module (créé au besoin) ou remplace ses questions, en une transaction.
+   * Lève QuizHasAttemptsError si « replace » vise un quiz qui a des tentatives.
+   */
+  saveQuizQuestions(
+    moduleId: string,
+    questions: GeneratedQuestion[],
+    mode: QuizMode,
+  ): Promise<{ quizId: string; questions: number }>;
   /** Crée l'examen ou remplace ses questions, en une transaction. */
   replaceExam(
     courseId: string,

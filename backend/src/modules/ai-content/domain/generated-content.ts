@@ -41,6 +41,14 @@ export interface ModuleToCreate {
   quiz: GeneratedQuestion[];
 }
 
+/** Contenu d'un module déjà persisté, tel que lu pour construire son quiz. */
+export interface ModuleDigest {
+  title: string;
+  lessons: { title: string; text: string }[];
+}
+
+export type QuizMode = "append" | "replace";
+
 /** Contenu déjà persisté d'une formation, tel que lu pour construire l'examen. */
 export interface CourseContentDigest {
   modules: { title: string; lessons: { title: string; text: string }[] }[];

@@ -1,4 +1,4 @@
-import type { CourseContentDigest } from "./generated-content";
+import type { CourseContentDigest, ModuleDigest } from "./generated-content";
 
 /** Prompts (fonctions pures) : consignes de rôle, de format et de sûreté communes à toutes les générations. */
 
@@ -118,6 +118,24 @@ export function buildExamPrompt(
     digestContent(content),
     `Rédige exactement ${questionsCount} questions d'examen final couvrant tous les modules, uniquement sur ce contenu, avec un niveau de difficulté varié.`,
     "Mélange SINGLE_CHOICE (4 options), MULTIPLE_CHOICE et TRUE_FALSE (Vrai et Faux). Une seule bonne réponse sauf MULTIPLE_CHOICE. Ajoute une courte explication. Varie la position de la bonne réponse.",
+    `Schéma JSON attendu : {"questions": ${QUESTIONS_SCHEMA}}`,
+  ].join("\n");
+}
+
+export function buildQuizPrompt(
+  courseTitle: string,
+  module: ModuleDigest,
+  questionsCount: number,
+): string {
+  const mixed =
+    questionsCount >= 4
+      ? "Parmi elles, au moins une MULTIPLE_CHOICE et une TRUE_FALSE (deux options Vrai et Faux)."
+      : "Mélange les types de questions.";
+  return [
+    `Formation : « ${courseTitle} ». Contenu du module :`,
+    digestContent({ modules: [module] }),
+    `Rédige exactement ${questionsCount} questions de quiz sur ce module, uniquement à partir de ce contenu.`,
+    `${mixed} SINGLE_CHOICE : 4 options et une seule bonne réponse ; TRUE_FALSE : une seule bonne réponse ; MULTIPLE_CHOICE : au moins une bonne réponse. Ajoute une courte explication par question. Varie la position de la bonne réponse.`,
     `Schéma JSON attendu : {"questions": ${QUESTIONS_SCHEMA}}`,
   ].join("\n");
 }

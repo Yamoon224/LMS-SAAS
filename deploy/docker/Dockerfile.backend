@@ -56,6 +56,9 @@ RUN apk add --no-cache openssl libc6-compat tini
 ENV NODE_ENV=production PORT=3001
 WORKDIR /app
 COPY --from=prune --chown=node:node /out /app
+# Fichiers téléversés (logos, couvertures) : dossier du volume `uploads_data`, inscriptible par l'utilisateur node
+# (un volume nommé neuf reprend les droits de ce dossier ; le système de fichiers du conteneur est en lecture seule).
+RUN mkdir -p /data/uploads && chown node:node /data/uploads
 USER node
 EXPOSE 3001
 HEALTHCHECK --interval=15s --timeout=5s --start-period=40s --retries=5 \

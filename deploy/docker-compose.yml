@@ -44,6 +44,11 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD requis}@postgres:5432/${POSTGRES_DB}?schema=public
       REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD requis}@redis:6379
+      # Logos et images de couverture téléversés : disque persistant, servis par l'API sur /<préfixe>/assets/logos.
+      LOGO_STORAGE_DIR: /data/uploads
+      PUBLIC_ASSETS_BASE_URL: https://api.${APP_BASE_DOMAIN:?APP_BASE_DOMAIN requis}/${API_PREFIX:-v1}/assets/logos
+    volumes:
+      - uploads_data:/data/uploads
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -202,6 +207,7 @@ networks:
     internal: true # postgres, redis, minio, clamav : aucun accès Internet ni publication de port
 
 volumes:
+  uploads_data: # logos et couvertures téléversés (à sauvegarder avec la base)
   postgres_data:
   redis_data:
   minio_data:

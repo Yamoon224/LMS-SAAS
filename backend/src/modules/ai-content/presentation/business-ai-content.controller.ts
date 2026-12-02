@@ -6,9 +6,15 @@ import { CurrentTenant, RequirePermissions } from "@shared/decorators";
 import { GenerateCourseOutlineUseCase } from "../application/generate-course-outline.use-case";
 import { GenerateExamUseCase } from "../application/generate-exam.use-case";
 import { GenerateModuleContentUseCase } from "../application/generate-module-content.use-case";
+import { GenerateQuizUseCase } from "../application/generate-quiz.use-case";
 import { GetAiContentStatusUseCase } from "../application/get-ai-content-status.use-case";
 
-import { GenerateExamDto, GenerateModuleDto, GenerateOutlineDto } from "./dto/ai-content.dto";
+import {
+  GenerateExamDto,
+  GenerateModuleDto,
+  GenerateOutlineDto,
+  GenerateQuizDto,
+} from "./dto/ai-content.dto";
 
 /** Génération du contenu d'une formation par IA : plan, modules (leçons, ressources, quiz) et examen final. */
 @ApiTags("Entreprise / Génération IA du contenu")
@@ -61,5 +67,23 @@ export class BusinessAiContentController {
     @Body() dto: GenerateExamDto,
   ) {
     return this.generateExamUseCase.execute({ courseId, tenantId, ...dto });
+  }
+}
+
+/** Génération IA du quiz d'un module existant (les questions se fondent sur ses leçons). */
+@ApiTags("Entreprise / Génération IA du contenu")
+@Controller("business/modules/:moduleId/ai-content")
+export class BusinessModuleAiContentController {
+  constructor(private readonly generateQuizUseCase: GenerateQuizUseCase) {}
+
+  @Post("quiz")
+  @RequirePermissions("courses.manage")
+  @ApiOperation({ summary: "Générer des questions de quiz pour un module (ajout ou remplacement)" })
+  async quiz(
+    @CurrentTenant() tenantId: string,
+    @Param("moduleId") moduleId: string,
+    @Body() dto: GenerateQuizDto,
+  ) {
+    return this.generateQuizUseCase.execute({ moduleId, tenantId, ...dto });
   }
 }

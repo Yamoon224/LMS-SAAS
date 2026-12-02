@@ -5,6 +5,7 @@ import {
   ArrayMinSize,
   IsArray,
   IsBoolean,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -117,4 +118,30 @@ export class GenerateExamDto {
   @Min(6)
   @Max(20)
   questionsCount?: number;
+}
+
+export class GenerateQuizDto {
+  @ApiProperty({ required: false, example: "fr", description: "Défaut : langue source du cours" })
+  @IsOptional()
+  @IsString()
+  @Length(2, 5)
+  language?: string;
+
+  @ApiProperty({ required: false, minimum: 3, maximum: 10, default: 5 })
+  @IsOptional()
+  @IsInt()
+  @Min(3)
+  @Max(10)
+  questionsCount?: number;
+
+  @ApiProperty({
+    required: false,
+    enum: ["append", "replace"],
+    default: "append",
+    description:
+      "append : ajoute aux questions existantes ; replace : les remplace (refusé si le quiz a des tentatives)",
+  })
+  @IsOptional()
+  @IsIn(["append", "replace"])
+  mode?: "append" | "replace";
 }

@@ -49,6 +49,9 @@ function build(
       })),
     }),
     replaceExam: jest.fn().mockResolvedValue({ examId: "e1", questions: 2 }),
+    readModuleDigest: jest.fn().mockResolvedValue({ title: "M", lessons: [] }),
+    quizHasAttempts: jest.fn().mockResolvedValue(false),
+    saveQuizQuestions: jest.fn().mockResolvedValue({ quizId: "q1", questions: 0 }),
   };
   return { generator, courses, repository };
 }

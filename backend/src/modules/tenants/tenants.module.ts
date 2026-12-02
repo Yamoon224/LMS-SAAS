@@ -13,6 +13,7 @@ import {
   UpdateTenantSettingsUseCase,
 } from "./application/tenant-settings.use-cases";
 import { UpdateTenantUseCase } from "./application/update-tenant.use-case";
+import { UploadBusinessImageUseCase } from "./application/upload-business-image.use-case";
 import { UploadTenantLogoUseCase } from "./application/upload-tenant-logo.use-case";
 import { LOGO_STORAGE } from "./domain/logo-storage.port";
 import { TENANT_REPOSITORY } from "./domain/tenant.repository.port";
@@ -20,13 +21,20 @@ import { LocalLogoStorageAdapter } from "./infrastructure/local-logo-storage.ada
 import { TenantPrismaRepository } from "./infrastructure/tenant.prisma-repository";
 import { AdminTenantPayoutAccountController } from "./presentation/admin-tenant-payout-account.controller";
 import { BusinessSettingsController } from "./presentation/business-settings.controller";
+import { BusinessUploadsController } from "./presentation/business-uploads.controller";
 import { PublicTenantController } from "./presentation/public-tenant.controller";
 import { TenantsController } from "./presentation/tenants.controller";
 import { TenantsFacade } from "./tenants.facade";
 
 @Module({
   imports: [UsersModule],
-  controllers: [TenantsController, PublicTenantController, BusinessSettingsController, AdminTenantPayoutAccountController],
+  controllers: [
+    TenantsController,
+    PublicTenantController,
+    BusinessSettingsController,
+    BusinessUploadsController,
+    AdminTenantPayoutAccountController,
+  ],
   providers: [
     CreateTenantUseCase,
     SuspendTenantUseCase,
@@ -34,6 +42,7 @@ import { TenantsFacade } from "./tenants.facade";
     ArchiveTenantUseCase,
     UpdateTenantUseCase,
     UploadTenantLogoUseCase,
+    UploadBusinessImageUseCase,
     GetTenantSettingsUseCase,
     UpdateTenantSettingsUseCase,
     UpdatePayoutAccountUseCase,

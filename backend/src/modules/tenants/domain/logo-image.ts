@@ -4,6 +4,13 @@ export class InvalidLogoFileError extends DomainError {
   readonly code = "LOGO_INVALIDE";
 }
 
+export class InvalidImageFileError extends DomainError {
+  readonly code = "IMAGE_INVALIDE";
+}
+
+/** 5 Mo : images de contenu téléversées par l'entreprise (couverture de formation), plus grandes qu'un logo. */
+export const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+
 /** 2 Mo : un logo n'a pas besoin de plus, et le fichier est servi à chaque affichage des sites de l'entreprise. */
 export const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 

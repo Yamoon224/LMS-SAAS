@@ -37,3 +37,21 @@ export class CourseWithoutModuleError extends ConflictDomainError {
     super("Ajoutez au moins un module avant de générer l'examen final.");
   }
 }
+
+/** Le module n'a aucune leçon avec du texte : rien sur quoi fonder les questions du quiz (409). */
+export class ModuleWithoutLessonError extends ConflictDomainError {
+  readonly code = "MODULE_SANS_LECON";
+  constructor() {
+    super("Ajoutez au moins une leçon rédigée à ce module avant de générer son quiz.");
+  }
+}
+
+/** Remplacer les questions effacerait la base des tentatives déjà passées : refusé, on ajoute plutôt (409). */
+export class QuizHasAttemptsError extends ConflictDomainError {
+  readonly code = "QUIZ_AVEC_TENTATIVES";
+  constructor() {
+    super(
+      "Ce quiz a déjà des tentatives d'apprenants : ses questions ne peuvent pas être remplacées. Ajoutez des questions à la place.",
+    );
+  }
+}

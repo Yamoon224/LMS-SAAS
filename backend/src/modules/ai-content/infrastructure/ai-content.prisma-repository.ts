@@ -2,11 +2,14 @@ import { Injectable } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
 import { PrismaService } from "@shared/prisma/prisma.service";
 
+import { QuizHasAttemptsError } from "../domain/ai-content.errors";
 import type { AiContentRepositoryPort } from "../domain/ai-content.repository.port";
 import type {
   CourseContentDigest,
   GeneratedQuestion,
+  ModuleDigest,
   ModuleToCreate,
+  QuizMode,
 } from "../domain/generated-content";
 
 function toQuestionData(question: GeneratedQuestion, order: number) {
@@ -105,6 +108,64 @@ export class AiContentPrismaRepository implements AiContentRepositoryPort {
         })),
       })),
     };
+  }
+
+  async readModuleDigest(moduleId: string): Promise<ModuleDigest> {
+    const entry = await this.prisma.module.findUniqueOrThrow({
+      where: { id: moduleId },
+      include: {
+        lessons: { orderBy: { order: "asc" }, select: { title: true, contentHtml: true } },
+      },
+    });
+    return {
+      title: entry.title,
+      lessons: entry.lessons.map((lesson) => ({
+        title: lesson.title,
+        text: stripHtml(lesson.contentHtml),
+      })),
+    };
+  }
+
+  async quizHasAttempts(moduleId: string): Promise<boolean> {
+    const quiz = await this.prisma.quiz.findUnique({ where: { moduleId }, select: { id: true } });
+    if (!quiz) return false;
+    return (await this.prisma.attempt.count({ where: { quizId: quiz.id } })) > 0;
+  }
+
+  async saveQuizQuestions(moduleId: string, questions: GeneratedQuestion[], mode: QuizMode) {
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.quiz.findUnique({ where: { moduleId }, select: { id: true } });
+      const quizId =
+        existing?.id ??
+        (
+          await tx.quiz.create({
+            data: {
+              moduleId,
+              passingScorePercent: 60,
+              shuffleQuestions: true,
+              shuffleAnswers: true,
+              resultsDisplay: "SCORE_AND_ANSWERS",
+            },
+          })
+        ).id;
+      let start = 0;
+      if (existing && mode === "replace") {
+        if ((await tx.attempt.count({ where: { quizId } })) > 0) throw new QuizHasAttemptsError();
+        await tx.question.deleteMany({ where: { quizId } });
+      } else if (existing) {
+        const last = await tx.question.aggregate({ where: { quizId }, _max: { order: true } });
+        start = last._max.order ?? 0;
+      }
+      for (const [index, question] of questions.entries()) {
+        await tx.question.create({
+          data: {
+            ...toQuestionData(question, start + index + 1),
+            quiz: { connect: { id: quizId } },
+          },
+        });
+      }
+      return { quizId, questions: questions.length };
+    });
   }
 
   async replaceExam(courseId: string, questions: GeneratedQuestion[]) {
