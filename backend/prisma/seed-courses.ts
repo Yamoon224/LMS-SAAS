@@ -1,0 +1,150 @@
+import { PrismaClient, type Prisma } from "@prisma/client";
+
+import { COMMUNICATION } from "./seed-data/communication";
+import { DECISION_PROBLEMES } from "./seed-data/decision-problemes";
+import { ENTREPRENEURIAT } from "./seed-data/entrepreneuriat";
+import { FINANCE_NON_FINANCIERS } from "./seed-data/finance-non-financiers";
+import { GESTION_PROJET } from "./seed-data/gestion-projet";
+import { INTELLIGENCE_EMOTIONNELLE } from "./seed-data/intelligence-emotionnelle";
+import { MANAGEMENT } from "./seed-data/management";
+import { MARKETING_DIGITAL } from "./seed-data/marketing-digital";
+import { NEGOCIATION } from "./seed-data/negociation";
+import { SERVICE_CLIENT } from "./seed-data/service-client";
+import { STRESS_BIEN_ETRE } from "./seed-data/stress-bien-etre";
+import { TELETRAVAIL } from "./seed-data/teletravail";
+import { TEMPS } from "./seed-data/temps";
+import type { SeedCourse, SeedQuestion } from "./seed-data/types";
+
+const prisma = new PrismaClient();
+const TENANT_SLUG = process.env.SEED_TENANT_SLUG || "demo";
+
+/** Photos libres de droits (Unsplash), une par formation. */
+const photo = (id: string): string => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1200&h=675&q=80`;
+const COURSES: Array<{ course: SeedCourse; cover: string }> = [
+  { course: COMMUNICATION, cover: photo("1517245386807-bb43f82c33c4") },
+  { course: MANAGEMENT, cover: photo("1521737604893-d14cc237f11d") },
+  { course: TEMPS, cover: photo("1488190211105-8b0e65b80b4e") },
+  { course: GESTION_PROJET, cover: photo("1552664730-d307ca884978") },
+  { course: NEGOCIATION, cover: photo("1600880292203-757bb62b4baf") },
+  { course: SERVICE_CLIENT, cover: photo("1556740738-b6a63e27c4df") },
+  { course: INTELLIGENCE_EMOTIONNELLE, cover: photo("1522202176988-66273c2fd55f") },
+  { course: STRESS_BIEN_ETRE, cover: photo("1506126613408-eca07ce68773") },
+  { course: DECISION_PROBLEMES, cover: photo("1454165804606-c3d57bc86b40") },
+  { course: TELETRAVAIL, cover: photo("1498050108023-c5249f4df085") },
+  { course: FINANCE_NON_FINANCIERS, cover: photo("1579621970563-ebec7560ff3e") },
+  { course: MARKETING_DIGITAL, cover: photo("1533750349088-cd871a92f312") },
+  { course: ENTREPRENEURIAT, cover: photo("1556761175-5973dc0f32e7") },
+];
+
+const escapeHtml = (s: string): string =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+function questionData(q: SeedQuestion, order: number): Omit<Prisma.QuestionUncheckedCreateInput, "quizId" | "examId"> {
+  const correct = q.options.filter((o) => o.correct).length;
+  const kind = q.kind ?? "SINGLE_CHOICE";
+  if (correct === 0) throw new Error(`Question sans bonne réponse : ${q.statement}`);
+  if (kind !== "MULTIPLE_CHOICE" && correct !== 1) throw new Error(`Une seule bonne réponse attendue : ${q.statement}`);
+  return {
+    type: kind,
+    statementHtml: `<p>${escapeHtml(q.statement)}</p>`,
+    explanation: q.explanation ?? null,
+    points: 1,
+    order,
+    options: {
+      create: q.options.map((o, i) => ({ label: o.label, isCorrect: !!o.correct, order: i })),
+    },
+  } as never;
+}
+
+async function seedCourse(tenantId: string, c: SeedCourse, cover: string): Promise<void> {
+  const exists = await prisma.course.findFirst({ where: { tenantId, title: c.title }, select: { id: true } });
+  if (exists) {
+    await prisma.course.updateMany({ where: { id: exists.id, coverImageUrl: null }, data: { coverImageUrl: cover } });
+    console.log(`= déjà présente : ${c.title}`);
+    return;
+  }
+  const template = await prisma.certificateTemplate.findFirst({ where: { tenantId, isDefault: true } });
+
+  await prisma.$transaction(async (tx) => {
+    const course = await tx.course.create({
+      data: {
+        tenantId,
+        title: c.title,
+        subtitle: c.subtitle,
+        description: c.description,
+        type: "CERTIFYING",
+        status: "PUBLISHED",
+        progressionMode: "SEQUENTIAL",
+        sourceLocale: "fr",
+        price: 0,
+        currency: "XOF",
+        coverImageUrl: cover,
+        category: c.category,
+        level: c.level,
+        estimatedDurationMinutes: c.minutes,
+        publishedAt: new Date(),
+        certificateTemplateId: template?.id ?? null,
+      },
+    });
+
+    for (const [mi, m] of c.modules.entries()) {
+      const mod = await tx.module.create({
+        data: {
+          courseId: course.id,
+          title: m.title,
+          description: m.description,
+          order: mi + 1,
+          estimatedDurationMinutes: m.minutes,
+        },
+      });
+      for (const [li, l] of m.lessons.entries()) {
+        await tx.lesson.create({
+          data: { moduleId: mod.id, title: l.title, order: li + 1, contentHtml: l.html, resourceType: "TEXT", isMandatory: true },
+        });
+      }
+      const quiz = await tx.quiz.create({
+        data: {
+          moduleId: mod.id,
+          passingScorePercent: 60,
+          maxAttempts: null,
+          shuffleQuestions: true,
+          shuffleAnswers: true,
+          resultsDisplay: "SCORE_AND_ANSWERS",
+        },
+      });
+      for (const [qi, q] of m.quiz.entries()) {
+        await tx.question.create({ data: { ...questionData(q, qi + 1), quizId: quiz.id } as never });
+      }
+    }
+
+    const exam = await tx.exam.create({
+      data: { courseId: course.id, passingScorePercent: 60, maxAttempts: 3, timeLimitMinutes: 30, allowReentry: false },
+    });
+    for (const [qi, q] of c.exam.entries()) {
+      await tx.question.create({ data: { ...questionData(q, qi + 1), examId: exam.id } as never });
+    }
+  });
+  console.log(`+ créée : ${c.title}`);
+}
+
+async function main(): Promise<void> {
+  const tenant = await prisma.tenant.findFirst({ where: { slug: TENANT_SLUG }, select: { id: true } });
+  if (!tenant) throw new Error(`Tenant "${TENANT_SLUG}" introuvable : lancer d'abord le seed des comptes.`);
+
+  // Modèle de certificat par défaut (sans lui, aucune attestation ne peut être délivrée).
+  let template = await prisma.certificateTemplate.findFirst({ where: { tenantId: tenant.id, isDefault: true } });
+  if (!template) {
+    template = await prisma.certificateTemplate.create({
+      data: { tenantId: tenant.id, name: "Attestation standard", design: {}, isDefault: true },
+    });
+    console.log("+ modèle de certificat par défaut créé");
+  }
+  for (const { course, cover } of COURSES) await seedCourse(tenant.id, course, cover);
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(() => prisma.$disconnect());
