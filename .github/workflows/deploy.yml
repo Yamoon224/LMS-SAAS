@@ -69,7 +69,7 @@ jobs:
             ${{ steps.meta.outputs.name }}:latest
           build-args: |
             APP=${{ matrix.app }}
-            NEXT_PUBLIC_API_URL=https://api.${{ env.APP_BASE_DOMAIN }}/v1
+            NEXT_PUBLIC_API_URL=http://backend:3001/v1
             NEXT_PUBLIC_APP_BASE_DOMAIN=${{ env.APP_BASE_DOMAIN }}
             NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
           cache-from: type=gha,scope=${{ matrix.image }}
