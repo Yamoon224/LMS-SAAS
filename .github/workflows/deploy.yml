@@ -1,14 +1,12 @@
 name: Deploy
 
-# Déclenché automatiquement quand le workflow CI réussit sur main :
+# Déclenché automatiquement à chaque push sur main du dépôt Carrement-Web (le CI tourne en parallèle, il ne conditionne pas) :
 #   1. build des 5 images (backend, migrate, admin, business, learning) dans GitHub Actions, push sur GHCR ;
 #   2. déploiement SSH : le serveur ne fait que `docker compose pull` + `up -d` (aucun build sur le serveur,
 #      aucun identifiant GitHub persistant : login GHCR avec le GITHUB_TOKEN du job, valable le temps du job).
 # Les migrations Prisma rejouent via le service "migrate".
 on:
-  workflow_run:
-    workflows: ["CI"]
-    types: [completed]
+  push:
     branches: [main]
   workflow_dispatch:
 
@@ -24,7 +22,8 @@ jobs:
   images:
     name: Build ${{ matrix.image }}
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    # Uniquement sur le dépôt de production (les secrets de déploiement n'existent pas sur les autres remotes/forks).
+    if: ${{ github.repository == 'Carrement-Web/LMS-SAAS' }}
     permissions:
       contents: read
       packages: write
@@ -40,13 +39,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
 
       - name: Compute image name
         id: meta
         run: |
           repo="${GITHUB_REPOSITORY,,}"
-          sha="${{ github.event.workflow_run.head_sha || github.sha }}"
+          sha="${{ github.sha }}"
           echo "name=ghcr.io/${repo}-${{ matrix.image }}" >> "$GITHUB_OUTPUT"
           echo "tag=${sha::12}" >> "$GITHUB_OUTPUT"
 
@@ -85,7 +84,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
 
       - name: Configure SSH
         env:
@@ -111,7 +110,7 @@ jobs:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           repo="${GITHUB_REPOSITORY,,}"
-          sha="${{ github.event.workflow_run.head_sha || github.sha }}"
+          sha="${{ github.sha }}"
           printf '%s' "$GHCR_TOKEN" | ssh prod "docker login ghcr.io -u '${{ github.actor }}' --password-stdin"
           ssh prod "cd $DEPLOY_DIR && test -f deploy/.env.prod && \
             export IMAGE_PREFIX=ghcr.io/${repo} IMAGE_TAG=${sha::12} && \
