@@ -48,12 +48,14 @@ export function CreateCourseForm() {
   const type = watch("type");
   const progressionMode = watch("progressionMode");
   const instructorIds = watch("instructorIds");
+  const level = watch("level") ?? "";
+  const coverImageUrl = watch("coverImageUrl") ?? "";
+  const sourceLocale = watch("sourceLocale");
 
   async function onSubmit(values: CreateCourseValues) {
     const result = await createCourse.mutateAsync(values);
     router.push(`/courses/${result.id}`);
   }
-
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 sm:gap-6" noValidate>
@@ -64,6 +66,16 @@ export function CreateCourseForm() {
         progressionMode={progressionMode}
         onTypeChange={(value) => setValue("type", value)}
         onProgressionModeChange={(value) => setValue("progressionMode", value)}
+        sourceLocale={sourceLocale}
+        onSourceLocaleChange={(value) =>
+          setValue("sourceLocale", value, { shouldValidate: true, shouldDirty: true })
+        }
+        level={level}
+        onLevelChange={(value) => setValue("level", value, { shouldDirty: true })}
+        coverImageUrl={coverImageUrl}
+        onCoverImageUrlChange={(value) =>
+          setValue("coverImageUrl", value, { shouldValidate: true, shouldDirty: true })
+        }
       />
 
       <CoursePricingFields
@@ -76,7 +88,9 @@ export function CreateCourseForm() {
       <CourseInstructorsField
         error={errors.instructorIds?.message}
         value={instructorIds ?? []}
-        onChange={(ids) => setValue("instructorIds", ids, { shouldValidate: true, shouldDirty: true })}
+        onChange={(ids) =>
+          setValue("instructorIds", ids, { shouldValidate: true, shouldDirty: true })
+        }
       />
 
       <StickyFormBar>

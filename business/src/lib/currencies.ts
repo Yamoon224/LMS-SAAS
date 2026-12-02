@@ -1,0 +1,38 @@
+import type { SearchableOption } from "./searchable-options";
+
+/** Devises proposées pour le prix d'une formation : code ISO 4217 et nom en français. */
+export const CURRENCY_OPTIONS: readonly SearchableOption[] = [
+  {
+    value: "XOF",
+    label: "XOF · Franc CFA (BCEAO)",
+    keywords: "franc cfa afrique de l'ouest uemoa",
+  },
+  { value: "XAF", label: "XAF · Franc CFA (BEAC)", keywords: "franc cfa afrique centrale cemac" },
+  { value: "EUR", label: "EUR · Euro" },
+  { value: "USD", label: "USD · Dollar américain", keywords: "dollar etats-unis" },
+  { value: "GBP", label: "GBP · Livre sterling", keywords: "royaume-uni" },
+  { value: "CHF", label: "CHF · Franc suisse" },
+  { value: "CAD", label: "CAD · Dollar canadien" },
+  { value: "MAD", label: "MAD · Dirham marocain", keywords: "maroc" },
+  { value: "DZD", label: "DZD · Dinar algérien", keywords: "algerie" },
+  { value: "TND", label: "TND · Dinar tunisien", keywords: "tunisie" },
+  { value: "EGP", label: "EGP · Livre égyptienne", keywords: "egypte" },
+  { value: "GNF", label: "GNF · Franc guinéen", keywords: "guinee" },
+  { value: "CDF", label: "CDF · Franc congolais", keywords: "rdc congo" },
+  { value: "RWF", label: "RWF · Franc rwandais", keywords: "rwanda" },
+  { value: "BIF", label: "BIF · Franc burundais", keywords: "burundi" },
+  { value: "MGA", label: "MGA · Ariary malgache", keywords: "madagascar" },
+  { value: "MRU", label: "MRU · Ouguiya mauritanien", keywords: "mauritanie" },
+  { value: "NGN", label: "NGN · Naira nigérian", keywords: "nigeria" },
+  { value: "GHS", label: "GHS · Cedi ghanéen", keywords: "ghana" },
+  { value: "KES", label: "KES · Shilling kényan", keywords: "kenya" },
+  { value: "TZS", label: "TZS · Shilling tanzanien", keywords: "tanzanie" },
+  { value: "UGX", label: "UGX · Shilling ougandais", keywords: "ouganda" },
+  { value: "ZAR", label: "ZAR · Rand sud-africain", keywords: "afrique du sud" },
+  { value: "MUR", label: "MUR · Roupie mauricienne", keywords: "maurice" },
+  { value: "AED", label: "AED · Dirham des Émirats", keywords: "emirats arabes unis" },
+  { value: "CNY", label: "CNY · Yuan chinois", keywords: "chine renminbi" },
+  { value: "INR", label: "INR · Roupie indienne", keywords: "inde" },
+  { value: "TRY", label: "TRY · Livre turque", keywords: "turquie" },
+  { value: "BRL", label: "BRL · Réal brésilien", keywords: "bresil" },
+];

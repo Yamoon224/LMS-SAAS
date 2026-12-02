@@ -2,6 +2,7 @@ import {
   aiExamResultSchema,
   aiModuleResultSchema,
   aiOutlineSchema,
+  aiQuizResultSchema,
   aiStatusSchema,
 } from "../schemas/ai-content.schema";
 import type {
@@ -9,6 +10,7 @@ import type {
   AiModulePlan,
   AiModuleResult,
   AiOutline,
+  AiQuizResult,
   AiStatus,
 } from "../schemas/ai-content.schema";
 
@@ -79,4 +81,20 @@ export function toModuleRequest(
     withQuiz: opts.withQuiz,
     withResources: opts.withResources,
   };
+}
+
+export interface QuizRequest {
+  language?: string;
+  questionsCount: number;
+  mode: "append" | "replace";
+}
+
+/** POST /modules/:moduleId/ai-content/quiz : génère des questions pour le quiz du module. */
+export async function requestQuiz(moduleId: string, body: QuizRequest): Promise<AiQuizResult> {
+  return aiQuizResultSchema.parse(
+    await apiClient.post<unknown, QuizRequest>(
+      `/business/modules/${moduleId}/ai-content/quiz`,
+      body,
+    ),
+  );
 }

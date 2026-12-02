@@ -11,14 +11,15 @@ async function forwardToBackend(
   request: NextRequest,
   path: string[],
   token: string,
-  bodyText: string | undefined,
+  body: ArrayBuffer | undefined,
   tenantSlug: string | undefined,
 ): Promise<Response> {
   const search = request.nextUrl.search;
   const targetUrl = `${API_URL}/${path.join("/")}${search}`;
 
+  // Le type du corps est relayé tel quel (JSON ou multipart/form-data avec sa frontière pour les téléversements).
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    "Content-Type": request.headers.get("content-type") ?? "application/json",
     Authorization: `Bearer ${token}`,
   };
 
@@ -38,7 +39,7 @@ async function forwardToBackend(
   return fetch(targetUrl, {
     method: request.method,
     headers,
-    body: bodyText,
+    body,
     cache: "no-store",
   });
 }
@@ -72,16 +73,14 @@ async function handler(request: NextRequest, { params }: { params: Promise<{ pat
   }
 
   const hasBody = !["GET", "HEAD"].includes(request.method);
-  const bodyText = hasBody ? await request.text() : undefined;
+  // Octets bruts : un fichier téléversé ne doit jamais être décodé en texte.
+  const bodyText = hasBody ? await request.arrayBuffer() : undefined;
 
   let backendResponse: Response;
   try {
     backendResponse = await forwardToBackend(request, path, token, bodyText, tenantSlug);
   } catch {
-    return NextResponse.json(
-      { message: "L'API backend est injoignable." },
-      { status: 502 },
-    );
+    return NextResponse.json({ message: "L'API backend est injoignable." }, { status: 502 });
   }
 
   if (backendResponse.status === 401) {
@@ -89,16 +88,16 @@ async function handler(request: NextRequest, { params }: { params: Promise<{ pat
 
     if (!newAccessToken) {
       await clearSessionCookies();
-      return NextResponse.json({ message: "Session expirée, veuillez vous reconnecter." }, { status: 401 });
+      return NextResponse.json(
+        { message: "Session expirée, veuillez vous reconnecter." },
+        { status: 401 },
+      );
     }
 
     try {
       backendResponse = await forwardToBackend(request, path, newAccessToken, bodyText, tenantSlug);
     } catch {
-      return NextResponse.json(
-        { message: "L'API backend est injoignable." },
-        { status: 502 },
-      );
+      return NextResponse.json({ message: "L'API backend est injoignable." }, { status: 502 });
     }
   }
 
@@ -113,7 +112,10 @@ async function handler(request: NextRequest, { params }: { params: Promise<{ pat
     const headers: Record<string, string> = { "content-type": contentType };
     const disposition = backendResponse.headers.get("content-disposition");
     if (disposition) headers["content-disposition"] = disposition;
-    return new NextResponse(await backendResponse.arrayBuffer(), { status: backendResponse.status, headers });
+    return new NextResponse(await backendResponse.arrayBuffer(), {
+      status: backendResponse.status,
+      headers,
+    });
   }
 
   const text = await backendResponse.text();
@@ -123,10 +125,4 @@ async function handler(request: NextRequest, { params }: { params: Promise<{ pat
   });
 }
 
-export {
-  handler as GET,
-  handler as POST,
-  handler as PUT,
-  handler as PATCH,
-  handler as DELETE,
-};
+export { handler as GET, handler as POST, handler as PUT, handler as PATCH, handler as DELETE };

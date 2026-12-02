@@ -64,7 +64,12 @@ export function CourseInstructorsField({ error, value, onChange }: CourseInstruc
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Formateurs</CardTitle>
+        <CardTitle>
+          Formateurs
+          <span aria-hidden="true" className="ms-0.5 text-red-600">
+            *
+          </span>
+        </CardTitle>
         <CardDescription>
           Formateurs actifs de votre entreprise. Au moins un est requis.
         </CardDescription>

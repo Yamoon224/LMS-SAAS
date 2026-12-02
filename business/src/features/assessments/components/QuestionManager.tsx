@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { RowActions } from "@/components/ui/row-actions";
+import { sanitizeEditorHtml } from "@/features/rich-text/lib/sanitize-html";
 
 /**
  * Liste des questions d'un quiz ou d'un examen (ENT-27/ENT-34) : ajout et suppression.
@@ -38,49 +39,58 @@ export function QuestionManager({
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {!questions && (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-sm">
             Enregistrez d&apos;abord les règles de passage pour pouvoir ajouter des questions.
           </p>
         )}
 
         {questions && questions.length === 0 && (
-          <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border py-10 text-center">
-            <HelpCircle className="h-6 w-6 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">Aucune question pour le moment.</p>
+          <div className="border-border flex flex-col items-center gap-2 rounded-lg border border-dashed py-10 text-center">
+            <HelpCircle className="text-muted-foreground h-6 w-6" />
+            <p className="text-muted-foreground text-sm">Aucune question pour le moment.</p>
           </div>
         )}
 
         {questions && questions.length > 0 && (
           <ol className="flex flex-col gap-3">
             {questions.map((question, index) => (
-              <li key={question.id} className="rounded-lg border border-border bg-surface p-3">
+              <li key={question.id} className="border-border bg-surface rounded-lg border p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="mb-1 flex flex-wrap items-center gap-2">
-                      <span className="text-xs text-muted-foreground">{index + 1}.</span>
+                      <span className="text-muted-foreground text-xs">{index + 1}.</span>
                       <Badge variant="secondary">{QUESTION_TYPE_LABELS[question.type]}</Badge>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-muted-foreground text-xs">
                         {question.points} point{question.points > 1 ? "s" : ""}
                       </span>
                     </div>
-                    {/* Énoncé affiché en texte brut (jamais injecté en HTML) : saisi via un simple textarea. */}
-                    <p className="whitespace-pre-wrap text-sm font-medium">{question.statementHtml}</p>
+                    {/* Énoncé : HTML assaini côté serveur puis une seconde fois ici (liste blanche de balises). */}
+                    <div
+                      className="[&_a]:text-brand [&_code]:bg-muted text-sm font-medium [&_a]:underline [&_code]:rounded [&_code]:px-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_p+p]:mt-1 [&_ul]:list-disc [&_ul]:pl-5"
+                      dangerouslySetInnerHTML={{
+                        __html: sanitizeEditorHtml(question.statementHtml),
+                      }}
+                    />
                     <ul className="mt-2 flex flex-col gap-1">
                       {question.options.map((option) => (
                         <li key={option.id} className="flex items-center gap-2 text-sm">
                           {option.isCorrect ? (
-                            <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
+                            <CheckCircle2 className="text-success h-4 w-4 shrink-0" />
                           ) : (
-                            <Circle className="h-4 w-4 shrink-0 text-muted-foreground" />
+                            <Circle className="text-muted-foreground h-4 w-4 shrink-0" />
                           )}
-                          <span className={option.isCorrect ? "font-medium" : "text-muted-foreground"}>
+                          <span
+                            className={option.isCorrect ? "font-medium" : "text-muted-foreground"}
+                          >
                             {option.label}
                           </span>
                         </li>
                       ))}
                     </ul>
                     {question.explanation && (
-                      <p className="mt-2 text-xs text-muted-foreground">Explication : {question.explanation}</p>
+                      <p className="text-muted-foreground mt-2 text-xs">
+                        Explication : {question.explanation}
+                      </p>
                     )}
                   </div>
                   <RowActions label={`Actions pour la question ${index + 1}`}>

@@ -33,13 +33,15 @@ async function request<TResponse>(
   body?: unknown,
   options?: RequestOptions,
 ): Promise<TResponse> {
+  // Un FormData (téléversement) part tel quel : le navigateur fixe lui-même le type multipart et sa frontière.
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
   const response = await fetch(`/api/backend${path}`, {
     method,
     headers: {
-      "Content-Type": "application/json",
+      ...(isForm ? {} : { "Content-Type": "application/json" }),
       ...options?.headers,
     },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
     cache: "no-store",
   });
 
@@ -57,9 +59,7 @@ async function request<TResponse>(
     try {
       const parsed = JSON.parse(text) as { message?: string | string[]; code?: string };
       code = parsed.code;
-      message = Array.isArray(parsed.message)
-        ? parsed.message.join(" ")
-        : (parsed.message ?? text);
+      message = Array.isArray(parsed.message) ? parsed.message.join(" ") : (parsed.message ?? text);
     } catch {
       // réponse non-JSON, on garde le texte brut
     }

@@ -67,3 +67,6 @@ export const DEFAULT_AI_OPTIONS: AiGenerationOptions = {
   withExam: true,
   examQuestionsCount: 9,
 };
+
+export const aiQuizResultSchema = z.object({ quizId: z.string(), questions: z.number() });
+export type AiQuizResult = z.infer<typeof aiQuizResultSchema>;

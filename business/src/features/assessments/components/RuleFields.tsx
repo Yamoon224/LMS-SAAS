@@ -28,6 +28,7 @@ interface NumberFieldProps<T extends FieldValues> {
   label: string;
   hint?: string;
   error?: string;
+  required?: boolean;
   min?: number;
   max?: number;
 }
@@ -39,12 +40,15 @@ export function NumberField<T extends FieldValues>({
   label,
   hint,
   error,
+  required,
   min,
   max,
 }: NumberFieldProps<T>) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={name}>{label}</Label>
+      <Label htmlFor={name} required={required}>
+        {label}
+      </Label>
       <Input
         id={name}
         type="number"

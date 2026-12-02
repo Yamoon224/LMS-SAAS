@@ -3,10 +3,20 @@ import type { FieldValues, Path, UseFormRegister } from "react-hook-form";
 import type { CourseType, ProgressionMode } from "../schemas/course.schema";
 import { COURSE_TYPE_LABELS, PROGRESSION_MODE_LABELS } from "../schemas/course.schema";
 
+import { ImageUrlOrUpload } from "./ImageUrlOrUpload";
+import { SourceLocaleSelect } from "./SourceLocaleSelect";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SearchableSelect } from "@/components/ui/searchable-select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
 /**
@@ -45,6 +55,74 @@ interface CourseGeneralFieldsProps<TFieldValues extends CourseGeneralFieldValues
   type?: CourseType;
   onTypeChange?: (value: CourseType) => void;
   sourceLocale?: string;
+  /** Langue source choisie (création uniquement). */
+  onSourceLocaleChange?: (value: string) => void;
+  level: string;
+  onLevelChange: (value: string) => void;
+  coverImageUrl: string;
+  onCoverImageUrlChange: (value: string) => void;
+}
+
+/** Niveaux proposés : mêmes valeurs que la vitrine, la génération IA et le jeu de données initial. */
+export const LEVEL_OPTIONS = [
+  { value: "beginner", label: "Débutant" },
+  { value: "intermediate", label: "Intermédiaire" },
+  { value: "advanced", label: "Avancé" },
+] as const;
+
+/** Type et mode de progression (le type n'est éditable qu'à la création). */
+function TypeAndProgressionFields({
+  type,
+  onTypeChange,
+  progressionMode,
+  onProgressionModeChange,
+}: Pick<
+  CourseGeneralFieldsProps<CourseGeneralFieldValues>,
+  "type" | "onTypeChange" | "progressionMode" | "onProgressionModeChange"
+>) {
+  return (
+    <>
+      {type && onTypeChange && (
+        <div className="flex flex-col gap-1.5">
+          <Label required>Type</Label>
+          <Select value={type} onValueChange={(value) => onTypeChange(value as CourseType)}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(COURSE_TYPE_LABELS).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-muted-foreground text-xs">
+            Immuable après création (examen final et certificat si certifiante).
+          </p>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-1.5">
+        <Label required>Progression</Label>
+        <Select
+          value={progressionMode}
+          onValueChange={(value) => onProgressionModeChange(value as ProgressionMode)}
+        >
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.entries(PROGRESSION_MODE_LABELS).map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </>
+  );
 }
 
 /** Informations générales d'une formation (ENT-15/ENT-17/ENT-19). */
@@ -56,6 +134,11 @@ export function CourseGeneralFields<TFieldValues extends CourseGeneralFieldValue
   onTypeChange,
   onProgressionModeChange,
   sourceLocale,
+  onSourceLocaleChange,
+  level,
+  onLevelChange,
+  coverImageUrl,
+  onCoverImageUrlChange,
 }: CourseGeneralFieldsProps<TFieldValues>) {
   return (
     <Card>
@@ -64,94 +147,88 @@ export function CourseGeneralFields<TFieldValues extends CourseGeneralFieldValue
       </CardHeader>
       <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5 sm:col-span-2">
-          <Label htmlFor="title">Titre</Label>
+          <Label htmlFor="title" required>
+            Titre
+          </Label>
           <Input
             id="title"
             placeholder="Introduction à la comptabilité"
             {...register("title" as Path<TFieldValues>)}
           />
-          {errors.title && <p className="text-xs text-danger">{errors.title.message}</p>}
+          {errors.title && <p className="text-danger text-xs">{errors.title.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <Label htmlFor="subtitle">Sous-titre</Label>
-          <Input id="subtitle" placeholder="Maîtrisez les bases en quelques semaines" {...register("subtitle" as Path<TFieldValues>)} />
+          <Input
+            id="subtitle"
+            placeholder="Maîtrisez les bases en quelques semaines"
+            {...register("subtitle" as Path<TFieldValues>)}
+          />
         </div>
 
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <Label htmlFor="description">Description</Label>
-          <Textarea id="description" rows={3} placeholder="Décrivez les objectifs et le contenu de la formation" {...register("description" as Path<TFieldValues>)} />
+          <Textarea
+            id="description"
+            rows={3}
+            placeholder="Décrivez les objectifs et le contenu de la formation"
+            {...register("description" as Path<TFieldValues>)}
+          />
         </div>
 
-        {type && onTypeChange && (
-          <div className="flex flex-col gap-1.5">
-            <Label>Type</Label>
-            <Select value={type} onValueChange={(value) => onTypeChange(value as CourseType)}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {Object.entries(COURSE_TYPE_LABELS).map(([value, label]) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">
-              Immuable après création (examen final et certificat si certifiante).
-            </p>
-          </div>
-        )}
-
-        <div className="flex flex-col gap-1.5">
-          <Label>Progression</Label>
-          <Select
-            value={progressionMode}
-            onValueChange={(value) => onProgressionModeChange(value as ProgressionMode)}
-          >
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(PROGRESSION_MODE_LABELS).map(([value, label]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <TypeAndProgressionFields
+          type={type}
+          onTypeChange={onTypeChange}
+          progressionMode={progressionMode}
+          onProgressionModeChange={onProgressionModeChange}
+        />
 
         {onTypeChange ? (
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="sourceLocale">Langue source</Label>
-            <Input
+            <Label htmlFor="sourceLocale" required>
+              Langue source
+            </Label>
+            <SourceLocaleSelect
               id="sourceLocale"
-              placeholder="fr"
-              {...register("sourceLocale" as Path<TFieldValues>)}
+              value={sourceLocale ?? "fr"}
+              onValueChange={(value) => onSourceLocaleChange?.(value)}
+              invalid={Boolean(errors.sourceLocale)}
             />
-            {errors.sourceLocale && <p className="text-xs text-danger">{errors.sourceLocale.message}</p>}
-            <p className="text-xs text-muted-foreground">Immuable après création.</p>
+            {errors.sourceLocale && (
+              <p className="text-danger text-xs">{errors.sourceLocale.message}</p>
+            )}
+            <p className="text-muted-foreground text-xs">Immuable après création.</p>
           </div>
         ) : (
           sourceLocale && (
             <div className="flex flex-col gap-1.5">
               <Label>Langue source</Label>
               <p className="text-sm font-medium">{sourceLocale}</p>
-              <p className="text-xs text-muted-foreground">Immuable après création.</p>
+              <p className="text-muted-foreground text-xs">Immuable après création.</p>
             </div>
           )
         )}
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="category">Catégorie</Label>
-          <Input id="category" placeholder="Ex. : Gestion" {...register("category" as Path<TFieldValues>)} />
+          <Input
+            id="category"
+            placeholder="Ex. : Gestion"
+            {...register("category" as Path<TFieldValues>)}
+          />
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="level">Niveau</Label>
-          <Input id="level" placeholder="Ex. : Débutant" {...register("level" as Path<TFieldValues>)} />
+          <SearchableSelect
+            id="level"
+            value={level}
+            onValueChange={onLevelChange}
+            options={LEVEL_OPTIONS}
+            placeholder="Choisir un niveau"
+            searchPlaceholder="Rechercher un niveau…"
+          />
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -164,19 +241,20 @@ export function CourseGeneralFields<TFieldValues extends CourseGeneralFieldValue
             {...register("estimatedDurationMinutes" as Path<TFieldValues>)}
           />
           {errors.estimatedDurationMinutes && (
-            <p className="text-xs text-danger">{errors.estimatedDurationMinutes.message}</p>
+            <p className="text-danger text-xs">{errors.estimatedDurationMinutes.message}</p>
           )}
         </div>
 
         <div className="flex flex-col gap-1.5 sm:col-span-2">
-          <Label htmlFor="coverImageUrl">Image de couverture (URL)</Label>
-          <Input
+          <Label htmlFor="coverImageUrl">Image de couverture</Label>
+          <ImageUrlOrUpload
             id="coverImageUrl"
-            placeholder="https://..."
-            {...register("coverImageUrl" as Path<TFieldValues>)}
+            value={coverImageUrl}
+            onChange={onCoverImageUrlChange}
+            invalid={Boolean(errors.coverImageUrl)}
           />
           {errors.coverImageUrl && (
-            <p className="text-xs text-danger">{errors.coverImageUrl.message}</p>
+            <p className="text-danger text-xs">{errors.coverImageUrl.message}</p>
           )}
         </div>
       </CardContent>

@@ -3,6 +3,8 @@ import type { FieldValues, Path, UseFormRegister } from "react-hook-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SearchableSelect } from "@/components/ui/searchable-select";
+import { CURRENCY_OPTIONS } from "@/lib/currencies";
 
 /**
  * Champs communs à CreateCourseValues et UpdateCourseValues. `currency` n'en fait pas partie :
@@ -46,9 +48,17 @@ export function CoursePricingFields<TFieldValues extends CoursePricingFieldValue
       </CardHeader>
       <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="price">Prix (0 = gratuit)</Label>
-          <Input id="price" type="number" min={0} placeholder="Ex. : 25000" {...register("price" as Path<TFieldValues>)} />
-          {errors.price && <p className="text-xs text-danger">{errors.price.message}</p>}
+          <Label htmlFor="price" required>
+            Prix (0 = gratuit)
+          </Label>
+          <Input
+            id="price"
+            type="number"
+            min={0}
+            placeholder="Ex. : 25000"
+            {...register("price" as Path<TFieldValues>)}
+          />
+          {errors.price && <p className="text-danger text-xs">{errors.price.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -60,25 +70,32 @@ export function CoursePricingFields<TFieldValues extends CoursePricingFieldValue
             min={0}
             {...register("compareAtPrice" as Path<TFieldValues>)}
           />
-          {errors.compareAtPrice && <p className="text-xs text-danger">{errors.compareAtPrice.message}</p>}
+          {errors.compareAtPrice && (
+            <p className="text-danger text-xs">{errors.compareAtPrice.message}</p>
+          )}
         </div>
 
         {onCurrencyChange ? (
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="currency">Devise</Label>
-            <Input
+            <Label htmlFor="currency" required>
+              Devise
+            </Label>
+            <SearchableSelect
               id="currency"
-              placeholder="XOF"
               value={currency}
-              onChange={(event) => onCurrencyChange(event.target.value)}
+              onValueChange={onCurrencyChange}
+              options={CURRENCY_OPTIONS}
+              placeholder="Choisir une devise"
+              searchPlaceholder="Rechercher une devise (code ou nom)…"
+              invalid={Boolean(errors.currency)}
             />
-            {errors.currency && <p className="text-xs text-danger">{errors.currency.message}</p>}
+            {errors.currency && <p className="text-danger text-xs">{errors.currency.message}</p>}
           </div>
         ) : (
           <div className="flex flex-col gap-1.5">
             <Label>Devise</Label>
             <p className="text-sm font-medium">{currency}</p>
-            <p className="text-xs text-muted-foreground">Immuable après création.</p>
+            <p className="text-muted-foreground text-xs">Immuable après création.</p>
           </div>
         )}
 
@@ -91,7 +108,9 @@ export function CoursePricingFields<TFieldValues extends CoursePricingFieldValue
             min={1}
             {...register("accessDurationDays" as Path<TFieldValues>)}
           />
-          {errors.accessDurationDays && <p className="text-xs text-danger">{errors.accessDurationDays.message}</p>}
+          {errors.accessDurationDays && (
+            <p className="text-danger text-xs">{errors.accessDurationDays.message}</p>
+          )}
         </div>
       </CardContent>
     </Card>

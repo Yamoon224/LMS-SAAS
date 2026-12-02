@@ -63,6 +63,7 @@ export function ExamRulesForm({ courseId, exam }: { courseId: string; exam: Exam
               register={register}
               name="passingScorePercent"
               label="Note minimale (%)"
+              required
               min={0}
               error={errors.passingScorePercent?.message}
             />
@@ -70,6 +71,7 @@ export function ExamRulesForm({ courseId, exam }: { courseId: string; exam: Exam
               register={register}
               name="timeLimitMinutes"
               label="Durée limite (minutes)"
+              required
               min={1}
               error={errors.timeLimitMinutes?.message}
             />

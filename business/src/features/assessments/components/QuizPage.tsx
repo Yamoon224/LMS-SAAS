@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { useQuiz } from "../hooks/useAssessment";
 
+import { AiGenerateQuestionsDialog } from "./AiGenerateQuestionsDialog";
 import { QuestionManager } from "./QuestionManager";
 import { QuizRulesForm } from "./QuizRulesForm";
 
@@ -23,13 +24,18 @@ export function QuizPage({ courseId, moduleId }: { courseId: string; moduleId: s
       <div>
         <Link
           href={`/courses/${courseId}`}
-          className="mb-2 flex items-center gap-1 text-sm text-muted-foreground hover:text-brand"
+          className="text-muted-foreground hover:text-brand mb-2 flex items-center gap-1 text-sm"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Retour à la fiche formation
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">Quiz du module</h1>
-        {moduleTitle && <p className="mt-1 text-sm text-muted-foreground">{moduleTitle}</p>}
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Quiz du module</h1>
+            {moduleTitle && <p className="text-muted-foreground mt-1 text-sm">{moduleTitle}</p>}
+          </div>
+          <AiGenerateQuestionsDialog kind="quiz" courseId={courseId} moduleId={moduleId} />
+        </div>
       </div>
 
       {isLoading && (
@@ -40,7 +46,7 @@ export function QuizPage({ courseId, moduleId }: { courseId: string; moduleId: s
       )}
 
       {isError && (
-        <div className="rounded-lg border border-danger/30 bg-danger/5 p-4 text-sm text-danger">
+        <div className="border-danger/30 bg-danger/5 text-danger rounded-lg border p-4 text-sm">
           {error instanceof ApiError || error instanceof Error
             ? error.message
             : "Impossible de charger le quiz."}

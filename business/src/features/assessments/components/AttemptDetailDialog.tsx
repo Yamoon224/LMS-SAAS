@@ -3,6 +3,7 @@
 import { Check, X } from "lucide-react";
 
 import { useAttemptDetail } from "../hooks/useAssessment";
+import { htmlToPlainText } from "../lib/plain-text";
 import { ATTEMPT_STATUS_LABELS, formatAttemptDate, formatDuration, formatScore } from "../schemas/attempts.schema";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -66,7 +67,7 @@ export function AttemptDetailDialog({
                   <div className="flex items-start justify-between gap-2 text-sm font-medium">
                     {/* Énoncé affiché en texte brut : jamais de HTML saisi injecté. */}
                     <span className="break-words">
-                      {index + 1}. {question.statementHtml.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()}
+                      {index + 1}. {htmlToPlainText(question.statementHtml)}
                     </span>
                     <span className={question.correct ? "shrink-0 text-success" : "shrink-0 text-danger"}>
                       {question.correct ? `+${question.points}` : "0"} pt

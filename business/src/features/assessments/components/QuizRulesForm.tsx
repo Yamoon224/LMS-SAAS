@@ -72,6 +72,7 @@ export function QuizRulesForm({ moduleId, quiz }: { moduleId: string; quiz: Quiz
               register={register}
               name="passingScorePercent"
               label="Note minimale (%)"
+              required
               min={0}
               max={100}
               error={errors.passingScorePercent?.message}
@@ -109,7 +110,7 @@ export function QuizRulesForm({ moduleId, quiz }: { moduleId: string; quiz: Quiz
               error={errors.questionsToDraw?.message}
             />
             <div className="flex flex-col gap-1.5">
-              <Label>Affichage des résultats</Label>
+              <Label required>Affichage des résultats</Label>
               <Controller
                 control={control}
                 name="resultsDisplay"

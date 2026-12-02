@@ -87,7 +87,7 @@ export function GrantAttemptsDialog({
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
           <div className="flex flex-col gap-1.5">
-            <Label>Évaluation</Label>
+            <Label required>Évaluation</Label>
             <Select value={target} onValueChange={setTarget}>
               <SelectTrigger>
                 <SelectValue />
@@ -104,7 +104,9 @@ export function GrantAttemptsDialog({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="extraAttempts">Tentatives supplémentaires</Label>
+            <Label htmlFor="extraAttempts" required>
+              Tentatives supplémentaires
+            </Label>
             <Input
               id="extraAttempts"
               placeholder="Ex. : 1"
