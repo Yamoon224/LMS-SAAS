@@ -21,8 +21,8 @@ export function UserMenu() {
 
   async function handleLogout() {
     await logout();
-    router.push("/login");
-    router.refresh();
+    // Navigation complète vers la vitrine de l'entreprise (racine) : l'état client (session, requêtes) est réinitialisé.
+    window.location.assign("/");
   }
 
   const links = [
