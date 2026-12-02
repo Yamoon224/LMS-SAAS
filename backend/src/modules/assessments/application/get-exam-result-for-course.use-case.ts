@@ -12,7 +12,7 @@ export interface ExamResult {
 
 /**
  * Point d'entrée pratique pour le module certificates (ENT-41), qui ne
- * connaît que courseId/enrollmentId — jamais l'identifiant interne de
+ * connaît que courseId/enrollmentId - jamais l'identifiant interne de
  * l'examen. Retourne null si la formation n'a pas d'examen configuré.
  */
 @Injectable()

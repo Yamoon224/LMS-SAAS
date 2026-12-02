@@ -66,7 +66,7 @@ export function LegalDraftDialog({ target, onOpenChange }: LegalDraftDialogProps
   const heading =
     target?.mode === "edit"
       ? `Modifier la version ${target.document.version}`
-      : `Nouvelle version — ${target ? LEGAL_TYPE_LABELS[target.type] : ""}`;
+      : `Nouvelle version - ${target ? LEGAL_TYPE_LABELS[target.type] : ""}`;
 
   return (
     <Dialog open={target !== null} onOpenChange={onOpenChange}>

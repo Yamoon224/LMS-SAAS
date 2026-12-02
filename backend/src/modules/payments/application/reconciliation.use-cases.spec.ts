@@ -115,7 +115,7 @@ describe("PollPendingPaymentsUseCase", () => {
 
 });
 
-describe("PollPendingPaymentsUseCase — protections", () => {
+describe("PollPendingPaymentsUseCase - protections", () => {
   it("statut contradictoire : le webhook a déjà traité le paiement entre-temps, aucune seconde transition ni crédit", async () => {
     const alreadyDone = pendingPayment();
     alreadyDone.markSucceeded(600);

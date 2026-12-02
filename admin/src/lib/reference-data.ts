@@ -38,7 +38,7 @@ function build(codes: readonly string[], type: "region" | "currency" | "language
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export const COUNTRY_OPTIONS: ReferenceOption[] = build(COUNTRY_CODES, "region", (name, code) => `${name} (${code})`);
-export const CURRENCY_OPTIONS: ReferenceOption[] = build(CURRENCY_CODES, "currency", (name, code) => `${code} — ${capitalize(name)}`);
+export const CURRENCY_OPTIONS: ReferenceOption[] = build(CURRENCY_CODES, "currency", (name, code) => `${code} - ${capitalize(name)}`);
 export const LOCALE_OPTIONS: ReferenceOption[] = build(LOCALE_CODES, "language", (name, code) => `${capitalize(name)} (${code})`);
 
 /** Garantit que la valeur actuelle reste choisissable même si elle n'est pas dans la liste de référence. */

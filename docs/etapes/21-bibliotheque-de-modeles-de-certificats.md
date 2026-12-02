@@ -1,7 +1,7 @@
-# Étape 21 — Bibliothèque de modèles de certificats
+# Étape 21 - Bibliothèque de modèles de certificats
 
 **Date** : 2026-11-17
-**Référence cahier des charges** : ADM-39 — « bibliothèque de modèles proposés aux entreprises (mise en page, polices, couleurs) ».
+**Référence cahier des charges** : ADM-39 - « bibliothèque de modèles proposés aux entreprises (mise en page, polices, couleurs) ».
 
 ## Choix de conception (pris sans consultation, à valider)
 
@@ -30,7 +30,7 @@ Le moteur de rendu des certificats **n'appliquait que `primaryColor`**, sans auc
 
 Règles testées : nom unique sans tenir compte de la casse ni des espaces (un modèle peut garder son nom), design invalide refusé sans écriture, brouillon non listé / non aperçu / non installable, copie **indépendante** du modèle d'origine, « par défaut » retire d'abord l'ancien modèle par défaut **de cette entreprise seulement**, aperçu avec **données fictives** (jamais d'apprenant ni de numéro réels).
 
-### Modèle de données et permission — à appliquer
+### Modèle de données et permission - à appliquer
 
 - `prisma/schema.prisma` : table `certificate_library_templates` → `prisma db push` (client déjà régénéré).
 - Nouvelle permission plateforme **`certificate-library.manage`** → `pnpm db:backfill-roles`.

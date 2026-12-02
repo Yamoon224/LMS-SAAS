@@ -19,7 +19,7 @@ async function render(design: CertificateDesign): Promise<string> {
   return buffer.toString("latin1");
 }
 
-describe("PdfKitCertificateRendererAdapter — design du modèle (ADM-39)", () => {
+describe("PdfKitCertificateRendererAdapter - design du modèle (ADM-39)", () => {
   it("produit un PDF paysage par défaut", async () => {
     const pdf = await render({});
     expect(pdf).toMatch(/\/MediaBox \[0 0 841\.89 595\.28\]/);
@@ -66,7 +66,7 @@ describe("PdfKitCertificateRendererAdapter — design du modèle (ADM-39)", () =
   });
 });
 
-describe("PdfKitCertificateRendererAdapter — arabe, chinois, russe, turc", () => {
+describe("PdfKitCertificateRendererAdapter - arabe, chinois, russe, turc", () => {
   async function renderWith(language: CertificateDesign["language"], learnerName: string, courseTitle: string): Promise<string> {
     const buffer = await renderer.render({
       learnerName,

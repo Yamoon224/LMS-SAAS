@@ -10,9 +10,9 @@ describe("format (business)", () => {
   });
 
   it("renvoie un tiret pour une date absente", () => {
-    expect(formatDate(null)).toBe("—");
-    expect(formatDate(undefined)).toBe("—");
-    expect(formatDateTime(null)).toBe("—");
+    expect(formatDate(null)).toBe("-");
+    expect(formatDate(undefined)).toBe("-");
+    expect(formatDateTime(null)).toBe("-");
   });
 
   it("formate une date valide en français", () => {

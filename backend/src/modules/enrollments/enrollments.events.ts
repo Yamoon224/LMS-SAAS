@@ -1,7 +1,7 @@
 /**
  * Événements de domaine publics du module enrollments. Contrairement aux
  * fichiers de domain/application/infrastructure/presentation, ce fichier est
- * une sortie publique au même titre que la façade — les autres modules
+ * une sortie publique au même titre que la façade - les autres modules
  * peuvent s'y abonner (@OnEvent) sans violer les frontières de couches
  * (section 13.2, "communication entre modules... par événements de domaine").
  */
@@ -9,7 +9,7 @@
 /**
  * RG-13: "pour une formation certifiante, le certificat est délivré
  * automatiquement si l'examen est réussi et toutes les conditions remplies."
- * RG-21: une formation non certifiante se termine sans certificat — le
+ * RG-21: une formation non certifiante se termine sans certificat - le
  * module certificates filtre lui-même selon le type de formation (ENT-38)
  * avant de délivrer quoi que ce soit.
  */

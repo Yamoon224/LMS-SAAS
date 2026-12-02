@@ -10,8 +10,8 @@ const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], weight: ["500", "600", 
 
 export const metadata: Metadata = {
   title: {
-    default: "Back-office Entreprise — SaaS LMS",
-    template: "%s — Entreprise SaaS LMS",
+    default: "Back-office Entreprise - SaaS LMS",
+    template: "%s - Entreprise SaaS LMS",
   },
   description: "Back-office Entreprise : gestion des formations, apprenants et équipes.",
 };

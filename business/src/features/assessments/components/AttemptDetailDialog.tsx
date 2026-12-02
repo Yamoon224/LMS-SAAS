@@ -40,7 +40,7 @@ export function AttemptDetailDialog({
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
               <div>
                 <dt className="text-xs text-muted-foreground">Apprenant</dt>
-                <dd className="break-words">{data.learnerName ?? data.email ?? "—"}</dd>
+                <dd className="break-words">{data.learnerName ?? data.email ?? "-"}</dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Note</dt>
@@ -83,7 +83,7 @@ export function AttemptDetailDialog({
                         <span className={option.selected ? "font-medium" : "text-muted-foreground"}>
                           {option.label}
                           {option.isCorrect && <span className="ml-2 text-xs text-success">(bonne réponse)</span>}
-                          {option.selected && <span className="sr-only"> — réponse donnée</span>}
+                          {option.selected && <span className="sr-only"> - réponse donnée</span>}
                         </span>
                       </li>
                     ))}

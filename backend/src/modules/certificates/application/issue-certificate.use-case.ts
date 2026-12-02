@@ -22,7 +22,7 @@ import { CERTIFICATE_REPOSITORY } from "../domain/certificate.repository.port";
 import type { CertificateRepositoryPort } from "../domain/certificate.repository.port";
 
 /**
- * Dupliqué depuis courses/domain/course-type.ts plutôt qu'importé — un
+ * Dupliqué depuis courses/domain/course-type.ts plutôt qu'importé - un
  * module ne doit jamais dépendre des fichiers internes (domain/...) d'un
  * autre module (section 13.2).
  */

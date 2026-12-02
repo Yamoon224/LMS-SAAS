@@ -47,7 +47,7 @@ describe("eligibilityCriteria", () => {
   });
 });
 
-describe("refundRequestSchema — étape 30", () => {
+describe("refundRequestSchema - étape 30", () => {
   const base = {
     id: "r1",
     amount: 25000,

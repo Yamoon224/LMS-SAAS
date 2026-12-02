@@ -8,7 +8,7 @@ import { base32Encode } from "./base32";
  */
 export const TOTP_DIGITS = 6;
 export const TOTP_PERIOD_SECONDS = 30;
-/** Dérive d'horloge tolérée : le pas courant, le précédent et le suivant — pas davantage. */
+/** Dérive d'horloge tolérée : le pas courant, le précédent et le suivant - pas davantage. */
 export const TOTP_WINDOW = 1;
 /** 160 bits, la taille recommandée par la RFC 4226 pour une clé HMAC-SHA1. */
 export const TOTP_SECRET_BYTES = 20;

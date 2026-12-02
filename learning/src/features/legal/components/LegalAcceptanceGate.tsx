@@ -79,7 +79,7 @@ export function LegalAcceptanceGate({ authenticated }: { authenticated: boolean 
                 className="flex min-h-[44px] items-center rounded-lg border border-line px-3 text-sm font-medium text-primary hover:bg-primary/5"
               >
                 {copy.legal.gateRead(document.title, document.version)}
-                <span className="sr-only"> — {copy.legal.gateOpenHint}</span>
+                <span className="sr-only"> - {copy.legal.gateOpenHint}</span>
               </Link>
             </li>
           ))}

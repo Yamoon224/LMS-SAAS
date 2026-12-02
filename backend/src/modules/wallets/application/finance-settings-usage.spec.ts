@@ -22,7 +22,7 @@ const DEFAULTS: FinanceSettings = {
 const settingsFacade = (overrides: Partial<FinanceSettings> = {}) =>
   ({ getFinanceSettings: jest.fn(async () => ({ ...DEFAULTS, ...overrides })) }) as unknown as PlatformSettingsFacade;
 
-describe("RecordSaleToLedgerListener — paramètres lus à l'usage", () => {
+describe("RecordSaleToLedgerListener - paramètres lus à l'usage", () => {
   function run(settings: Partial<FinanceSettings>, currency = "XOF") {
     const recorded: RecordLedgerEntriesInput[] = [];
     const ledger = { record: jest.fn(async (input: RecordLedgerEntriesInput) => void recorded.push(input)) } as unknown as LedgerRepositoryPort;
@@ -62,7 +62,7 @@ describe("RecordSaleToLedgerListener — paramètres lus à l'usage", () => {
   });
 });
 
-describe("RequestPayoutUseCase — seuil des paramètres et demande unique", () => {
+describe("RequestPayoutUseCase - seuil des paramètres et demande unique", () => {
   function setup(opts: { available: number; open?: boolean; settings?: Partial<FinanceSettings> }) {
     const create = jest.fn(async (data: object) => ({ id: "p1", amount: opts.available, status: "REQUESTED", ...data }));
     const emit = jest.fn();
@@ -164,7 +164,7 @@ describe("RunAutomaticPayoutsUseCase", () => {
 
 });
 
-describe("RunAutomaticPayoutsUseCase — idempotence", () => {
+describe("RunAutomaticPayoutsUseCase - idempotence", () => {
   const monday = new Date("2026-11-16T06:00:00Z");
   const tenants = (...ids: string[]) =>
     ({ listAll: jest.fn(async () => ids.map((id) => ({ id, isOperational: () => true }))) }) as unknown as TenantsFacade;

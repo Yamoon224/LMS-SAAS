@@ -8,7 +8,7 @@ import type { LiveSessionRepositoryPort } from "../domain/live-session.repositor
 /**
  * RG-08(b): "les présences live obligatoires sont enregistrées." Si le
  * module n'a aucune session live planifiée, la condition est considérée
- * satisfaite par défaut (rien à exiger) — sinon l'apprenant doit avoir une
+ * satisfaite par défaut (rien à exiger) - sinon l'apprenant doit avoir une
  * présence effective (Attendance.attended) sur chacune d'entre elles.
  * Appelé par enrollments via LiveSessionsFacade pour résoudre
  * CheckModuleCompletionUseCase sans la limite précédemment documentée.

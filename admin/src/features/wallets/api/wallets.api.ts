@@ -30,7 +30,7 @@ export async function validatePayout(id: string): Promise<PayoutActionResponse> 
 }
 
 /**
- * ADM-24: seconde validation, par la finance — doit être une personne
+ * ADM-24: seconde validation, par la finance - doit être une personne
  * distincte de l'opérateur qui a validé (règle des quatre yeux, imposée côté
  * backend par l'entité Payout : l'API renvoie une erreur si c'est le même
  * utilisateur).

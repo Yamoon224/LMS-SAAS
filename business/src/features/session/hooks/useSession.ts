@@ -19,7 +19,7 @@ async function fetchSession(): Promise<Session> {
 /**
  * Session courante (userId, rôles, permissions du JWT) via /api/auth/session. UX uniquement :
  * le backend reste l'autorité. Tant que la session charge (ou en cas d'échec), `can()` autorise
- * pour éviter de masquer à tort — un 403 backend resterait affiché proprement.
+ * pour éviter de masquer à tort - un 403 backend resterait affiché proprement.
  */
 export function useSession() {
   const query = useQuery({ queryKey: sessionQueryKey, queryFn: fetchSession, staleTime: 5 * 60_000, retry: false });

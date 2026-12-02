@@ -17,7 +17,7 @@ import type {
  * toujours une URL S3 présignée directe, qu'on cible AWS S3 ou MinIO en
  * développement local (S3_ENDPOINT/S3_FORCE_PATH_STYLE, voir .env.example).
  *
- * La lecture bascule selon la configuration (section 15.4, section 11 —
+ * La lecture bascule selon la configuration (section 15.4, section 11 -
  * "protection des médias") :
  *  - si CLOUDFRONT_DOMAIN et CLOUDFRONT_KEY_PAIR_ID sont renseignés
  *    (production), l'URL signée pointe vers CloudFront : jamais d'accès S3

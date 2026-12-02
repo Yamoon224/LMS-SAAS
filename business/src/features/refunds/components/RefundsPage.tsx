@@ -83,7 +83,7 @@ function buildColumns(
       exportValue: (refund) => refund.reason ?? "",
       cell: (refund) => (
         <div className="flex flex-col gap-1">
-          <span>{refund.reason ?? "—"}</span>
+          <span>{refund.reason ?? "-"}</span>
           {!refund.eligibility && refund.withinAutomaticWindow && refund.status === "REQUESTED" && (
             <span className="text-xs text-success">Dans les 7 jours : remboursement intégral recommandé</span>
           )}

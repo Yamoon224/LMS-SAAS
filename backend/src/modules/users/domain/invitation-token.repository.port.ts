@@ -8,7 +8,7 @@ export interface InvitationTokenRecord {
 /**
  * Port pour la persistance des liens d'activation / réinitialisation
  * (ADM-05 "lien d'activation à durée limitée", ADM-06 "réinitialisation").
- * Le token brut n'est jamais stocké — seul son hash l'est.
+ * Le token brut n'est jamais stocké - seul son hash l'est.
  */
 export interface InvitationTokenRepositoryPort {
   create(userId: string, tokenHash: string, expiresAt: Date): Promise<void>;

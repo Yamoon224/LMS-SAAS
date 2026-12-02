@@ -118,7 +118,7 @@ export class AdminUsersController {
   }
 }
 
-/** Activation de compte — route publique, utilisée depuis le lien reçu par e-mail. */
+/** Activation de compte - route publique, utilisée depuis le lien reçu par e-mail. */
 @ApiTags("Auth")
 @Controller("auth")
 export class AccountActivationController {

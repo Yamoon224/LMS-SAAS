@@ -35,7 +35,7 @@ export const COURSE_STATUS_LABELS: Record<CourseStatus, string> = {
  * Transitions autorisées (ENT-18, voir course-status.ts côté backend) :
  * Brouillon → Publiée | Archivée ; Publiée → Masquée | Archivée ;
  * Masquée → Publiée | Archivée ; Archivée → (aucune, état terminal).
- * Dupliquée côté front pour piloter l'affichage des actions disponibles —
+ * Dupliquée côté front pour piloter l'affichage des actions disponibles -
  * le backend reste la source de vérité et rejette toute transition invalide.
  */
 export const ALLOWED_COURSE_STATUS_TRANSITIONS: Record<CourseStatus, CourseStatus[]> = {
@@ -57,7 +57,7 @@ export type CourseListItem = z.infer<typeof courseListItemSchema>;
 /**
  * Fiche formation : GET /business/courses/:id renvoie désormais un DTO
  * aplati via `toCourseResponse()` dans BusinessCoursesController.findOne
- * (corrigé pendant cette passe — même forme que les autres routes du
+ * (corrigé pendant cette passe - même forme que les autres routes du
  * contrôleur, qui mappaient déjà manuellement vers un objet simple).
  */
 export const courseDetailSchema = z.object({
@@ -107,7 +107,7 @@ export type CreateCourseValues = z.infer<typeof createCourseSchema>;
 
 /**
  * Doit rester cohérent avec UpdateCourseDto (backend/.../courses/presentation/dto/update-course.dto.ts),
- * qui pick() une liste de champs explicite depuis CreateCourseDto — `type`, `sourceLocale` ET `currency`
+ * qui pick() une liste de champs explicite depuis CreateCourseDto - `type`, `sourceLocale` ET `currency`
  * en sont exclus (immuables après création), contrairement à une simple omission de `type`/`sourceLocale`.
  */
 export const updateCourseSchema = createCourseSchema

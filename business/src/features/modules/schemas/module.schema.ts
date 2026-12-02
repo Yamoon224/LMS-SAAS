@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { optionalInt } from "@/lib/zod-helpers";
 
-/** GET /business/courses/:courseId/modules (ListModulesUseCase) — DTO aplati. */
+/** GET /business/courses/:courseId/modules (ListModulesUseCase) - DTO aplati. */
 export const courseModuleSchema = z.object({
   id: z.string(),
   title: z.string(),

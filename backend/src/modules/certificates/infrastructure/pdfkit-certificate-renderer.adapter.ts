@@ -62,7 +62,7 @@ function formatDuration(minutes: number): string {
  * navigateur headless (Puppeteer) : pas de dépendance binaire externe, mise
  * en page simple (une page, titre, texte, score, signataires, QR code).
  *
- * Le design du modèle est appliqué : format et orientation, police (Helvetica, Times, Courier — intégrées à tout
+ * Le design du modèle est appliqué : format et orientation, police (Helvetica, Times, Courier - intégrées à tout
  * lecteur PDF), couleurs, bordure, fond (couleur ou image + opacité), logo (position, taille), filigrane, titre et
  * texte d'attestation personnalisés, éléments affichés, signataires, insigne, pied de page, langue.
  * Toute valeur passe par `resolveDesign` : jamais de valeur libre transmise à PDFKit. Les images distantes
@@ -204,7 +204,7 @@ export class PdfKitCertificateRendererAdapter implements CertificatePdfRendererP
     if (design.showNumber) metaParts.push(`${texts.number} ${data.number}`);
     if (metaParts.length > 0) {
       doc.moveDown(1);
-      doc.fontSize(10).font(fonts.regular).fillColor(design.secondaryColor).text(metaParts.join(" — "), SIDE_MARGIN, doc.y, textOptions);
+      doc.fontSize(10).font(fonts.regular).fillColor(design.secondaryColor).text(metaParts.join(" - "), SIDE_MARGIN, doc.y, textOptions);
     }
 
     // Insigne (bas gauche)

@@ -3,7 +3,7 @@
  * (/api/backend/[...path], voir app/api/backend) qui attache le jeton JWT
  * depuis le cookie httpOnly côté serveur. Les composants client ne
  * manipulent donc jamais le jeton directement (pas de localStorage ni de
- * cookie lisible en JS — section 11 "Sécurité").
+ * cookie lisible en JS - section 11 "Sécurité").
  */
 
 export class ApiError extends Error {

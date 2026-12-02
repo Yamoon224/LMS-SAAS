@@ -47,7 +47,7 @@ async function forwardToBackend(
  * Proxy Route Handler vers le backend NestJS.
  *
  * Le jeton d'accès vit dans un cookie httpOnly (src/lib/session.ts), donc
- * invisible au JS client — ce proxy est le seul endroit qui le lit et
+ * invisible au JS client - ce proxy est le seul endroit qui le lit et
  * l'attache en `Authorization: Bearer` avant de relayer la requête à l'API.
  * Les composants client (TanStack Query) appellent `/api/backend/...` au
  * lieu de l'API NestJS directement : ils ne voient jamais le jeton.

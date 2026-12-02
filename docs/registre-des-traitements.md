@@ -25,7 +25,7 @@
 
 | Droit | Mise en œuvre |
 | --- | --- |
-| Accès / portabilité | `GET /public/me/data-export` (profil, inscriptions, progression, résultats, certificats, achats, acceptations légales, présences, notifications — **sans** contenu des notifications, haché de mot de passe, secrets ni charges brutes des prestataires). Écran : Profil > « Mes données ». Débit limité (3 par minute). Chaque export est tracé au journal d'audit (nombres d'éléments uniquement). |
+| Accès / portabilité | `GET /public/me/data-export` (profil, inscriptions, progression, résultats, certificats, achats, acceptations légales, présences, notifications - **sans** contenu des notifications, haché de mot de passe, secrets ni charges brutes des prestataires). Écran : Profil > « Mes données ». Débit limité (3 par minute). Chaque export est tracé au journal d'audit (nombres d'éléments uniquement). |
 | Effacement | `POST /public/me/delete-account` avec mot de passe : **anonymisation irréversible** (nom, e-mail, téléphone remplacés ; mot de passe et secret 2FA effacés ; sessions révoquées ; jetons d'activation et notifications supprimés). Refusée avec motif tant qu'un paiement est en attente ou qu'un remboursement n'est pas résolu. Tracée au journal d'audit. Écran : Profil > « Mes données ». |
 | Rectification | Profil apprenant (nom, téléphone, langue) ; l'e-mail est l'identifiant de connexion (changement non prévu : à traiter via le support). |
 | Opposition / limitation | Non automatisé : à traiter via le support de l'exploitant (à définir). |
@@ -45,8 +45,8 @@ Les durées sont des constantes (`backend/src/modules/privacy/domain/privacy-pol
 
 | Sous-traitant | Rôle | Données concernées | Localisation / garanties |
 | --- | --- | --- | --- |
-| AWS S3, CloudFront, MediaConvert (ou MinIO en développement) | Stockage et diffusion des médias, transcodage vidéo, certificats PDF | Médias de formation, PDF de certificats (contiennent le nom du titulaire) | Région configurable (`eu-west-3` par défaut) — **à confirmer** ; clauses contractuelles AWS à vérifier |
-| Paystack, Pixel Innov (fournisseurs de paiement paramétrables) | Encaissement des paiements en ligne | Montant, moyen de paiement, référence, e-mail/téléphone selon le fournisseur | Selon le fournisseur — **à documenter** pour chaque fournisseur activé |
+| AWS S3, CloudFront, MediaConvert (ou MinIO en développement) | Stockage et diffusion des médias, transcodage vidéo, certificats PDF | Médias de formation, PDF de certificats (contiennent le nom du titulaire) | Région configurable (`eu-west-3` par défaut) - **à confirmer** ; clauses contractuelles AWS à vérifier |
+| Paystack, Pixel Innov (fournisseurs de paiement paramétrables) | Encaissement des paiements en ligne | Montant, moyen de paiement, référence, e-mail/téléphone selon le fournisseur | Selon le fournisseur - **à documenter** pour chaque fournisseur activé |
 | Serveur SMTP / fournisseur d'e-mail | Envoi des e-mails transactionnels | E-mail, nom, contenu du message | **À documenter** (fournisseur de production non fixé) |
 | Fournisseur de SMS | Envoi de SMS | Téléphone, contenu du message | **À documenter** (fournisseur non fixé) |
 | Fournisseur de traduction (DeepL ou autre, `AI_TRANSLATION_PROVIDER`) | Traduction du contenu de formation | Textes de formation uniquement | Selon le fournisseur ; à vérifier que les contenus ne contiennent pas de données personnelles |

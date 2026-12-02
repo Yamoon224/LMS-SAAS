@@ -80,7 +80,7 @@ export function CertificatesTab() {
         header: "Score (%)",
         accessor: (c) => c.scorePercent ?? null,
         exportValue: (c) => c.scorePercent ?? null,
-        cell: (c) => (c.scorePercent == null ? "—" : `${c.scorePercent} %`),
+        cell: (c) => (c.scorePercent == null ? "-" : `${c.scorePercent} %`),
         defaultHidden: true,
         align: "right",
       },

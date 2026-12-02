@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 /**
  * Champs communs à CreateCourseValues et UpdateCourseValues (texte/nombre).
  * `type` est volontairement exclu : immuable après création (ENT-17), donc
- * jamais présent dans UpdateCourseValues — seul le formulaire de création le
+ * jamais présent dans UpdateCourseValues - seul le formulaire de création le
  * rend éditable, via les props `type`/`onTypeChange` dédiées ci-dessous.
  */
 export interface CourseGeneralFieldValues extends FieldValues {

@@ -1,4 +1,4 @@
-# i18n — dictionnaires JSON
+# i18n - dictionnaires JSON
 
 Choix d'implémentation : dictionnaires JSON simples par locale (pas de
 dépendance `next-intl` pour ce stub), chargés à la demande dans les Server

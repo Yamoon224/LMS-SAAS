@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { ForgotPasswordForm } from "@/features/auth/components/ForgotPasswordForm";
 
 export const metadata: Metadata = {
-  title: "Mot de passe oublié — Back-office Entreprise",
+  title: "Mot de passe oublié - Back-office Entreprise",
 };
 
 export default function ForgotPasswordPage() {

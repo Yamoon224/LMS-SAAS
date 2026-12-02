@@ -18,7 +18,7 @@ export interface RecordOfflineSaleInput {
  * ADM-25/RG-24: "une vente hors plateforme génère, si la règle l'exige, une
  * commission due par l'entreprise, déduite du prochain reversement ou
  * facturée." N'écrit au grand livre que si une commission est effectivement
- * due (règle OFFLINE résolue à un montant non nul) — par défaut, aucune
+ * due (règle OFFLINE résolue à un montant non nul) - par défaut, aucune
  * commission hors plateforme n'est due (ADM-16: "aucune (par défaut)").
  */
 @Injectable()

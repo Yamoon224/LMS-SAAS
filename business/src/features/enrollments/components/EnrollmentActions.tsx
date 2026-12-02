@@ -134,7 +134,7 @@ export function EnrollmentActions({
 
         {isTerminal && mayManage && (
           <p className="text-xs text-muted-foreground">
-            Statut terminal — aucune action de transition disponible.
+            Statut terminal - aucune action de transition disponible.
           </p>
         )}
       </CardContent>

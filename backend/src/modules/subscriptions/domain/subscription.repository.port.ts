@@ -11,7 +11,7 @@ export interface CreateSubscriptionData {
  * Vue en lecture seule de l'abonnement le plus récent d'une entreprise,
  * enrichie du plan et du prix auxquels il est rattaché (relation Prisma
  * Subscription → PlanPrice → Plan, interne à ce module au sens du schéma de
- * base de données — aucun import des fichiers internes du module plans).
+ * base de données - aucun import des fichiers internes du module plans).
  * Utilisée uniquement par la lecture admin (ADM-09 : consulter l'abonnement
  * courant d'une entreprise).
  */
@@ -56,7 +56,7 @@ export interface SubscriptionRepositoryPort {
   /** Prix de plan et statut de son plan, ou null si le prix n'existe pas. */
   findPlanPriceSelection(planPriceId: string): Promise<PlanPriceSelection | null>;
   findById(id: string): Promise<Subscription | null>;
-  /** La plus récente, active ou non — utilisée pour l'historique et les transitions. */
+  /** La plus récente, active ou non - utilisée pour l'historique et les transitions. */
   findLatestForTenant(tenantId: string): Promise<Subscription | null>;
   findActiveForTenant(tenantId: string): Promise<Subscription | null>;
   /** ADM-09: lecture admin de l'abonnement courant d'une entreprise, avec le plan/prix associés. */
@@ -73,7 +73,7 @@ export interface SubscriptionRepositoryPort {
   listNonRenewingEnded(now: Date): Promise<Subscription[]>;
   /**
    * Étape 31 (idempotence): enregistre la demande de renouvellement SEULEMENT si l'état persisté est encore celui
-   * observé (`expected`) — mise à jour conditionnelle atomique. Retourne false si un autre passage a gagné la course.
+   * observé (`expected`) - mise à jour conditionnelle atomique. Retourne false si un autre passage a gagné la course.
    */
   claimRenewalRequest(subscription: Subscription, expected: RenewalClaimExpectation): Promise<boolean>;
 }

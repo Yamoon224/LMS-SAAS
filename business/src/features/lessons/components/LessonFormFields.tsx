@@ -116,7 +116,7 @@ export function LessonFormFields({ form, lockType }: LessonFormFieldsProps) {
     <>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="lesson-title">Titre</Label>
-        <Input id="lesson-title" placeholder="Leçon 1 — Présentation" {...register("title")} />
+        <Input id="lesson-title" placeholder="Leçon 1 - Présentation" {...register("title")} />
         {formState.errors.title && <p className="text-xs text-danger">{formState.errors.title.message}</p>}
       </div>
 

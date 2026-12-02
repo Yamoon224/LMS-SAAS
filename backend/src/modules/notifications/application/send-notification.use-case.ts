@@ -14,7 +14,7 @@ import type { TemplateOverrideRepositoryPort } from "../domain/template-override
 import { renderOverride } from "../domain/template-overrides";
 
 /**
- * Section 12.7: traite une notification en file — résout le destinataire,
+ * Section 12.7: traite une notification en file - résout le destinataire,
  * rend le gabarit, envoie sur le canal demandé. Une notification IN_APP n'a
  * rien à envoyer : son existence en base (déjà créée par
  * EnqueueNotificationUseCase) est la notification elle-même, affichée par

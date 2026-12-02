@@ -29,7 +29,7 @@ describe("Question entity - isAnsweredCorrectly", () => {
     expect(question.isAnsweredCorrectly(["b"])).toBe(false);
   });
 
-  it("requires exactly all correct options for MULTIPLE_CHOICE — no more, no less (RG-11)", () => {
+  it("requires exactly all correct options for MULTIPLE_CHOICE - no more, no less (RG-11)", () => {
     const question = buildQuestion(QuestionType.MULTIPLE_CHOICE, [
       buildOption("a", true),
       buildOption("b", true),

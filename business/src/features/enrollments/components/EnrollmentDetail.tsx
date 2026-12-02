@@ -22,7 +22,7 @@ function formatPrice(price: number): string {
 /**
  * Fiche d'une inscription (ENT-60 à ENT-64) : statut, accès, progression, et actions de gestion
  * (déléguées à EnrollmentActions). N'affiche que les actions valides depuis le statut courant
- * (voir enrollment.schema.ts, miroir de enrollment-status.ts côté backend) — même discipline
+ * (voir enrollment.schema.ts, miroir de enrollment-status.ts côté backend) - même discipline
  * que CourseStatusActions pour les formations.
  */
 /** Motif d'un refus (ENT-61) et motif d'une inscription manuelle (ENT-62), quand ils existent. */

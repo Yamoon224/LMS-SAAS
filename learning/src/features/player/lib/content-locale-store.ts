@@ -1,8 +1,8 @@
 /**
  * PUB-17 : préférence de langue de lecture, par inscription, conservée dans le navigateur.
  *
- * Magasin externe minimal (compatible `useSyncExternalStore`) : tous les composants du lecteur — sommaire, leçon,
- * redirection de reprise — lisent la même valeur et se mettent à jour ensemble quand elle change. Chaque accès au
+ * Magasin externe minimal (compatible `useSyncExternalStore`) : tous les composants du lecteur - sommaire, leçon,
+ * redirection de reprise - lisent la même valeur et se mettent à jour ensemble quand elle change. Chaque accès au
  * stockage est protégé : navigation privée ou stockage bloqué ne doivent jamais casser la lecture (on reste alors
  * dans la langue d'origine, ou on garde le choix en mémoire pour la session).
  *

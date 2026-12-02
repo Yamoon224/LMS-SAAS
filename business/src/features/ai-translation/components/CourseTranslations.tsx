@@ -39,7 +39,7 @@ function TranslationRow({
         <p className="text-sm text-muted-foreground">
           {translation.lessonsTranslated} leçon(s) traduite(s) sur {translation.lessonsTotal} (
           {translation.coveragePercent} %)
-          {partial && " — les autres s'afficheront dans la langue d'origine."}
+          {partial && " - les autres s'afficheront dans la langue d'origine."}
         </p>
       </div>
       <Button

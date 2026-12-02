@@ -76,7 +76,7 @@ export class AdminPlansController {
 
   @Patch(":id")
   @RequirePermissions("plans.manage")
-  @ApiOperation({ summary: "Modifier nom, description, quotas et fonctionnalités d'un plan (prix versionné à part) — ADM-13" })
+  @ApiOperation({ summary: "Modifier nom, description, quotas et fonctionnalités d'un plan (prix versionné à part) - ADM-13" })
   async update(@Param("id") id: string, @Body() dto: UpdatePlanDto, @CurrentUser() actor: AuthenticatedUser) {
     await this.updatePlanUseCase.execute({ planId: id, actorId: actor.userId, ...dto });
     return { id, updated: true };

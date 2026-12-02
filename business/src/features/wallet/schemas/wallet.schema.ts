@@ -6,7 +6,7 @@ import { z } from "zod";
  */
 export const DEFAULT_MINIMUM_PAYOUT_THRESHOLD = 10000;
 
-/** GET /business/wallet/balance — TenantBalance (grand livre, BE-06). */
+/** GET /business/wallet/balance - TenantBalance (grand livre, BE-06). */
 export const tenantBalanceSchema = z.object({
   currency: z.string(),
   pendingAmount: z.number(),
@@ -33,7 +33,7 @@ export const PAYOUT_DESTINATION_LABELS: Record<z.infer<typeof payoutDestinationT
   MOBILE_MONEY: "Mobile Money",
 };
 
-/** GET /business/wallet/payouts (ENT-69) — numéro de compte masqué côté serveur. */
+/** GET /business/wallet/payouts (ENT-69) - numéro de compte masqué côté serveur. */
 export const payoutItemSchema = z.object({
   id: z.string(),
   amount: z.number(),
@@ -55,7 +55,7 @@ export const requestPayoutSchema = z.object({
 });
 export type RequestPayoutValues = z.infer<typeof requestPayoutSchema>;
 
-/** GET /business/wallet/transactions — historique des ventes (ENT-68). */
+/** GET /business/wallet/transactions - historique des ventes (ENT-68). */
 export const transactionSchema = z.object({
   id: z.string(),
   channel: z.enum(["ONLINE", "OFFLINE"]),

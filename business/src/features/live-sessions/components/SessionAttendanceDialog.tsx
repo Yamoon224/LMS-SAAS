@@ -50,7 +50,7 @@ export function SessionAttendanceDialog({
     <Dialog open={liveSessionId !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Présence — {title}</DialogTitle>
+          <DialogTitle>Présence - {title}</DialogTitle>
           <DialogDescription>
             Le pointage manuel prime sur le suivi automatique de connexion et reste tracé dans le journal d&apos;activité.
           </DialogDescription>

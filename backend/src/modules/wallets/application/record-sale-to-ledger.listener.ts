@@ -14,7 +14,7 @@ import { computeAvailableAt } from "./retention-period";
 /**
  * BE-06/RG-22: réagit à PaymentSucceeded pour écrire les écritures en partie
  * double de la vente au grand livre. Ne traite que les paiements de type
- * COURSE_ENROLLMENT (vente de formation, section 9.1) — les abonnements et
+ * COURSE_ENROLLMENT (vente de formation, section 9.1) - les abonnements et
  * crédits IA sont des encaissements propres à la plateforme, pas des ventes
  * pour compte de tiers, et ne génèrent donc pas de solde entreprise.
  */

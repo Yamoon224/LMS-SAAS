@@ -114,7 +114,7 @@ export class TenantsController {
   /** Pas de permission `tenants.archive` dédiée (aucun rattrapage des rôles existants) : même droit que la suspension. */
   @Post(":id/archive")
   @RequirePermissions("tenants.suspend")
-  @ApiOperation({ summary: "Archiver une entreprise (ACTIVE ou SUSPENDED, définitif) — ADM-08" })
+  @ApiOperation({ summary: "Archiver une entreprise (ACTIVE ou SUSPENDED, définitif) - ADM-08" })
   async archive(@Param("id") id: string, @CurrentUser() user: AuthenticatedUser) {
     await this.archiveTenantUseCase.execute(id, user.userId);
     return { id, status: "ARCHIVED" };

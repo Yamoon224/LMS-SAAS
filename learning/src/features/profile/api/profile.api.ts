@@ -3,12 +3,12 @@ import type { EnabledLanguage, Profile, ProfileFormValues } from "../schemas/pro
 
 import { apiClient } from "@/lib/api-client";
 
-/** GET /public/account/me — mon profil (PUB-04). */
+/** GET /public/account/me - mon profil (PUB-04). */
 export async function fetchProfile(): Promise<Profile> {
   return profileSchema.parse(await apiClient.get<unknown>("/public/account/me"));
 }
 
-/** GET /public/languages — langues proposées (ADM-40). */
+/** GET /public/languages - langues proposées (ADM-40). */
 export async function fetchEnabledLanguages(): Promise<EnabledLanguage[]> {
   return enabledLanguageSchema.array().parse(await apiClient.get<unknown>("/public/languages"));
 }
@@ -19,7 +19,7 @@ export interface UpdateProfileInput {
   currentLocale: string;
 }
 
-/** PATCH /public/account/me — nom, téléphone, langue. Téléphone vide et langue inchangée ne sont pas envoyés. */
+/** PATCH /public/account/me - nom, téléphone, langue. Téléphone vide et langue inchangée ne sont pas envoyés. */
 export async function updateProfile({ values, currentLocale }: UpdateProfileInput): Promise<Profile> {
   const response = await fetch("/api/backend/public/account/me", {
     method: "PATCH",

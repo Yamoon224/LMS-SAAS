@@ -1,4 +1,4 @@
-// Schéma Prisma — Plateforme SaaS LMS
+// Schéma Prisma - Plateforme SaaS LMS
 // Reflète le modèle de données du cahier des charges (section 10).
 // Stratégie multi-tenant: base partagée, isolation logique par tenant_id (section 3.2).
 
@@ -515,7 +515,7 @@ enum LedgerSourceType {
   OFFLINE_COMMISSION
 }
 
-// Grand livre financier immuable — chaque mouvement produit des écritures en partie double (BE-06).
+// Grand livre financier immuable - chaque mouvement produit des écritures en partie double (BE-06).
 model LedgerEntry {
   id             String           @id @default(uuid())
   tenantId       String           @map("tenant_id")
@@ -993,7 +993,7 @@ model Attempt {
 
 /**
  * ENT-31/RG-10: tentatives bonus accordées par un gestionnaire à une
- * inscription précise après épuisement — n'affecte jamais le plafond global
+ * inscription précise après épuisement - n'affecte jamais le plafond global
  * du quiz/examen ni les autres apprenants.
  */
 model AttemptGrant {
@@ -1368,7 +1368,7 @@ model IntegrationSetting {
 
 
 // ============================================================
-// Paramètres financiers de la plateforme (ADM-21, ADM-23) — étape 30
+// Paramètres financiers de la plateforme (ADM-21, ADM-23) - étape 30
 // ============================================================
 
 /// Table clé/valeur versionnée par date d'effet : un changement INSÈRE une ligne (jamais de mise à jour), la valeur

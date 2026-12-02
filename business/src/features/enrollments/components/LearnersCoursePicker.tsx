@@ -40,7 +40,7 @@ const COLUMNS: DataTableColumn<CourseListItem>[] = [
 
 /**
  * Apprenants (entrée globale) : l'API entreprise ne propose pas de liste d'inscriptions à
- * l'échelle du tenant (GET /business/enrollments exige un courseId) — on choisit donc d'abord la
+ * l'échelle du tenant (GET /business/enrollments exige un courseId) - on choisit donc d'abord la
  * formation, puis on route vers la page apprenants de cette formation.
  */
 export function LearnersCoursePicker() {

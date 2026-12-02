@@ -1,6 +1,6 @@
 /**
  * Base class for all business/domain errors (cahier des charges 13.1: "gestion
- * d'erreurs explicite par des exceptions métier typées"). Pure TypeScript —
+ * d'erreurs explicite par des exceptions métier typées"). Pure TypeScript -
  * no dependency on NestJS so it can be thrown from the domain layer.
  *
  * `code` is a stable machine-readable identifier (e.g. "ABONNEMENT_REQUIS")

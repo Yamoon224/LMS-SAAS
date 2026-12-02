@@ -70,7 +70,7 @@ export function BuyCreditPackDialog({ pack }: { pack: CreditPack }) {
     >
       <DialogTrigger asChild>
         <Button variant="outline">
-          {pack.name} — {pack.creditsAmount.toLocaleString("fr-FR")} crédits ({formatAmount(pack.price, pack.currency)})
+          {pack.name} - {pack.creditsAmount.toLocaleString("fr-FR")} crédits ({formatAmount(pack.price, pack.currency)})
         </Button>
       </DialogTrigger>
       <DialogContent>

@@ -1,5 +1,5 @@
 /**
- * Shared Tailwind preset — design tokens for the SaaS LMS design system.
+ * Shared Tailwind preset - design tokens for the SaaS LMS design system.
  * Cahier des charges section 14.2: 8px spacing grid, limited type scale,
  * neutral palette + tenant brand color injected via CSS variables.
  */

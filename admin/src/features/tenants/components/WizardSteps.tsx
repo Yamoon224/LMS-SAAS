@@ -266,7 +266,7 @@ export function ReviewStep({ values, planLabel, canActivate, canEditTenant, canA
   const countryLabel = COUNTRY_OPTIONS.find((option) => option.value === values.country)?.label ?? values.country;
   const currencyLabel = CURRENCY_OPTIONS.find((option) => option.value === values.currency)?.label ?? values.currency;
   const localeLabel = LOCALE_OPTIONS.find((option) => option.value === values.defaultLocale)?.label ?? values.defaultLocale;
-  const dash = "—";
+  const dash = "-";
 
   return (
     <div className="flex flex-col gap-6">
@@ -306,7 +306,7 @@ export function ReviewStep({ values, planLabel, canActivate, canEditTenant, canA
         <section aria-label="Facturation" className="flex flex-col gap-2">
           <h3 className="text-sm font-semibold">Facturation</h3>
           <dl className="flex flex-col gap-1.5">
-            {canAssignPlan && <Row label="Plan">{planLabel ? `${planLabel}${values.startWithTrial ? " — période d’essai" : ""}` : "Aucun pour l’instant"}</Row>}
+            {canAssignPlan && <Row label="Plan">{planLabel ? `${planLabel}${values.startWithTrial ? " - période d’essai" : ""}` : "Aucun pour l’instant"}</Row>}
             {canSetCommission && (
               <>
                 <Row label="Commission en ligne">{values.onlineCommission ? `${values.onlineCommission} %` : "Règle globale"}</Row>

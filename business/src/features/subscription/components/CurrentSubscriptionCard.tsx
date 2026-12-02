@@ -45,7 +45,7 @@ export function CurrentSubscriptionCard() {
           <CardDescription>
             {match
               ? `${BILLING_PERIOD_LABELS[match.price.period]} · ${formatAmount(match.price.amount, match.price.currency)}`
-              : "Plan non public — contactez l'administrateur pour tout changement."}
+              : "Plan non public - contactez l'administrateur pour tout changement."}
           </CardDescription>
         </div>
         <SubscriptionStatusBadge status={current.status} />

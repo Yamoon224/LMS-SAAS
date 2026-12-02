@@ -1,7 +1,7 @@
-# Étape 16 — Langues de la plateforme
+# Étape 16 - Langues de la plateforme
 
 **Date** : 2026-11-17
-**Référence cahier des charges** : ADM-40 — huit langues (français par défaut, anglais, espagnol, allemand, arabe en droite-à-gauche, chinois, russe, turc), « mêmes langues proposées pour la traduction IA », « activation/désactivation par langue ». Troisième fonction de paramétrage plateforme (section 5.6).
+**Référence cahier des charges** : ADM-40 - huit langues (français par défaut, anglais, espagnol, allemand, arabe en droite-à-gauche, chinois, russe, turc), « mêmes langues proposées pour la traduction IA », « activation/désactivation par langue ». Troisième fonction de paramétrage plateforme (section 5.6).
 
 ## Règles métier (fonctions pures, testées)
 
@@ -9,7 +9,7 @@
 - Le **français est la langue par défaut : toujours actif, non désactivable**, même si un enregistrement le marquait désactivé.
 - Une langue inconnue est refusée partout. Absence d'enregistrement = langue active.
 
-## Backend — nouveau module `backend/src/modules/languages/`
+## Backend - nouveau module `backend/src/modules/languages/`
 
 | Élément | Rôle |
 | --- | --- |
@@ -24,14 +24,14 @@
 - **Traduction IA** (`EstimateTranslationUseCase`) : la langue cible doit exister et être activée, **avant** tout accès à la formation et sans créer de job. Avant cette étape, la langue cible était une chaîne libre de 2 à 5 caractères transmise telle quelle au fournisseur d'IA ; une valeur arbitraire est désormais refusée (test dédié).
 - **Profil apprenant** (nouveau `UpdateOwnProfileUseCase`) : la langue préférée doit être une langue activée.
 
-### Modèle de données et permission — à appliquer
+### Modèle de données et permission - à appliquer
 
 - `prisma/schema.prisma` : table `language_settings` → `prisma db push`.
 - Nouvelle permission plateforme **`languages.manage`** → `pnpm db:backfill-roles` pour les comptes Super Administrateur existants.
 
 ## Fronts (chacun autonome)
 
-- `admin/features/languages/` : page `/languages` (menu « Plateforme ») — une ligne par langue avec interrupteur, badge « Langue par défaut » (français, interrupteur verrouillé) et « Droite à gauche » ; le nom s'affiche avec `lang` et `dir` corrects.
+- `admin/features/languages/` : page `/languages` (menu « Plateforme ») - une ligne par langue avec interrupteur, badge « Langue par défaut » (français, interrupteur verrouillé) et « Droite à gauche » ; le nom s'affiche avec `lang` et `dir` corrects.
 - `business/features/ai-translation/` : le champ libre « Langue cible » est remplacé par une liste des langues activées (`TargetLocaleSelect`).
 - `learning/features/profile/` : le sélecteur de langue utilise les langues activées, avec repli sur la liste statique si la liste est indisponible. **La langue n'est envoyée que si elle change** : un apprenant dont la langue a été désactivée depuis peut continuer à modifier son nom ou son téléphone ; sa langue actuelle reste affichée, marquée « plus proposée ».
 

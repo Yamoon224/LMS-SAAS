@@ -1,5 +1,5 @@
 /**
- * Architecture boundary rules — cahier des charges section 13.2.
+ * Architecture boundary rules - cahier des charges section 13.2.
  * Run with: pnpm arch:check
  */
 module.exports = {

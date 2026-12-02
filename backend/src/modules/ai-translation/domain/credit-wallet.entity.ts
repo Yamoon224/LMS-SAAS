@@ -9,7 +9,7 @@ export interface CreditWalletProps {
 /**
  * Entité pure du domaine CreditWallet : aucune dépendance à NestJS ou à
  * l'ORM (section 13.2). Porte la règle "le solde ne peut jamais devenir
- * négatif" — chaque mouvement est par ailleurs tracé par une
+ * négatif" - chaque mouvement est par ailleurs tracé par une
  * CreditLedgerEntry séparée (infrastructure), jamais recalculé depuis le
  * solde seul.
  */

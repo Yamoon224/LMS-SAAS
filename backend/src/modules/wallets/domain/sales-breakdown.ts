@@ -26,7 +26,7 @@ export interface SalesBreakdown {
 
 /**
  * Agrège les écritures d'une période en un relevé détaillé. Fonction pure. Compatibilité : une vente sans écriture
- * de ventilation (enregistrée avant l'étape 30) ne peut pas être scindée — sa retenue (brut − net) va dans
+ * de ventilation (enregistrée avant l'étape 30) ne peut pas être scindée - sa retenue (brut − net) va dans
  * `unallocated` plutôt que d'être attribuée à tort à la commission ou aux frais.
  * Invariant : gross = commission + feeChargedToTenant + unallocated + net.
  */

@@ -10,7 +10,7 @@ import { buildRefundLedgerEntries, prorateTenantNet } from "../domain/refund-led
 /**
  * RG-25: réagit à RefundProcessed pour annuler la commission de la vente et
  * débiter le solde de l'entreprise, au prorata si le remboursement est
- * partiel. Si le net a déjà été reversé, le solde devient négatif — c'est le
+ * partiel. Si le net a déjà été reversé, le solde devient négatif - c'est le
  * comportement attendu, compensé sur les reversements suivants (RG-25).
  */
 @Injectable()

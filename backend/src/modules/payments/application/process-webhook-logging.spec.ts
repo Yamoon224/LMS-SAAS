@@ -41,7 +41,7 @@ function build(options: {
   return { useCase, log };
 }
 
-describe("ProcessWebhookUseCase — journal des issues (ADM-35)", () => {
+describe("ProcessWebhookUseCase - journal des issues (ADM-35)", () => {
   it("journalise PROCESSED quand le paiement en attente est traité", async () => {
     const { useCase, log } = build({ payment: { id: "p1", isPending: () => true } });
     await useCase.execute("PAYSTACK", RAW_EVENT);

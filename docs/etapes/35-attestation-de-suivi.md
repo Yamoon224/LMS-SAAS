@@ -1,7 +1,7 @@
-# Étape 35 — Attestation de suivi (formations non certifiantes)
+# Étape 35 - Attestation de suivi (formations non certifiantes)
 
 **Date** : 2026-11-19
-**Référence cahier des charges** : ENT-44 — attestation de suivi pour les formations non certifiantes ; parcours apprenant (7.1) ; RG-21 (une formation non certifiante n'a ni examen ni certificat, elle est terminée quand tous les modules sont validés).
+**Référence cahier des charges** : ENT-44 - attestation de suivi pour les formations non certifiantes ; parcours apprenant (7.1) ; RG-21 (une formation non certifiante n'a ni examen ni certificat, elle est terminée quand tous les modules sont validés).
 
 ## Choix de conception (pris sans consultation, à valider)
 
@@ -32,7 +32,7 @@
 
 Tests (15) : numéro et reconnaissance du préfixe, entité (révocation avec motif, motif vide refusé, double révocation refusée, valeurs figées), délivrance (valeurs figées, **non-délivrance pour un cours certifiant**, **idempotence**, collision concurrente), révocation (portée par tenant, événement d'audit, NotFound), vérification (valide, révoquée, inconnue).
 
-### Modèle de données — à appliquer
+### Modèle de données - à appliquer
 
 - `prisma/schema.prisma` : enum `AttestationStatus`, modèle `Attestation` (table `attendance_certificates`) et relation inverse `Enrollment.attestation` ; strictement additif → `prisma db push`, puis `prisma generate` (le client n'a pas pu être régénéré par l'agent si le serveur de dev verrouille la DLL).
 - Aucune nouvelle permission (réutilise `certificates.manage` et `learner.view-own-enrollments`).

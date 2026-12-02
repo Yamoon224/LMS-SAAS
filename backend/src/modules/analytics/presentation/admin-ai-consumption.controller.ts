@@ -6,7 +6,7 @@ import { GetAiConsumptionUseCase } from "../application/get-ai-consumption.use-c
 
 import { DateRangeDto } from "./dto/date-range.dto";
 
-/** ADM-34 : consommation IA — tâches de traduction par entreprise, crédits consommés, coût estimé et marge. */
+/** ADM-34 : consommation IA - tâches de traduction par entreprise, crédits consommés, coût estimé et marge. */
 @ApiTags("Admin / Consommation IA")
 @Controller("admin/analytics")
 export class AdminAiConsumptionController {

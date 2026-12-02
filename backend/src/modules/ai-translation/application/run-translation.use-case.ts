@@ -14,7 +14,7 @@ import { TRANSLATION_PROVIDER } from "../domain/translation-provider.port";
 import type { TranslationProviderPort } from "../domain/translation-provider.port";
 
 /**
- * ADM-18: exécute la traduction confirmée de façon asynchrone — traduit la
+ * ADM-18: exécute la traduction confirmée de façon asynchrone - traduit la
  * fiche formation et chaque leçon, puis écrit le résultat via les façades de
  * courses et course-content (ce module ne possède pas ces tables). En cas
  * d'échec, les crédits déjà débités sont recrédités intégralement : le

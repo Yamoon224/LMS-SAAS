@@ -5,8 +5,8 @@ import { cookies } from "next/headers";
 /**
  * Gestion de session côté serveur (Route Handlers / Server Components).
  * Les jetons JWT (accès + rafraîchissement, section 11 "Sécurité") sont
- * stockés dans des cookies httpOnly — jamais accessibles en JS côté client,
- * contrairement à localStorage — pour limiter l'impact d'un XSS.
+ * stockés dans des cookies httpOnly - jamais accessibles en JS côté client,
+ * contrairement à localStorage - pour limiter l'impact d'un XSS.
  *
  * Noms de cookies préfixés "business_" (distincts de ceux de l'app admin)
  * pour permettre, en production, de servir les deux apps sous des
@@ -17,7 +17,7 @@ const ACCESS_TOKEN_COOKIE = "business_access_token";
 const REFRESH_TOKEN_COOKIE = "business_refresh_token";
 
 // Durée de vie des cookies alignée sur les TTL par défaut du backend
-// (JWT_ACCESS_TTL=15m, JWT_REFRESH_TTL=7d — voir token.service.ts).
+// (JWT_ACCESS_TTL=15m, JWT_REFRESH_TTL=7d - voir token.service.ts).
 const ACCESS_TOKEN_MAX_AGE_SECONDS = 15 * 60;
 const REFRESH_TOKEN_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 

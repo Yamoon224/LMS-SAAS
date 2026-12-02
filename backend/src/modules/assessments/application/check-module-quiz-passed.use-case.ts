@@ -8,7 +8,7 @@ import { GetBestQuizScoreUseCase } from "./get-best-quiz-score.use-case";
 /**
  * RG-08(c): "le quiz est réussi selon la note minimale." Résout le quiz
  * d'un module puis applique sa règle de passage au meilleur score retenu
- * (RG-11). Retourne null si le module n'a pas de quiz — dans ce cas,
+ * (RG-11). Retourne null si le module n'a pas de quiz - dans ce cas,
  * RG-08(c) ne s'applique simplement pas à ce module.
  */
 @Injectable()

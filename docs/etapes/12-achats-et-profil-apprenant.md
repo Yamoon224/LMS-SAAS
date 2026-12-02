@@ -1,11 +1,11 @@
-# Étape 12 — Historique d'achats et profil de l'apprenant
+# Étape 12 - Historique d'achats et profil de l'apprenant
 
 **Date** : 2026-11-17
 **Référence cahier des charges** : PUB-18 (historique d'achats), PUB-07 (accès à la demande de remboursement depuis l'historique), PUB-04 (profil), PUB-17 (choix de la langue préférée, en partie).
 
 ## Backend
 
-### Historique d'achats — `payments`
+### Historique d'achats - `payments`
 
 | Fichier | Rôle |
 | --- | --- |
@@ -15,11 +15,11 @@
 
 L'identité vient exclusivement du jeton : aucun paramètre d'identifiant n'est accepté, un apprenant ne peut donc pas lire les achats d'un autre.
 
-### Profil — `users`
+### Profil - `users`
 
 | Fichier | Rôle |
 | --- | --- |
-| `application/get-own-profile.use-case.ts` (+ spec) | Renvoie id, e-mail, prénom, nom, téléphone, langue — sans rôles ni statut. |
+| `application/get-own-profile.use-case.ts` (+ spec) | Renvoie id, e-mail, prénom, nom, téléphone, langue - sans rôles ni statut. |
 | `presentation/public-account.controller.ts` | `GET` et `PATCH /public/account/me`. |
 | `presentation/dto/update-own-profile.dto.ts` (+ spec) | Seuls prénom, nom, téléphone et langue (parmi fr, en, es, de, ar, zh, ru, tr) sont modifiables ; jamais l'e-mail, le statut, le type de compte ni les rôles. Le contrôleur transmet une liste blanche explicite de champs. |
 | `domain/user.entity.ts` | Getters `firstName` et `lastName`. |
@@ -30,8 +30,8 @@ Le cas d'usage de mise à jour du profil existait déjà mais n'était exposé p
 
 ## Front apprenant (`learning/`)
 
-- `features/purchases/` : page `/purchases` — une carte par achat (formation, date, moyen, montant, statut, statut du remboursement, mention « hors plateforme »), état vide avec lien vers le catalogue ; pour un achat en ligne payé sans demande en cours, le bouton mène à la page de la formation où se trouve le formulaire de demande (étapes 05 et 06).
-- `features/profile/` : page `/profile` — e-mail en lecture seule, prénom, nom, téléphone, langue, bouton désactivé tant que rien n'a changé, lien « changer mon mot de passe » vers le parcours de réinitialisation (étape 09).
+- `features/purchases/` : page `/purchases` - une carte par achat (formation, date, moyen, montant, statut, statut du remboursement, mention « hors plateforme »), état vide avec lien vers le catalogue ; pour un achat en ligne payé sans demande en cours, le bouton mène à la page de la formation où se trouve le formulaire de demande (étapes 05 et 06).
+- `features/profile/` : page `/profile` - e-mail en lecture seule, prénom, nom, téléphone, langue, bouton désactivé tant que rien n'a changé, lien « changer mon mot de passe » vers le parcours de réinitialisation (étape 09).
 - Menu utilisateur : entrées « Mes achats » et « Mon profil ». Les deux chemins sont protégés par le middleware.
 - Le relais `/api/backend` n'acceptait que GET et POST : **PATCH ajouté** (les préfixes autorisés restent `public/` et `notifications`).
 - Textes propres à chaque feature (`purchases-copy.ts`, `profile-copy.ts`).

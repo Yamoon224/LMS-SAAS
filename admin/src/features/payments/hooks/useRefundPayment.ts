@@ -6,7 +6,7 @@ import type { RefundPaymentValues } from "../schemas/payment-provider.schema";
 /**
  * ADM-26: traite un remboursement. Aucune liste de transactions n'est
  * exposée par le backend aujourd'hui (PaymentRepositoryPort ne propose que
- * findById/findByProviderReference) — l'identifiant du paiement à rembourser
+ * findById/findByProviderReference) - l'identifiant du paiement à rembourser
  * doit donc être saisi directement (voir le rapport de livraison).
  */
 export function useRefundPayment() {

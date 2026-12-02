@@ -55,7 +55,7 @@ export function CertificatePreview({ values }: { values: DesignFormValues }) {
   });
   const unit = (n: number) => `${n}cqw`;
   const logoAlign = { LEFT: "flex-start", CENTER: "center", RIGHT: "flex-end" }[values.logoPosition];
-  const meta = [values.showDate ? `${t.issuedOn} ${t.date}` : "", values.showNumber ? `${t.number} ${SAMPLE.certificateNumber}` : ""].filter(Boolean).join(" — ");
+  const meta = [values.showDate ? `${t.issuedOn} ${t.date}` : "", values.showNumber ? `${t.number} ${SAMPLE.certificateNumber}` : ""].filter(Boolean).join(" - ");
 
   return (
     <div

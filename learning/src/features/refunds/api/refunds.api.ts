@@ -9,12 +9,12 @@ export interface RequestRefundInput {
   reason?: string;
 }
 
-/** POST /public/refunds — demande de remboursement d'une formation achetée en ligne (section 9.5). */
+/** POST /public/refunds - demande de remboursement d'une formation achetée en ligne (section 9.5). */
 export async function requestRefund(input: RequestRefundInput): Promise<{ id: string; status: string }> {
   return apiClient.post<{ id: string; status: string }, RequestRefundInput>("/public/refunds", input);
 }
 
-/** GET /public/refunds/my — suivi de mes demandes (statut, motif de refus). */
+/** GET /public/refunds/my - suivi de mes demandes (statut, motif de refus). */
 export async function fetchMyRefunds(): Promise<MyRefund[]> {
   return myRefundSchema.array().parse(await apiClient.get<unknown[]>("/public/refunds/my"));
 }

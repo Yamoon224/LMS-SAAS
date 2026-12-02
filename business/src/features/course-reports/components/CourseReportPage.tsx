@@ -23,7 +23,7 @@ export function CourseReportPage({ courseId }: { courseId: string }) {
         Retour à la fiche formation
       </Link>
       <PageHeader
-        title={data ? `Rapport — ${data.courseTitle}` : "Rapport de la formation"}
+        title={data ? `Rapport - ${data.courseTitle}` : "Rapport de la formation"}
         description="Progression des apprenants et difficultés rencontrées sur les évaluations."
       />
       {isLoading && <Skeleton className="h-64" />}

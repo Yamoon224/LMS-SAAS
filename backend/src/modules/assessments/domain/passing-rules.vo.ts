@@ -59,7 +59,7 @@ export class PassingRules {
     return now >= nextAllowed;
   }
 
-  /** RG-12/ENT-36: chronomètre géré côté serveur — jamais fait confiance au client. */
+  /** RG-12/ENT-36: chronomètre géré côté serveur - jamais fait confiance au client. */
   hasTimeLimitElapsed(startedAt: Date, now: Date = new Date()): boolean {
     if (this.props.timeLimitMinutes === null) {
       return false;

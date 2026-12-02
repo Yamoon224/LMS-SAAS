@@ -5,7 +5,7 @@ import { apiClient } from "@/lib/api-client";
 
 const BASE = "/admin/certificate-library";
 
-/** GET — tous les modèles de la bibliothèque (ADM-39). */
+/** GET - tous les modèles de la bibliothèque (ADM-39). */
 export async function fetchLibraryTemplates(): Promise<LibraryTemplate[]> {
   return libraryTemplateSchema.array().parse(await apiClient.get<unknown[]>(BASE));
 }
@@ -31,7 +31,7 @@ export async function deleteLibraryTemplate(id: string): Promise<unknown> {
 }
 
 /**
- * POST /preview — PDF d'aperçu avec des données fictives, sans rien enregistrer. Renvoie un Blob : les erreurs du
+ * POST /preview - PDF d'aperçu avec des données fictives, sans rien enregistrer. Renvoie un Blob : les erreurs du
  * backend (design invalide) sont relues en JSON pour afficher leur message.
  */
 export async function fetchDesignPreview(design: LibraryDesign): Promise<Blob> {

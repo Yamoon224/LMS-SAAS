@@ -1,6 +1,6 @@
 /**
  * Port fournissant, pour un tenant, le quota configuré sur son plan et
- * l'usage courant correspondant — l'implémentation Prisma agrège sur les
+ * l'usage courant correspondant - l'implémentation Prisma agrège sur les
  * tables métier (Course, User, LiveSession...).
  */
 export interface PlanQuotaRepositoryPort {

@@ -9,13 +9,13 @@ export async function fetchBusinessUsers(): Promise<BusinessUser[]> {
   return businessUserSchema.array().parse(data);
 }
 
-/** GET /business/users/roles — rôles du tenant (le rôle « Apprenant » est masqué par le backend). */
+/** GET /business/users/roles - rôles du tenant (le rôle « Apprenant » est masqué par le backend). */
 export async function fetchBusinessRoles(): Promise<Role[]> {
   const data = await apiClient.get<unknown[]>("/business/users/roles");
   return roleSchema.array().parse(data);
 }
 
-/** POST /business/users — invitation d'un gestionnaire / formateur. */
+/** POST /business/users - invitation d'un gestionnaire / formateur. */
 export async function inviteBusinessUser(values: InviteUserValues): Promise<{ id: string; status: string }> {
   const payload = { ...values, phone: values.phone ? values.phone : undefined };
   return apiClient.post<{ id: string; status: string }, typeof payload>("/business/users", payload);
@@ -36,7 +36,7 @@ export async function reactivateBusinessUser(userId: string): Promise<unknown> {
   return apiClient.post(`/business/users/${userId}/reactivate`);
 }
 
-/** POST /business/users/:id/deactivate — définitif (DEACTIVATED est un état terminal). */
+/** POST /business/users/:id/deactivate - définitif (DEACTIVATED est un état terminal). */
 export async function deactivateBusinessUser(userId: string): Promise<unknown> {
   return apiClient.post(`/business/users/${userId}/deactivate`);
 }

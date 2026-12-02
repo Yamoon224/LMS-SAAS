@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { IsDateString, IsInt, IsOptional, IsPositive, IsString, Length } from "class-validator";
 
 export class ScheduleLiveSessionDto {
-  @ApiPropertyOptional({ description: "Module associé — la présence y sera exigée si le quiz le configure (ENT-29)" })
+  @ApiPropertyOptional({ description: "Module associé - la présence y sera exigée si le quiz le configure (ENT-29)" })
   @IsOptional()
   @IsString()
   moduleId?: string;
@@ -25,7 +25,7 @@ export class ScheduleLiveSessionDto {
   @IsString()
   timezone!: string;
 
-  @ApiPropertyOptional({ description: "Nombre maximal de participants — illimité si omis" })
+  @ApiPropertyOptional({ description: "Nombre maximal de participants - illimité si omis" })
   @IsOptional()
   @IsInt()
   @IsPositive()

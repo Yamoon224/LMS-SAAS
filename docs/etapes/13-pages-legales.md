@@ -1,7 +1,7 @@
-# Étape 13 — Pages légales versionnées
+# Étape 13 - Pages légales versionnées
 
 **Date** : 2026-11-17
-**Référence cahier des charges** : ADM-41 — CGU / CGV plateforme et politique de confidentialité, « versionnées avec acceptation tracée ». Première des fonctions de paramétrage plateforme (section 5.6) traitée.
+**Référence cahier des charges** : ADM-41 - CGU / CGV plateforme et politique de confidentialité, « versionnées avec acceptation tracée ». Première des fonctions de paramétrage plateforme (section 5.6) traitée.
 
 ## Règles métier (fonctions pures, testées)
 
@@ -11,7 +11,7 @@
 - La **version courante** d'un type est sa plus récente version publiée ; un brouillon n'est jamais servi au public.
 - L'acceptation est tracée par version précise (un enregistrement par utilisateur et par version, horodaté, idempotent).
 
-## Backend — nouveau module `backend/src/modules/legal/`
+## Backend - nouveau module `backend/src/modules/legal/`
 
 | Fichier | Rôle |
 | --- | --- |
@@ -21,14 +21,14 @@
 | `presentation/admin-legal.controller.ts` | `GET/POST /admin/legal`, `PUT /admin/legal/:id`, `POST /admin/legal/:id/publish` (permission `legal.manage`). |
 | `presentation/public-legal.controller.ts` | `GET /public/legal/:type` (public) et `POST /public/legal/:type/accept` (apprenant connecté). |
 
-### Modèle de données et permissions — à appliquer
+### Modèle de données et permissions - à appliquer
 
 - `prisma/schema.prisma` : nouvelles tables `legal_documents` et `legal_acceptances` (+ enum `LegalDocumentType`). Le projet n'a pas de dossier de migrations : appliquer avec `prisma db push` (ou votre procédure habituelle) ; le client Prisma a déjà été régénéré ici.
 - Nouvelle permission plateforme **`legal.manage`**, ajoutée au Super Administrateur. Les comptes déjà existants doivent la recevoir via `pnpm db:backfill-roles`, sinon la page Admin affichera « accès non autorisé ».
 
 ## Fronts (chacun autonome)
 
-- `admin/features/legal/` : page `/legal` (menu « Plateforme ») — une carte par type avec toutes les versions (badges brouillon, version courante, remplacée), nombre d'acceptations, « Nouvelle version » (pré-remplie avec le texte de la dernière version), « Modifier » et « Publier » (avec confirmation) pour un brouillon.
+- `admin/features/legal/` : page `/legal` (menu « Plateforme ») - une carte par type avec toutes les versions (badges brouillon, version courante, remplacée), nombre d'acceptations, « Nouvelle version » (pré-remplie avec le texte de la dernière version), « Modifier » et « Publier » (avec confirmation) pour un brouillon.
 - `learning/features/legal/` : pages publiques `/legal/cgu`, `/legal/cgv`, `/legal/confidentialite` rendues côté serveur, et liens dans le pied de page. Le contenu est du **texte brut** rendu paragraphe par paragraphe comme du texte React : aucun HTML administrateur n'est jamais interprété (pas d'injection possible).
 
 ## Limites connues
@@ -41,6 +41,6 @@
 
 ## Vérification
 
-- Backend : `tsc` OK, ESLint sans nouvel avertissement, `arch:check` sans violation, 81 suites / 511 tests OK (nouveaux : 33 sur le domaine et les cas d'usage — numérotation, immutabilité, publication d'un brouillon incomplet, version courante sans brouillon, acceptation de la version précise, aucune écriture sans version publiée).
+- Backend : `tsc` OK, ESLint sans nouvel avertissement, `arch:check` sans violation, 81 suites / 511 tests OK (nouveaux : 33 sur le domaine et les cas d'usage - numérotation, immutabilité, publication d'un brouillon incomplet, version courante sans brouillon, acceptation de la version précise, aucune écriture sans version publiée).
 - Admin : `tsc`, ESLint OK, 30 tests OK. Learning : `tsc`, ESLint OK (pas de tests).
 - **Non testé** : exécution des requêtes sur une vraie base, application du schéma, parcours dans le navigateur.

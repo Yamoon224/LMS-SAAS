@@ -7,7 +7,7 @@ test.setTimeout(240_000);
 
 const anonymous = { cookies: [], origins: [] };
 
-test.describe("a11y learning — pages publiques", () => {
+test.describe("a11y learning - pages publiques", () => {
   test.use({ storageState: anonymous });
   const pages = ["/", "/courses", "/login", "/register", "/forgot-password", "/verify"];
   for (const path of pages) {
@@ -25,7 +25,7 @@ test.describe("a11y learning — pages publiques", () => {
   }
 });
 
-test.describe("a11y learning — connecté", () => {
+test.describe("a11y learning - connecté", () => {
   for (const path of ["/my-learning", "/certificates", "/profile"]) {
     test(`desktop ${path}`, async ({ page }) => {
       await page.goto(path, { waitUntil: "domcontentloaded", timeout: 150_000 });

@@ -17,7 +17,7 @@ export class InvalidCommissionRuleError extends DomainError {
  * ADM-15 (ventes en ligne) / ADM-16 (ventes hors plateforme) : définit une
  * règle de commission à une portée donnée. Une règle existante n'est jamais
  * modifiée en place (RG-27 "les taux appliqués sont figés sur chaque
- * transaction") — on en crée toujours une nouvelle avec une date de début.
+ * transaction") - on en crée toujours une nouvelle avec une date de début.
  */
 @Injectable()
 export class SetCommissionRuleUseCase {

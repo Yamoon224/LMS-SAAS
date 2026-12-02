@@ -1,4 +1,4 @@
-# Étape 27 — Authentification à deux facteurs (TOTP)
+# Étape 27 - Authentification à deux facteurs (TOTP)
 
 **Date** : 2026-11-18
 **Référence cahier des charges** : sections 4.1 et 11 (2FA pour les administrateurs et les propriétaires d'entreprise), ADM-36, ENT-11.

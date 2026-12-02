@@ -17,7 +17,7 @@ import type {
  * Adaptateur AWS Elemental MediaConvert (section 15.4): HLS multi-débits
  * (240p/360p/480p/720p), vignettes, chiffrement AES-128 optionnel. Le job
  * complet (groupe de sorties, presets de qualité) est défini côté
- * infrastructure AWS (template de job) — cet adaptateur se contente de le
+ * infrastructure AWS (template de job) - cet adaptateur se contente de le
  * déclencher avec la source et la destination, et d'interroger son statut.
  */
 @Injectable()
@@ -71,7 +71,7 @@ export class MediaConvertVideoTranscoderAdapter implements VideoTranscoderPort {
     const status = response.Job?.Status;
 
     // La durée réelle de la vidéo source n'est pas exposée par GetJobCommand
-    // (seul le temps de traitement du job l'est, via Job.Timing — une donnée
+    // (seul le temps de traitement du job l'est, via Job.Timing - une donnée
     // différente qu'il serait trompeur de renvoyer ici comme "durée du
     // média"). Elle doit être lue depuis OutputGroupDetails[].OutputDetails[]
     // une fois le job terminé, à affiner quand ce besoin se présentera

@@ -67,7 +67,7 @@ export const NAV_GROUPS: NavGroup[] = [
 
 /**
  * Permission requise par route (le plus spécifique en premier). Sert à afficher « accès non
- * autorisé » au lieu d'une bannière 403 brute — UX uniquement, le backend revalide chaque appel.
+ * autorisé » au lieu d'une bannière 403 brute - UX uniquement, le backend revalide chaque appel.
  */
 const ROUTE_PERMISSIONS: { test: (pathname: string) => boolean; permission: string }[] = [
   { test: (p) => /^\/courses\/[^/]+\/learners/.test(p), permission: "learners.view" },

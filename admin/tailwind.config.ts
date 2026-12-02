@@ -12,7 +12,7 @@ const nodeRequire = createRequire(import.meta.url);
  *   d'opacité (`bg-brand/10`, `hover:bg-accent/60`) fonctionnent et que le mode sombre
  *   se pilote par variables CSS (voir globals.css) ;
  * - échelle d'espacement Tailwind standard (le préset décale 1..8 en pas de 8px, ce qui
- *   rendait `p-4` = 32px et `h-4` = 32px) — on la restaure localement, grille de 4px ;
+ *   rendait `p-4` = 32px et `h-4` = 32px) - on la restaure localement, grille de 4px ;
  * - un accent unique (`brand`, violet) + sémantiques success / warning / danger / info.
  */
 const channel = (name: string) => `rgb(var(${name}) / <alpha-value>)`;

@@ -38,7 +38,7 @@ export class PurchaseHistoryPrismaRepository implements PurchaseHistoryRepositor
               id: payment.id,
               kind: "ONLINE",
               enrollmentId: payment.enrollmentId,
-              courseTitle: payment.enrollment?.course.title ?? "—",
+              courseTitle: payment.enrollment?.course.title ?? "-",
               amount: payment.amount,
               currency: payment.currency,
               method: payment.method,

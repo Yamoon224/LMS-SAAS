@@ -32,7 +32,7 @@ const ALLOWED_TRANSITIONS: Record<AttemptStatus, AttemptStatus[]> = {
 
 /**
  * Entité pure du domaine Attempt : aucune dépendance à NestJS ou à l'ORM
- * (section 13.2). `enrollmentId` reste une simple référence opaque — ce
+ * (section 13.2). `enrollmentId` reste une simple référence opaque - ce
  * module ne dépend jamais du futur module Enrollments (section 13.2,
  * "communication entre modules").
  */
@@ -99,11 +99,11 @@ export class Attempt {
   }
 
   /**
-   * RG-12/ENT-36: soumission — calcule le score à partir des questions
+   * RG-12/ENT-36: soumission - calcule le score à partir des questions
    * effectivement tirées pour cette tentative (ENT-28), jamais la banque
    * entière du quiz, et applique la règle de passage. `allQuestions` peut
    * contenir plus de questions que celles tirées (ex. toute la banque du
-   * quiz) — seules celles dont l'id figure dans questionIds comptent.
+   * quiz) - seules celles dont l'id figure dans questionIds comptent.
    */
   submit(allQuestions: readonly Question[], passingScorePercent: number): void {
     this.transitionTo(AttemptStatus.SUBMITTED);
@@ -119,7 +119,7 @@ export class Attempt {
    * ENT-36/RG-12: soumission automatique à l'expiration du temps imparti
    * (chronomètre serveur). Le score est calculé sur les réponses déjà
    * enregistrées pour information, mais une tentative expirée ne devient
-   * jamais PASSED même si ce score dépasse le seuil — l'apprenant doit
+   * jamais PASSED même si ce score dépasse le seuil - l'apprenant doit
    * soumettre dans les temps pour que sa réussite soit retenue.
    */
   expire(allQuestions: readonly Question[]): void {

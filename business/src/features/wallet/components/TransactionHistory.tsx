@@ -12,7 +12,7 @@ import type { Transaction } from "@/features/wallet/schemas/wallet.schema";
 import { formatAmount, formatDate } from "@/lib/format";
 
 function amountOrDash(value: number | null, currency: string): string {
-  return value === null ? "—" : formatAmount(value, currency);
+  return value === null ? "-" : formatAmount(value, currency);
 }
 
 const COLUMNS: DataTableColumn<Transaction>[] = [

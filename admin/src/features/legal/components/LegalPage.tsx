@@ -104,7 +104,7 @@ function TypeSection({
   );
 }
 
-/** ADM-41 : CGU, CGV et politique de confidentialité — brouillons, publication et acceptations. */
+/** ADM-41 : CGU, CGV et politique de confidentialité - brouillons, publication et acceptations. */
 export function LegalPage() {
   const { data, isLoading, isError, error } = useLegalDocuments();
   const publish = usePublishLegalDocument();

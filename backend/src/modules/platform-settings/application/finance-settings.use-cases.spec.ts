@@ -67,7 +67,7 @@ describe("UpdateFinanceSettingsUseCase", () => {
   });
 });
 
-describe("GetFinanceSettingsUseCase — cache bref", () => {
+describe("GetFinanceSettingsUseCase - cache bref", () => {
   it("relit le dépôt une seule fois dans la fenêtre du cache, puis à l'expiration", async () => {
     const { get, repository } = setup();
     const t0 = new Date("2026-11-18T10:00:00Z");

@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Front Next.js (admin, business ou learning) — sortie « standalone », utilisateur non-root.
+# Front Next.js (admin, business ou learning) - sortie « standalone », utilisateur non-root.
 # Contexte de build : racine du dépôt.
 #   docker build -f deploy/docker/Dockerfile.next --build-arg APP=admin \
 #     --build-arg NEXT_PUBLIC_API_URL=https://api.example.com/v1 \

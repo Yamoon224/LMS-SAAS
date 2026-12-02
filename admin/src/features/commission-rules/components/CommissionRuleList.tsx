@@ -37,12 +37,12 @@ export function CommissionRuleList({ toolbarActions }: { toolbarActions?: React.
     if (rule.scope === "PLAN" && rule.planId) {
       return plans?.find((plan) => plan.id === rule.planId)?.name ?? rule.planId;
     }
-    if (rule.scope === "COURSE") return rule.courseId ?? "—";
-    return "—";
+    if (rule.scope === "COURSE") return rule.courseId ?? "-";
+    return "-";
   }
 
-  const rate = (rule: CommissionRule) => (rule.percentRate !== null ? `${rule.percentRate} %` : "—");
-  const fixed = (rule: CommissionRule) => (rule.fixedAmount !== null ? String(rule.fixedAmount) : "—");
+  const rate = (rule: CommissionRule) => (rule.percentRate !== null ? `${rule.percentRate} %` : "-");
+  const fixed = (rule: CommissionRule) => (rule.fixedAmount !== null ? String(rule.fixedAmount) : "-");
 
   const columns: DataTableColumn<CommissionRule>[] = [
     {
@@ -139,7 +139,7 @@ export function CommissionRuleList({ toolbarActions }: { toolbarActions?: React.
         />
       }
     />
-    <EditCommissionRuleDialog rule={editing} target={editing ? scopeTarget(editing) : "—"} onOpenChange={(open) => !open && setEditing(null)} />
+    <EditCommissionRuleDialog rule={editing} target={editing ? scopeTarget(editing) : "-"} onOpenChange={(open) => !open && setEditing(null)} />
     </>
   );
 }

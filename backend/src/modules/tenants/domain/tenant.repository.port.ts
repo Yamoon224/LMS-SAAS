@@ -30,7 +30,7 @@ export type TenantSettingsPatch = Partial<TenantSettingsRecord> & {
   defaultLocale?: string;
 };
 
-/** Port (abstraction) que l'infrastructure (Prisma) doit implémenter — inversion des dépendances (13.1). */
+/** Port (abstraction) que l'infrastructure (Prisma) doit implémenter - inversion des dépendances (13.1). */
 export interface TenantRepositoryPort {
   findById(id: string): Promise<Tenant | null>;
   findBySlug(slug: string): Promise<Tenant | null>;

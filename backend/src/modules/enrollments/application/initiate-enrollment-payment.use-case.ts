@@ -25,13 +25,13 @@ export interface InitiateEnrollmentPaymentResult {
   paymentId: string;
   checkoutUrl: string | null;
   providerReference: string;
-  /** true: paiement asynchrone (mobile money) — validation sur le téléphone, l'activation viendra du webhook. */
+  /** true: paiement asynchrone (mobile money) - validation sur le téléphone, l'activation viendra du webhook. */
   isAsync: boolean;
 }
 
 /**
  * PUB-07/RG-05/RG-06: lance le paiement en ligne d'une inscription en attente. Le montant et la devise
- * sont ceux figés à l'inscription (`pricePaid`) — jamais ceux du client ; l'e-mail est celui du compte
+ * sont ceux figés à l'inscription (`pricePaid`) - jamais ceux du client ; l'e-mail est celui du compte
  * authentifié ; l'URL de retour est construite côté serveur. L'inscription n'est PAS activée ici :
  * seule la confirmation du fournisseur (webhook `payment.succeeded`) l'active.
  */

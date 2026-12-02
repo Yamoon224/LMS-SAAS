@@ -12,7 +12,7 @@ export default function NewCoursePage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Nouvelle formation</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Créée en Brouillon — le programme (modules et leçons) se construit ensuite depuis la
+          Créée en Brouillon - le programme (modules et leçons) se construit ensuite depuis la
           fiche formation.
         </p>
       </div>

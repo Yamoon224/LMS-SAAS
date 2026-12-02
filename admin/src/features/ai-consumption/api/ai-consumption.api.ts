@@ -13,7 +13,7 @@ function endOfDayIso(date: string): string {
   return new Date(`${date}T23:59:59.999`).toISOString();
 }
 
-/** GET /admin/analytics/ai-consumption — consommation IA par entreprise sur une période (ADM-34). */
+/** GET /admin/analytics/ai-consumption - consommation IA par entreprise sur une période (ADM-34). */
 export async function fetchAiConsumption(filters: { from: string; to: string }): Promise<AiConsumption> {
   const search = new URLSearchParams();
   if (filters.from) search.set("from", startOfDayIso(filters.from));

@@ -9,7 +9,7 @@ export const ATTESTATION_STATUS_LABELS: Record<AttestationStatus, string> = {
   REVOKED: "Révoquée",
 };
 
-/** GET /business/attestations (ENT-44) — DTO aplati. */
+/** GET /business/attestations (ENT-44) - DTO aplati. */
 export const attestationListItemSchema = z.object({
   id: z.string(),
   number: z.string(),

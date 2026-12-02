@@ -38,7 +38,7 @@ export function TenantSubscriptionSummary({ tenantId }: { tenantId: string }) {
   return (
     <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
       <Field label="Plan">
-        {subscription.planName} — {BILLING_PERIOD_LABELS[subscription.period]}
+        {subscription.planName} - {BILLING_PERIOD_LABELS[subscription.period]}
       </Field>
       <Field label="Prix">{formatAmount(subscription.amount, subscription.currency)}</Field>
       <Field label="Statut">

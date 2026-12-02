@@ -1,4 +1,4 @@
-# Étape 14 — Acceptation des conditions par l'apprenant
+# Étape 14 - Acceptation des conditions par l'apprenant
 
 **Date** : 2026-11-17
 **Référence cahier des charges** : ADM-41 (« versionnées avec acceptation tracée »). Termine ce que l'étape 13 avait laissé ouvert : la table et la route d'acceptation existaient, mais aucun écran ne les utilisait.

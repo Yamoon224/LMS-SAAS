@@ -1,4 +1,4 @@
-# Étape 06 — Suivi et notifications des remboursements
+# Étape 06 - Suivi et notifications des remboursements
 
 **Date** : 2026-11-17
 **Suite de** : [étape 05](05-demandes-de-remboursement.md). Corrige deux limites notées alors : l'apprenant ne voyait pas le statut de sa demande, et aucune notification n'était envoyée.

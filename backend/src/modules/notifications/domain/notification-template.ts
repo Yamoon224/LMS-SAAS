@@ -7,7 +7,7 @@ export type TemplateRenderer = (payload: Record<string, unknown>) => RenderedTem
 
 /**
  * Registre des gabarits de notification (section 12.7). Fonction pure
- * (section 13.1) : aucune dépendance à un moteur de templating externe —
+ * (section 13.1) : aucune dépendance à un moteur de templating externe -
  * chaque gabarit est une simple interpolation de chaîne, largement
  * suffisante pour les messages courts envoyés par ce module. `fr` est la
  * langue de repli si la langue demandée n'a pas de gabarit dédié.

@@ -1,4 +1,4 @@
-# Étape 38 — Examens (pondération, tentatives) et sessions live (pointage, .ics)
+# Étape 38 - Examens (pondération, tentatives) et sessions live (pointage, .ics)
 
 **Date** : 2026-11-19
 **Référence cahier des charges** : ENT-34 (pondération), ENT-37 (tentatives d'examen côté entreprise), ENT-56 (.ics), ENT-57 (pointage manuel de présence). Les rappels WhatsApp (ENT-56) ne sont pas traités : ils dépendent d'un fournisseur externe.
@@ -32,7 +32,7 @@ L'ancienne route `GET /business/courses/:courseId/exam/attempts` est conservée.
 - **Entreprise** : la page « Tentatives d'examen » passe en mode serveur (recherche apprenant, filtre statut, période, pagination, export CSV serveur, états chargement/erreur/vide, cartes en mobile via le tableau de données), détail d'une tentative en lecture seule (dialogue) et accès à « Accorder des tentatives » par ligne. Champ « Poids dans la note finale » dans les règles de l'examen. Sessions live : actions « Pointer la présence » (dialogue tableau / `MobileCardList`) et « Ajouter à l'agenda (.ics) ».
 - **Apprenant** : le lien « Ajouter à mon agenda » existait déjà (`vitrine.live.addToCalendar`, présent dans les 8 dictionnaires) ; aucune clé ajoutée.
 
-## Modèle de données — à appliquer (strictement additif)
+## Modèle de données - à appliquer (strictement additif)
 
 - `Exam.weight Int @default(1)` (`weight`) ; `Quiz.weight Int @default(1)` (`weight`).
 - `Attendance.markedManually Boolean @default(false)` (`marked_manually`), `Attendance.markedById String?` (`marked_by_id`), `Attendance.markedAt DateTime?` (`marked_at`).

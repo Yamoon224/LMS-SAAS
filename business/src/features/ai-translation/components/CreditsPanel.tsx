@@ -40,7 +40,7 @@ const LEDGER_COLUMNS: DataTableColumn<LedgerEntry>[] = [
     id: "note",
     header: "Détail",
     accessor: (entry) => entry.note ?? "",
-    cell: (entry) => <span className="text-muted-foreground">{entry.note ?? "—"}</span>,
+    cell: (entry) => <span className="text-muted-foreground">{entry.note ?? "-"}</span>,
   },
   {
     id: "amount",

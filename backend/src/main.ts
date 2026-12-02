@@ -18,7 +18,7 @@ import { AppModule } from "./app.module";
  *
  * Le bodyParser automatique de Nest est désactivé pour pouvoir brancher le
  * corps brut (Buffer) sur les routes de webhook de paiement avant tout
- * parsing JSON (BE-05, vérification de signature HMAC) — voir
+ * parsing JSON (BE-05, vérification de signature HMAC) - voir
  * shared/middleware/raw-body.middleware.ts.
  */
 async function bootstrap(): Promise<void> {
@@ -61,7 +61,7 @@ async function bootstrap(): Promise<void> {
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle("SaaS LMS API")
-    .setDescription("Backend NestJS — Plateforme SaaS LMS multi-entreprises")
+    .setDescription("Backend NestJS - Plateforme SaaS LMS multi-entreprises")
     .setVersion("1.0")
     .addBearerAuth()
     .build();

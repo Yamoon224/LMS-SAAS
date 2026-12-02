@@ -9,7 +9,7 @@ import {
   ReplayWebhookUseCase,
 } from "../application/reconciliation.use-cases";
 
-/** ADM-27 : rapprochement des paiements — paiements en attente, webhooks en échec (rejeu), doublons suspects. */
+/** ADM-27 : rapprochement des paiements - paiements en attente, webhooks en échec (rejeu), doublons suspects. */
 @ApiTags("Admin / Finances")
 @Controller("admin/reconciliation")
 export class AdminReconciliationController {

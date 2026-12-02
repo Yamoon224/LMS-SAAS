@@ -30,7 +30,7 @@ export interface LessonRepositoryPort {
   create(data: CreateLessonData): Promise<Lesson>;
   update(id: string, data: UpdateLessonData): Promise<void>;
   delete(id: string): Promise<void>;
-  /** ENT-22/ENT-23: glisser-déposer — réordonne toutes les leçons d'un module en une transaction. */
+  /** ENT-22/ENT-23: glisser-déposer - réordonne toutes les leçons d'un module en une transaction. */
   reorder(moduleId: string, orderedLessonIds: string[]): Promise<void>;
   nextOrder(moduleId: string): Promise<number>;
 }

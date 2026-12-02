@@ -8,7 +8,7 @@ import { QUIZ_REPOSITORY } from "../domain/quiz.repository.port";
 import type { QuizRepositoryPort } from "../domain/quiz.repository.port";
 
 /**
- * ENT-36/RG-12: "soumission automatique à expiration" — pour les tentatives
+ * ENT-36/RG-12: "soumission automatique à expiration" - pour les tentatives
  * qu'un apprenant a laissées en cours sans jamais revenir les soumettre
  * (fermeture d'onglet, perte de connexion). Déclenché par une tâche
  * planifiée (BE-12) ; SubmitAttemptUseCase gère déjà l'expiration détectée

@@ -162,7 +162,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
           <Link href="/forgot-password" className="font-medium text-primary hover:underline">
             {copy.profile.changePassword}
           </Link>{" "}
-          — {copy.profile.changePasswordHint}
+          - {copy.profile.changePasswordHint}
         </p>
       </div>
     </form>

@@ -43,7 +43,7 @@ import { RecordAuditEntryUseCase } from "./record-audit-entry.use-case";
 /**
  * RG-19: "toute action sensible est inscrite au journal d'audit." Écoute les
  * événements de domaine déjà émis par les autres modules plutôt que d'être
- * appelé en ligne depuis chacun d'eux — un module métier n'a jamais à
+ * appelé en ligne depuis chacun d'eux - un module métier n'a jamais à
  * connaître l'existence du journal d'audit (section 13.2, communication par
  * événements). Quand l'événement ne porte pas tenantId (ex. UserSuspended),
  * il est résolu via UsersFacade plutôt que supposé.

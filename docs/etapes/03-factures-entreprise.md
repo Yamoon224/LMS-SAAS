@@ -1,7 +1,7 @@
-# Étape 03 — Historique des paiements et factures PDF (Entreprise)
+# Étape 03 - Historique des paiements et factures PDF (Entreprise)
 
 **Date** : 2026-11-17
-**Référence cahier des charges** : section 6.1 — ENT-05 (factures). ENT-06 (achat de packs de crédits IA) était déjà couvert par `business/features/ai-translation` (`BuyCreditPackDialog`) et `POST /business/ai-translation/wallet/purchase`.
+**Référence cahier des charges** : section 6.1 - ENT-05 (factures). ENT-06 (achat de packs de crédits IA) était déjà couvert par `business/features/ai-translation` (`BuyCreditPackDialog`) et `POST /business/ai-translation/wallet/purchase`.
 
 ## Backend (`backend/src/modules/payments/`)
 

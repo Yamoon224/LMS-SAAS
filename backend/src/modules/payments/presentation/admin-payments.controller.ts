@@ -52,7 +52,7 @@ export class AdminPaymentsController {
 
   @Delete("providers/:code")
   @RequirePermissions("payments.manage-providers")
-  @ApiOperation({ summary: "Supprimer la configuration d'un fournisseur (refusé s'il a déjà traité des paiements) — ADM-20" })
+  @ApiOperation({ summary: "Supprimer la configuration d'un fournisseur (refusé s'il a déjà traité des paiements) - ADM-20" })
   async deleteProvider(@Param("code") code: string) {
     await this.manageProviderConfigUseCase.remove(code);
     return { code, deleted: true };

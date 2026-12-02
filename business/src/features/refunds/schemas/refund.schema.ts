@@ -6,7 +6,7 @@ export type RefundStatus = z.infer<typeof refundStatusSchema>;
 
 export const REFUND_STATUS_LABELS: Record<RefundStatus, string> = {
   REQUESTED: "À examiner",
-  ACCEPTED: "Acceptée — en attente du remboursement",
+  ACCEPTED: "Acceptée - en attente du remboursement",
   REFUNDED: "Remboursée",
   REJECTED: "Refusée",
 };
@@ -37,7 +37,7 @@ export function eligibilityCriteria(eligibility: RefundEligibility): Eligibility
   ];
 }
 
-/** GET /business/refunds — demandes de remboursement des apprenants (ENT-70). */
+/** GET /business/refunds - demandes de remboursement des apprenants (ENT-70). */
 export const refundRequestSchema = z.object({
   id: z.string(),
   amount: z.number(),

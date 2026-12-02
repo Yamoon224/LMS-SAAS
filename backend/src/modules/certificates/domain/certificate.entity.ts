@@ -9,7 +9,7 @@ export interface CertificateProps {
   /** RG-13: numéro unique, jamais réutilisé même après révocation. */
   number: string;
   status: CertificateStatus;
-  /** RG-14: nom figé au moment de la délivrance — un renommage ultérieur de l'apprenant ne le modifie pas. */
+  /** RG-14: nom figé au moment de la délivrance - un renommage ultérieur de l'apprenant ne le modifie pas. */
   learnerNameSnapshot: string;
   courseTitleSnapshot: string;
   scorePercent: number | null;

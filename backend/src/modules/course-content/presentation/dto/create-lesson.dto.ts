@@ -14,7 +14,7 @@ import { ResourceType } from "../../domain/resource-type";
 import { CompletionCriteriaDto } from "./completion-criteria.dto";
 
 export class CreateLessonDto {
-  @ApiProperty({ example: "Leçon 1 — Présentation" })
+  @ApiProperty({ example: "Leçon 1 - Présentation" })
   @IsString()
   @Length(2, 200)
   title!: string;

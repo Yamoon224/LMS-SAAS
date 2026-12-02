@@ -30,7 +30,7 @@ const TEMPLATE_COLUMNS: DataTableColumn<CertificateTemplate>[] = [
     header: "Par défaut",
     accessor: (template) => (template.isDefault ? "Par défaut" : ""),
     exportValue: (template) => (template.isDefault ? "Oui" : "Non"),
-    cell: (template) => (template.isDefault ? <Badge variant="success">Par défaut</Badge> : "—"),
+    cell: (template) => (template.isDefault ? <Badge variant="success">Par défaut</Badge> : "-"),
   },
 ];
 

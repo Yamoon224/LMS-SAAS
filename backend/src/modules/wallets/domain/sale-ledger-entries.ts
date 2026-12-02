@@ -25,13 +25,13 @@ export interface SaleLedgerInput {
  * RG-22/BE-06: "toute vente en ligne est encaissée par la plateforme. Le net
  * (prix − commission − frais à la charge de l'entreprise) est crédité au
  * solde en attente". Produit les écritures en partie double correspondantes
- * — fonction pure du domaine, aucune dépendance technique (section 13.1).
+ * - fonction pure du domaine, aucune dépendance technique (section 13.1).
  *
  * Partie double sur 3 comptes (PROVIDER / PLATFORM / TENANT) :
- *   PROVIDER  DEBIT  grossAmount   — le fournisseur de paiement doit la somme encaissée à la plateforme
- *   PLATFORM  CREDIT grossAmount   — contrepartie : la plateforme reçoit la créance
- *   PLATFORM  DEBIT  netToTenant   — la plateforme doit le net à l'entreprise
- *   TENANT    CREDIT netToTenant   — contrepartie : solde de l'entreprise (en attente)
+ *   PROVIDER  DEBIT  grossAmount   - le fournisseur de paiement doit la somme encaissée à la plateforme
+ *   PLATFORM  CREDIT grossAmount   - contrepartie : la plateforme reçoit la créance
+ *   PLATFORM  DEBIT  netToTenant   - la plateforme doit le net à l'entreprise
+ *   TENANT    CREDIT netToTenant   - contrepartie : solde de l'entreprise (en attente)
  *   (commission et frais restent acquis à la plateforme : ils sont la
  *   différence entre les deux montants ci-dessus. Depuis l'étape 30 ils sont
  *   en plus isolés par des écritures de ventilation équilibrées, voir
@@ -74,7 +74,7 @@ export function buildSaleLedgerEntries(input: SaleLedgerInput): LedgerEntryDraft
 }
 
 /**
- * Étape 30 — écritures de ventilation, SANS effet sur le net crédité à l'entreprise ni sur son solde (qui ne lit que
+ * Étape 30 - écritures de ventilation, SANS effet sur le net crédité à l'entreprise ni sur son solde (qui ne lit que
  * le compte TENANT). Chaque couple est équilibré en lui-même :
  *  - COMMISSION : PLATFORM CREDIT (produit de commission, lu par les statistiques de la plateforme) contre
  *    PLATFORM DEBIT de contrepartie ; la commission reste acquise à la plateforme, le couple s'annule sur le compte.
@@ -100,7 +100,7 @@ export function buildSaleBreakdownEntries(commissionAmount: number, providerFee:
   return entries;
 }
 
-/** Somme des débits et des crédits d'un jeu d'écritures — doit toujours être égale (équilibre comptable). */
+/** Somme des débits et des crédits d'un jeu d'écritures - doit toujours être égale (équilibre comptable). */
 export function assertBalanced(entries: readonly LedgerEntryDraft[]): void {
   const totalDebit = entries.filter((e) => e.direction === "DEBIT").reduce((sum, e) => sum + e.amount, 0);
   const totalCredit = entries.filter((e) => e.direction === "CREDIT").reduce((sum, e) => sum + e.amount, 0);

@@ -9,7 +9,7 @@ import type { CreditWalletRepositoryPort } from "../domain/credit-wallet.reposit
 
 /**
  * RG-06 (par analogie): un achat de pack de crédits IA n'est crédité
- * qu'après confirmation ET vérification serveur du paiement — jamais de
+ * qu'après confirmation ET vérification serveur du paiement - jamais de
  * manière optimiste à l'initiation.
  */
 @Injectable()

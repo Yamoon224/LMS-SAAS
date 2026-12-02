@@ -1,4 +1,4 @@
-# Étape 26 — Création de contenu et gestion des inscrits côté entreprise
+# Étape 26 - Création de contenu et gestion des inscrits côté entreprise
 
 **Date** : 2026-11-18
 **Référence cahier des charges** : ENT-23 (éditeur riche), ENT-24 (médias), ENT-25 (contenus obligatoires, seuil de visionnage), ENT-37 (tentatives d'examen), ENT-61 (paiement hors plateforme refusé), ENT-62 (inscription manuelle).

@@ -52,7 +52,7 @@ function setup(created: RefundRequest, data: RefundEligibilityData | Error) {
   return { repository, emit, useCase };
 }
 
-describe("RequestRefundUseCase — acceptation automatique (section 9.5)", () => {
+describe("RequestRefundUseCase - acceptation automatique (section 9.5)", () => {
   it("accepte automatiquement une demande éligible, fige les critères et prévient l'apprenant", async () => {
     const { useCase, repository, emit } = setup(request(), ELIGIBLE);
     const result = await useCase.execute({ userId: "user-1", enrollmentId: "enrollment-1" });

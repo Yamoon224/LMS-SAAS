@@ -14,7 +14,7 @@ import {
 /**
  * ENT-55: "les apprenants qui s'inscrivent après la planification d'une
  * session live y sont automatiquement ajoutés comme invités." Ne couvre que
- * les sessions futures déjà créées côté Google Calendar — une session déjà
+ * les sessions futures déjà créées côté Google Calendar - une session déjà
  * tenue n'a plus de sens à inviter rétroactivement.
  */
 @Injectable()

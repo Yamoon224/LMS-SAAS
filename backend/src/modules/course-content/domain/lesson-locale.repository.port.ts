@@ -15,13 +15,13 @@ export interface LessonLocaleSummary {
 
 /**
  * Port (abstraction) que l'infrastructure (Prisma) doit implémenter.
- * ENT-46: contenu pédagogique d'une leçon traduit — propriété du module
+ * ENT-46: contenu pédagogique d'une leçon traduit - propriété du module
  * course-content (son schéma LessonLocale référence Lesson), mais rempli
  * exclusivement par le module ai-translation via CourseContentFacade.
  */
 export interface LessonLocaleRepositoryPort {
   findByLessonAndLocale(lessonId: string, locale: string): Promise<{ title: string | null; contentHtml: string | null } | null>;
-  /** DRAFT par défaut — la publication (passage à PUBLISHED) est une action du gestionnaire (PUB-17). */
+  /** DRAFT par défaut - la publication (passage à PUBLISHED) est une action du gestionnaire (PUB-17). */
   upsert(data: UpsertLessonLocaleData): Promise<void>;
   /** Traduction PUBLIÉE uniquement ; un brouillon n'est jamais renvoyé. */
   findPublished(lessonId: string, locale: string): Promise<{ title: string | null; contentHtml: string | null } | null>;

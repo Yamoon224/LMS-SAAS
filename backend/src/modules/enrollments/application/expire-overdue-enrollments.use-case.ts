@@ -6,7 +6,7 @@ import type { EnrollmentRepositoryPort } from "../domain/enrollment.repository.p
 /**
  * BE-12/RG-17: fait passer au statut Expiré les inscriptions dont la date
  * d'accès est dépassée. "L'apprenant conserve après expiration l'accès à
- * ses certificats mais plus au contenu" — ce cron ne fait que marquer le
+ * ses certificats mais plus au contenu" - ce cron ne fait que marquer le
  * statut, hasContentAccess() applique déjà la règle indépendamment de lui
  * (défense en profondeur si le cron tarde à s'exécuter).
  */

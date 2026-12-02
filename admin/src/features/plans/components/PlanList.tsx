@@ -173,7 +173,7 @@ export function PlanList({ toolbarActions }: { toolbarActions?: React.ReactNode 
       id: "description",
       header: "Description",
       accessor: (plan) => plan.description ?? null,
-      cell: (plan) => plan.description ?? "—",
+      cell: (plan) => plan.description ?? "-",
       defaultHidden: true,
       mobile: "hidden",
     },

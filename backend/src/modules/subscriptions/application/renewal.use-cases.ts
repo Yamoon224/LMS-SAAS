@@ -44,7 +44,7 @@ export class ListRenewalCandidatesUseCase {
 }
 
 /**
- * ENT-03: réserve le renouvellement d'une échéance (idempotence : mise à jour conditionnelle atomique — un second
+ * ENT-03: réserve le renouvellement d'une échéance (idempotence : mise à jour conditionnelle atomique - un second
  * passage ou un passage concurrent reçoit `null`). Le prix facturé est celui du changement planifié s'il existe.
  * Un prix à 0 est renouvelé immédiatement, sans paiement.
  */

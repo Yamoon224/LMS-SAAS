@@ -11,7 +11,7 @@ export const legalDocumentSchema = z.object({
 });
 export type LegalDocument = z.infer<typeof legalDocumentSchema>;
 
-/** GET /public/legal/:type — version courante (publique, rendue côté serveur). */
+/** GET /public/legal/:type - version courante (publique, rendue côté serveur). */
 export function getLegalDocument(type: string) {
   return serverGet(`/public/legal/${encodeURIComponent(type)}`, legalDocumentSchema);
 }

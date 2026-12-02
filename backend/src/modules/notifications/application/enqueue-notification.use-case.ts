@@ -17,7 +17,7 @@ export interface EnqueueNotificationInput {
 
 /**
  * Section 12.7: persiste la notification (statut PENDING) puis la met en
- * file — jamais d'envoi synchrone depuis un listener d'événement métier, qui
+ * file - jamais d'envoi synchrone depuis un listener d'événement métier, qui
  * ne doit pas être ralenti ni échouer à cause d'un fournisseur externe
  * indisponible.
  */

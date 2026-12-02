@@ -24,7 +24,7 @@ describe("enableUnicodeText", () => {
       doc
         .font("Helvetica")
         .fontSize(14)
-        .text("مرحبا بكم في المنصة التعليمية لهذا العام الدراسي الجديد 2026 — Entreprise Démo (ABC)", 40, 120, { width: 300 });
+        .text("مرحبا بكم في المنصة التعليمية لهذا العام الدراسي الجديد 2026 - Entreprise Démo (ABC)", 40, 120, { width: 300 });
     });
     expect(pdf).toMatch(/\/FontName \/[A-Z]+\+NotoSansArabic-Bold/);
     expect(pdf).toMatch(/\/FontName \/[A-Z]+\+NotoSansArabic-Regular/);
@@ -32,7 +32,7 @@ describe("enableUnicodeText", () => {
 
   it("embarque Noto Sans SC pour le chinois", async () => {
     const pdf = await generate((doc) => {
-      doc.font("Helvetica").fontSize(18).text("结业证书 — 张伟完成课程《数据分析入门》", 40, 60, { width: 500, align: "center" });
+      doc.font("Helvetica").fontSize(18).text("结业证书 - 张伟完成课程《数据分析入门》", 40, 60, { width: 500, align: "center" });
     });
     expect(pdf).toMatch(/\/FontName \/[A-Z]+\+NotoSansSC-Regular/);
   });
@@ -40,14 +40,14 @@ describe("enableUnicodeText", () => {
   it("embarque Noto Sans pour le russe et le turc", async () => {
     const pdf = await generate((doc) => {
       doc.font("Helvetica").text("Сертификат об окончании курса", 40, 60);
-      doc.text("İstanbul — ğ ş ı", 40, 90);
+      doc.text("İstanbul - ğ ş ı", 40, 90);
     });
     expect(pdf).toMatch(/\/FontName \/[A-Z]+\+NotoSans-Regular/);
   });
 
   it("n'embarque aucune police Noto pour du latin : les polices standard restent le défaut", async () => {
     const pdf = await generate((doc) => {
-      doc.font("Helvetica-Bold").text("Certificat de réussite — Awa Koné", 40, 60, { width: 400, align: "center" });
+      doc.font("Helvetica-Bold").text("Certificat de réussite - Awa Koné", 40, 60, { width: 400, align: "center" });
     });
     expect(pdf).not.toContain("Noto");
     expect(pdf).toContain("/BaseFont /Helvetica-Bold");

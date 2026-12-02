@@ -1,7 +1,7 @@
-# Étape 24 — Interface apprenant en huit langues (RTL compris)
+# Étape 24 - Interface apprenant en huit langues (RTL compris)
 
 **Date** : 2026-11-17
-**Référence cahier des charges** : PUB-15 — « L'interface est disponible dans les langues activées par la plateforme » ; arabe en droite-à-gauche via les propriétés CSS logiques (sections 7 et 13).
+**Référence cahier des charges** : PUB-15 - « L'interface est disponible dans les langues activées par la plateforme » ; arabe en droite-à-gauche via les propriétés CSS logiques (sections 7 et 13).
 
 ## Choix de conception (pris sans consultation, à valider)
 

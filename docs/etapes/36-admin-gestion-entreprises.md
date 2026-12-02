@@ -1,4 +1,4 @@
-# Étape 36 — Admin : utilisateurs d'une entreprise, abonnement, plans, pastille d'alertes
+# Étape 36 - Admin : utilisateurs d'une entreprise, abonnement, plans, pastille d'alertes
 
 **Date** : 2026-11-19
 **Référence cahier des charges** : ADM-06 (utilisateurs d'une entreprise), ADM-09 (abonnement), ADM-13 (plans), ADM-03 (pastille d'alertes).

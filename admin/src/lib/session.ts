@@ -5,15 +5,15 @@ import { cookies } from "next/headers";
 /**
  * Gestion de session côté serveur (Route Handlers / Server Components).
  * Les jetons JWT (accès + rafraîchissement, section 11 "Sécurité") sont
- * stockés dans des cookies httpOnly — jamais accessibles en JS côté client,
- * contrairement à localStorage — pour limiter l'impact d'un XSS.
+ * stockés dans des cookies httpOnly - jamais accessibles en JS côté client,
+ * contrairement à localStorage - pour limiter l'impact d'un XSS.
  */
 
 const ACCESS_TOKEN_COOKIE = "admin_access_token";
 const REFRESH_TOKEN_COOKIE = "admin_refresh_token";
 
 // Durée de vie des cookies alignée sur les TTL par défaut du backend
-// (JWT_ACCESS_TTL=15m, JWT_REFRESH_TTL=7d — voir token.service.ts).
+// (JWT_ACCESS_TTL=15m, JWT_REFRESH_TTL=7d - voir token.service.ts).
 const ACCESS_TOKEN_MAX_AGE_SECONDS = 15 * 60;
 const REFRESH_TOKEN_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 
@@ -71,7 +71,7 @@ export interface SessionClaims {
 }
 
 /**
- * Décode (SANS vérifier la signature — le backend reste l'autorité à chaque appel API) la charge utile du JWT
+ * Décode (SANS vérifier la signature - le backend reste l'autorité à chaque appel API) la charge utile du JWT
  * d'accès pour n'en exposer que {userId, roles, permissions} au client. Le jeton brut n'est jamais renvoyé.
  */
 export function decodeSessionClaims(token: string): SessionClaims | null {

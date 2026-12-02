@@ -44,7 +44,7 @@ export class CourseContentFacade {
     return this.listLessonsUseCase.execute(moduleId);
   }
 
-  /** Leçon de la formation indiquée, ou null (inconnue / d'une autre formation) — anti-IDOR du lecteur apprenant. */
+  /** Leçon de la formation indiquée, ou null (inconnue / d'une autre formation) - anti-IDOR du lecteur apprenant. */
   async findLessonInCourse(lessonId: string, courseId: string): Promise<Lesson | null> {
     return this.getLessonInCourseUseCase.execute(lessonId, courseId);
   }

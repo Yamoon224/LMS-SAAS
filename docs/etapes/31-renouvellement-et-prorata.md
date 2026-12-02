@@ -1,7 +1,7 @@
-# Étape 31 — Renouvellement automatique, prorata et changement de plan
+# Étape 31 - Renouvellement automatique, prorata et changement de plan
 
 **Date** : 2026-11-19
-**Référence cahier des charges** : section 6.1 — ENT-03 (renouvellement), ENT-04 (changement de plan) ; RG-02 (période de grâce)
+**Référence cahier des charges** : section 6.1 - ENT-03 (renouvellement), ENT-04 (changement de plan) ; RG-02 (période de grâce)
 
 ## Objectif
 

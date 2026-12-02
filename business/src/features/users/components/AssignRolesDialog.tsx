@@ -43,7 +43,7 @@ export function AssignRolesDialog({ user, roles, onClose }: AssignRolesDialogPro
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Modifier les rôles</DialogTitle>
-          <DialogDescription>{user.fullName ? `${user.fullName} — ${user.email}` : user.email}</DialogDescription>
+          <DialogDescription>{user.fullName ? `${user.fullName} - ${user.email}` : user.email}</DialogDescription>
         </DialogHeader>
         <RoleCheckboxes roles={roles} value={selected} onChange={setSelected} idPrefix="assign-role" />
         {selected.length === 0 && <p className="mt-2 text-xs text-danger">Au moins un rôle est requis.</p>}

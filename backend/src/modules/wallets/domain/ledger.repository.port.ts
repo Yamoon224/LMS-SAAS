@@ -11,7 +11,7 @@ export interface RecordLedgerEntriesInput {
   entries: readonly LedgerEntryDraft[];
 }
 
-/** BE-06: le grand livre est immuable — aucune méthode de mise à jour ou de suppression n'est exposée. */
+/** BE-06: le grand livre est immuable - aucune méthode de mise à jour ou de suppression n'est exposée. */
 export interface LedgerRepositoryPort {
   record(input: RecordLedgerEntriesInput): Promise<void>;
   getTenantBalance(tenantId: string, now?: Date): Promise<TenantBalance>;
@@ -21,7 +21,7 @@ export interface LedgerRepositoryPort {
   getTenantNetForSale(sourceId: string): Promise<number | null>;
   /**
    * Étape 30 : écritures (vente, commission, frais, remboursements) dont la disponibilité tombe dans
-   * ]from, to] — `from` null = depuis l'origine — pour le relevé détaillé brut/commission/frais/net.
+   * ]from, to] - `from` null = depuis l'origine - pour le relevé détaillé brut/commission/frais/net.
    */
   listBreakdownRows(tenantId: string, from: Date | null, to: Date): Promise<BreakdownLedgerRow[]>;
 }

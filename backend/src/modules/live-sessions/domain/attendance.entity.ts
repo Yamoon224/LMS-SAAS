@@ -14,7 +14,7 @@ export interface AttendanceProps {
 /**
  * Entité pure du domaine Attendance : aucune dépendance à NestJS ou à l'ORM
  * (section 13.2). RG-08(b): la présence effective (`attended`) conditionne
- * la validation du module — jamais la simple inscription à la session.
+ * la validation du module - jamais la simple inscription à la session.
  */
 export class Attendance {
   private constructor(private props: AttendanceProps) {}
@@ -57,7 +57,7 @@ export class Attendance {
 
   /**
    * RG-08(b): la présence n'est retenue que si l'apprenant est resté connecté
-   * au moins `minAttendancePercent` de la durée de la session — une
+   * au moins `minAttendancePercent` de la durée de la session - une
    * connexion de quelques secondes ne doit jamais valider la présence.
    */
   recordLeave(sessionDurationMinutes: number, minAttendancePercent: number, at: Date = new Date()): void {

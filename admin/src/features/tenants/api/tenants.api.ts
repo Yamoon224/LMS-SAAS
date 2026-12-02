@@ -5,7 +5,7 @@ import { apiClient } from "@/lib/api-client";
 
 /**
  * GET /admin/tenants (liste) et GET /admin/tenants/:id (fiche 360°) renvoient
- * désormais tous deux un DTO aplati {id, name, slug, status, ...} — corrigé
+ * désormais tous deux un DTO aplati {id, name, slug, status, ...} - corrigé
  * côté backend dans cette itération (voir rapport de livraison : les deux
  * routes renvoyaient auparavant soit un 404, soit l'entité de domaine brute
  * `{ props: {...} }`).

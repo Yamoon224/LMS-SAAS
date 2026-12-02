@@ -49,7 +49,7 @@ export interface LearnerDashboard {
 }
 
 /**
- * PUB-05 : tableau de bord de l'apprenant — formations en cours (avec % de progression), terminées, et prochaines
+ * PUB-05 : tableau de bord de l'apprenant - formations en cours (avec % de progression), terminées, et prochaines
  * sessions live de TOUTES ses inscriptions donnant accès au contenu. Les certificats récents et les notifications non
  * lues sont lus par l'écran auprès de leurs propres routes (modules certificates et notifications).
  */

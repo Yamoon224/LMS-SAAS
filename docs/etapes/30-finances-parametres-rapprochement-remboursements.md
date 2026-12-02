@@ -1,4 +1,4 @@
-# Étape 30 — Finances : paramètres, reversement automatique, rapprochement, éligibilité des remboursements
+# Étape 30 - Finances : paramètres, reversement automatique, rapprochement, éligibilité des remboursements
 
 **Date** : 2026-11-18
 **Référence cahier des charges** : ADM-21, ADM-23, ADM-27, BE-04 à BE-07, sections 5.4, 9.4, 9.5, 9.6.

@@ -6,9 +6,9 @@ export class InvalidAmountError extends DomainError {
 
 /**
  * Value object Montant (BE-07): toujours stocké en entier, dans la plus
- * petite unité de la devise. Le FCFA (XOF) n'a pas de décimales — un
+ * petite unité de la devise. Le FCFA (XOF) n'a pas de décimales - un
  * montant en XOF doit donc déjà être l'unité complète (ex. 50000 = 50 000 FCFA).
- * Partagé entre modules (payments, courses, plans...) — placé ici plutôt que
+ * Partagé entre modules (payments, courses, plans...) - placé ici plutôt que
  * dans un seul module pour éviter une dépendance inter-module artificielle
  * sur un simple value object sans état métier propre à un domaine.
  */

@@ -43,7 +43,7 @@ export function ProfilePanel() {
             <div className="sm:col-span-2">
               <dt className="text-muted-foreground">Rôles</dt>
               <dd className="mt-1 flex flex-wrap gap-2">
-                {data.roles.length === 0 ? "—" : data.roles.map((role) => <Badge key={role}>{role}</Badge>)}
+                {data.roles.length === 0 ? "-" : data.roles.map((role) => <Badge key={role}>{role}</Badge>)}
               </dd>
             </div>
           </dl>

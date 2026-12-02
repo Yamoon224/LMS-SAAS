@@ -14,7 +14,7 @@ export interface ResolvedCommission {
 /**
  * BE-06/RG-27: résout la commission applicable à une vente au moment où
  * elle a lieu. Le résultat est figé sur la vente (consommé par le module
- * payments lors de l'écriture au grand livre) — une modification ultérieure
+ * payments lors de l'écriture au grand livre) - une modification ultérieure
  * de la règle n'a aucun effet rétroactif.
  */
 @Injectable()

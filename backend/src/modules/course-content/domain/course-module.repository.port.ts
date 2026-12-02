@@ -21,7 +21,7 @@ export interface CourseModuleRepositoryPort {
   create(data: CreateModuleData): Promise<CourseModule>;
   update(id: string, data: UpdateModuleData): Promise<void>;
   delete(id: string): Promise<void>;
-  /** ENT-22: glisser-déposer — réordonne tous les modules d'une formation en une transaction. */
+  /** ENT-22: glisser-déposer - réordonne tous les modules d'une formation en une transaction. */
   reorder(courseId: string, orderedModuleIds: string[]): Promise<void>;
   nextOrder(courseId: string): Promise<number>;
 }

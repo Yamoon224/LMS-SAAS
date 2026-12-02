@@ -9,9 +9,9 @@ describe("format (admin)", () => {
   });
 
   it("renvoie un tiret pour une date absente", () => {
-    expect(formatDate(null)).toBe("—");
-    expect(formatDate(undefined)).toBe("—");
-    expect(formatDateTime("")).toBe("—");
+    expect(formatDate(null)).toBe("-");
+    expect(formatDate(undefined)).toBe("-");
+    expect(formatDateTime("")).toBe("-");
   });
 
   it("formate une date ISO", () => {

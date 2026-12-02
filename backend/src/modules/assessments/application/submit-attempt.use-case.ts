@@ -18,7 +18,7 @@ export class AttemptAlreadySubmittedError extends DomainError {
 
 /**
  * RG-12/ENT-36: soumission d'une tentative de quiz ou d'examen. Le temps
- * imparti est revérifié côté serveur avant d'accepter la soumission — si le
+ * imparti est revérifié côté serveur avant d'accepter la soumission - si le
  * délai est dépassé, la tentative est traitée comme expirée plutôt que
  * normalement soumise, quelle que soit l'heure indiquée par le client.
  */

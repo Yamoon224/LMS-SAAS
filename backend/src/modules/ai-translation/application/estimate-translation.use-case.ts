@@ -14,13 +14,13 @@ export class CannotTranslateToSourceLocaleError extends DomainError {
   readonly code = "LANGUE_CIBLE_IDENTIQUE_SOURCE";
 }
 
-/** 1 crédit IA pour 10 mots, arrondi au supérieur — taux unique de la plateforme (ADM-18). */
+/** 1 crédit IA pour 10 mots, arrondi au supérieur - taux unique de la plateforme (ADM-18). */
 const CREDITS_PER_WORD = 0.1;
 
 /**
  * ADM-18: "le gestionnaire voit le coût estimé (en crédits) avant de
  * confirmer la traduction." Compte les mots de la fiche formation et de
- * toutes les leçons, convertit en crédits, et crée le job en ESTIMATED —
+ * toutes les leçons, convertit en crédits, et crée le job en ESTIMATED -
  * aucun débit n'a encore lieu à ce stade.
  */
 @Injectable()

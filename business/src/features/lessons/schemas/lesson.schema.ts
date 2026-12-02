@@ -34,7 +34,7 @@ export const completionCriteriaSchema = z.object({
 });
 export type CompletionCriteriaValues = z.infer<typeof completionCriteriaSchema>;
 
-/** GET /business/modules/:moduleId/lessons (ListLessonsUseCase) — DTO aplati. */
+/** GET /business/modules/:moduleId/lessons (ListLessonsUseCase) - DTO aplati. */
 export const lessonListItemSchema = z.object({
   id: z.string(),
   title: z.string(),

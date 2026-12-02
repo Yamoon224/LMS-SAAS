@@ -143,7 +143,7 @@ export class Course {
     this.props.publishedAt ??= new Date();
   }
 
-  /** ENT-18: masquage — accès des inscrits conservé (vérifié côté module enrollments, pas ici). */
+  /** ENT-18: masquage - accès des inscrits conservé (vérifié côté module enrollments, pas ici). */
   hide(): void {
     this.transitionTo(CourseStatus.HIDDEN);
   }

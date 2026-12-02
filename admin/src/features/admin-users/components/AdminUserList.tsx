@@ -104,7 +104,7 @@ export function AdminUserList() {
       id: "phone",
       header: "Téléphone",
       accessor: (user) => user.phone ?? null,
-      cell: (user) => <span className="text-muted-foreground">{user.phone ?? "—"}</span>,
+      cell: (user) => <span className="text-muted-foreground">{user.phone ?? "-"}</span>,
     },
     {
       id: "status",

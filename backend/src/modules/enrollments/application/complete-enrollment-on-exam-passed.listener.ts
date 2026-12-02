@@ -9,7 +9,7 @@ import { EnrollmentCompletedEvent } from "../enrollments.events";
 /**
  * RG-13: "pour une formation certifiante, le certificat est délivré
  * automatiquement si l'examen est réussi et toutes les conditions remplies."
- * Ce listener marque l'inscription COMPLETED et émet EnrollmentCompleted —
+ * Ce listener marque l'inscription COMPLETED et émet EnrollmentCompleted -
  * le futur module certificates s'y abonne pour délivrer le certificat
  * (ENT-41) sans que ce module ait à en connaître l'existence.
  */

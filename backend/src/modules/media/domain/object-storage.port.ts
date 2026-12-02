@@ -19,11 +19,11 @@ export interface SignedPlaybackUrl {
 
 /**
  * Port de stockage objet compatible S3 (section 12 "Stockage"). Séparé en
- * deux responsabilités (upload, lecture) plutôt qu'une interface unique —
+ * deux responsabilités (upload, lecture) plutôt qu'une interface unique -
  * un futur fournisseur de secours pourrait n'implémenter que l'upload.
  */
 export interface ObjectStorageUploader {
-  /** BE: "téléversement direct vers S3 (URL présignées)" — jamais via le serveur applicatif. */
+  /** BE: "téléversement direct vers S3 (URL présignées)" - jamais via le serveur applicatif. */
   createPresignedUpload(request: PresignedUploadRequest): Promise<PresignedUploadUrl>;
   deleteObject(storageKey: string): Promise<void>;
 }

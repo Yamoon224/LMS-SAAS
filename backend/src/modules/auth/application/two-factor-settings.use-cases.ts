@@ -184,7 +184,7 @@ export class GetTwoFactorStatusUseCase {
  * ADM-36 : un administrateur réinitialise la 2FA d'un AUTRE administrateur (appareil perdu). Refusé sur soi-même
  * (une session volée ne doit pas pouvoir effacer son propre second facteur) et sur un compte non plateforme.
  * La cible perd ses sessions et devra s'enrôler de nouveau à la prochaine connexion (obligatoire).
- * ADM-06 : avec `scopeTenantId`, la cible doit être un compte interne (COMPANY_USER) de CE tenant — l'Admin
+ * ADM-06 : avec `scopeTenantId`, la cible doit être un compte interne (COMPANY_USER) de CE tenant - l'Admin
  * réinitialise alors la 2FA d'un propriétaire/gestionnaire d'entreprise (jamais hors de son périmètre).
  */
 @Injectable()

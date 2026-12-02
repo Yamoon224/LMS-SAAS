@@ -21,7 +21,7 @@ import { LessonList } from "@/features/lessons/components/LessonList";
 /**
  * Programme d'une formation : modules (ENT-22) avec leçons imbriquées
  * (ENT-23 à ENT-25), dépliables. Réordonnancement par boutons haut/bas
- * plutôt que glisser-déposer (cf. LessonList — même arbitrage effort/polish).
+ * plutôt que glisser-déposer (cf. LessonList - même arbitrage effort/polish).
  */
 export function ModuleList({ courseId }: { courseId: string }) {
   const { data: modules, isLoading, isError, error } = useModules(courseId);

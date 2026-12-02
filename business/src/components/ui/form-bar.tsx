@@ -23,7 +23,7 @@ interface FieldProps {
   className?: string;
 }
 
-/** Champ de formulaire : libellé, aide, erreur en ligne (role=alert) — structure unique pour tous les formulaires neufs. */
+/** Champ de formulaire : libellé, aide, erreur en ligne (role=alert) - structure unique pour tous les formulaires neufs. */
 export function Field({ id, label, error, hint, required, children, className }: FieldProps) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>

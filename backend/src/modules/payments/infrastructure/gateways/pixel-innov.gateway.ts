@@ -14,7 +14,7 @@ import type { PaymentGateway } from "../../domain/payment-gateway.port";
 import type { PaymentMethod } from "../../domain/payment-method";
 
 /**
- * Adaptateur Pixel Innov — agrégateur local mobile money ivoiriens
+ * Adaptateur Pixel Innov - agrégateur local mobile money ivoiriens
  * (section 9.2). ATTENTION: la documentation API exacte de Pixel Innov
  * (endpoints, format des webhooks, en-tête de signature, API de transfert)
  * reste "à confirmer auprès du fournisseur avant le développement" selon le
@@ -25,7 +25,7 @@ import type { PaymentMethod } from "../../domain/payment-method";
  * confirmé) et le mapping des statuts dans `mapStatus`/`mapEventType`.
  *
  * N'implémente pas RefundCapable : l'API de remboursement de Pixel Innov
- * n'est pas confirmée (section 9.2) — un remboursement sur ce fournisseur
+ * n'est pas confirmée (section 9.2) - un remboursement sur ce fournisseur
  * passe donc par le traitement manuel (ADM-26).
  */
 @Injectable()
@@ -91,7 +91,7 @@ export class PixelInnovGateway implements PaymentGateway {
   /**
    * Algorithme de signature non confirmé par la documentation Pixel Innov
    * (section 9.2). Implémenté par analogie avec Paystack (HMAC SHA-256 sur
-   * le corps brut) — à valider ou remplacer à l'intégration réelle.
+   * le corps brut) - à valider ou remplacer à l'intégration réelle.
    */
   verifySignature(event: RawWebhookEvent): boolean {
     const signature = event.headers["x-pixelinnov-signature"];

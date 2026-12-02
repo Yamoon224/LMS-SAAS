@@ -14,7 +14,7 @@ export class ListCoursesUseCase {
     return this.courseRepository.list(filters);
   }
 
-  /** PUB-02: catalogue public — uniquement les formations publiées. */
+  /** PUB-02: catalogue public - uniquement les formations publiées. */
   async listPublished(tenantId: string, category?: string): Promise<Course[]> {
     return this.courseRepository.list({ tenantId, status: CourseStatus.PUBLISHED, category });
   }

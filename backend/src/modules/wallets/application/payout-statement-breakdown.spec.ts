@@ -47,7 +47,7 @@ describe("resolveStatementWindow", () => {
   });
 });
 
-describe("GeneratePayoutStatementUseCase — ventilation", () => {
+describe("GeneratePayoutStatementUseCase - ventilation", () => {
   it("transmet au rendu la ventilation brut / commission / frais / net de la fenêtre", async () => {
     const current = payout("b", "2026-11-01T00:00:00Z");
     const rows = buildSaleLedgerEntries({ grossAmount: 50000, commissionAmount: 5000, providerFee: 1250, feeChargedToTenant: true }).map(

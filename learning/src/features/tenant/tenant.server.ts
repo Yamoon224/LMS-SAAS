@@ -31,7 +31,7 @@ export interface TenantProfile {
   /** PUB-01 : bannière et présentation de l'entreprise (page d'accueil). */
   bannerUrl: string | null;
   description: string | null;
-  /** Instructions de paiement hors plateforme (null si désactivé ou absent) — texte brut, jamais du HTML. */
+  /** Instructions de paiement hors plateforme (null si désactivé ou absent) - texte brut, jamais du HTML. */
   offlinePaymentInstructions: string | null;
   /** true si les données viennent de GET /public/tenant (sinon repli déduit du slug). */
   fromApi: boolean;

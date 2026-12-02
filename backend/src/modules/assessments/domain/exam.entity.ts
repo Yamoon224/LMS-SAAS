@@ -18,7 +18,7 @@ export interface ExamProps {
 /**
  * Entité pure du domaine Exam (ENT-34 à ENT-37) : aucune dépendance à NestJS
  * ou à l'ORM (section 13.2). RG-12: "l'examen final n'est accessible que si
- * tous les modules sont validés" — cette règle est vérifiée par l'appelant
+ * tous les modules sont validés" - cette règle est vérifiée par l'appelant
  * (futur module enrollments, seul capable de connaître la progression),
  * pas ici : Exam ne porte que les règles intrinsèques à l'évaluation elle-même.
  */

@@ -23,7 +23,7 @@ import { ManualEnrollmentDto } from "./dto/manual-enrollment.dto";
 import { RejectOfflinePaymentDto } from "./dto/reject-offline-payment.dto";
 import { ValidateOfflinePaymentDto } from "./dto/validate-offline-payment.dto";
 
-/** Inscription aplatie — même forme que les autres handlers de ce contrôleur. */
+/** Inscription aplatie - même forme que les autres handlers de ce contrôleur. */
 function toEnrollmentResponse(enrollment: Enrollment) {
   return {
     id: enrollment.id,

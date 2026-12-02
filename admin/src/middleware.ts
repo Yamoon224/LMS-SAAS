@@ -6,7 +6,7 @@ import type { NextRequest } from "next/server";
  * (admin.votredomaine.com) sert le back-office plateforme. Ce middleware
  * protège donc uniquement les routes contre un accès non authentifié, en
  * vérifiant la seule présence du cookie de session (pas sa validité JWT
- * complète — cette vérification forte reste faite par le backend sur
+ * complète - cette vérification forte reste faite par le backend sur
  * chaque appel API, via le proxy /api/backend).
  */
 const PUBLIC_PATHS = ["/login", "/activate", "/forgot-password", "/reset-password"];

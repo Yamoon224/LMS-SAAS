@@ -26,7 +26,7 @@ export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatus, string> = {
  * Transitions autorisées (section 8.1, voir enrollment-status.ts côté backend) :
  * En attente (paiement/validation) → Active | Refusée ; Active → Terminée | Expirée | Suspendue ;
  * Suspendue → Active ; Terminée/Expirée/Refusée → (aucune, états terminaux).
- * Dupliquée côté front pour piloter l'affichage des actions disponibles — le backend reste la
+ * Dupliquée côté front pour piloter l'affichage des actions disponibles - le backend reste la
  * source de vérité et rejette toute transition invalide (même discipline que les formations).
  */
 export const ALLOWED_ENROLLMENT_STATUS_TRANSITIONS: Record<EnrollmentStatus, EnrollmentStatus[]> = {

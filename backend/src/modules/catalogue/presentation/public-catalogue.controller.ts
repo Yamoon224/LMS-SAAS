@@ -9,7 +9,7 @@ import { parseCatalogueQuery } from "../domain/catalogue-query";
 
 /**
  * Le catalogue est propre à une entreprise : sans tenant résolu (Host `api.`/`admin.`), un filtre `tenantId`
- * indéfini listerait les formations de TOUTES les entreprises — on refuse.
+ * indéfini listerait les formations de TOUTES les entreprises - on refuse.
  */
 function requireTenant(tenantId: string | undefined): string {
   if (!tenantId) {
@@ -18,7 +18,7 @@ function requireTenant(tenantId: string | undefined): string {
   return tenantId;
 }
 
-/** PUB-02/PUB-03 : catalogue public et fiche formation — formations publiées uniquement. */
+/** PUB-02/PUB-03 : catalogue public et fiche formation - formations publiées uniquement. */
 @ApiTags("Plateforme publique / Catalogue")
 @Controller("public/courses")
 export class PublicCatalogueController {

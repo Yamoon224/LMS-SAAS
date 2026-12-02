@@ -13,7 +13,7 @@ export interface CertificateTemplateRepositoryPort {
   findDefaultForTenant(tenantId: string): Promise<CertificateTemplate | null>;
   listByTenant(tenantId: string): Promise<CertificateTemplate[]>;
   create(data: CreateCertificateTemplateData): Promise<CertificateTemplate>;
-  /** ENT-38: un seul modèle par défaut par tenant — repasse les autres à false. */
+  /** ENT-38: un seul modèle par défaut par tenant - repasse les autres à false. */
   clearDefaultForTenant(tenantId: string): Promise<void>;
 }
 

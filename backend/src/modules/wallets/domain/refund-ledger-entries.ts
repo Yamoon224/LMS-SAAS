@@ -15,7 +15,7 @@ export interface RefundLedgerInput {
  * RG-25: "un remboursement annule la commission de la vente et débite le
  * solde de l'entreprise ; si le montant a déjà été reversé, le solde devient
  * négatif et est compensé sur les reversements suivants." Le solde négatif
- * n'est pas empêché ici — il est le résultat naturel de ces écritures ;
+ * n'est pas empêché ici - il est le résultat naturel de ces écritures ;
  * PayoutsFacade en tient compte au moment de calculer le disponible (RG-23).
  *
  * Deux mouvements indépendants, chacun équilibré (voir ledger-types.ts) :
@@ -49,7 +49,7 @@ export interface OfflineCommissionLedgerInput {
  * RG-24: "une vente hors plateforme génère, si la règle l'exige, une
  * commission due par l'entreprise, déduite du prochain reversement ou
  * facturée." Débite le solde de l'entreprise ; aucun mouvement PROVIDER
- * (aucun flux n'a transité par la plateforme — section 9.1).
+ * (aucun flux n'a transité par la plateforme - section 9.1).
  */
 export function buildOfflineCommissionLedgerEntries(
   input: OfflineCommissionLedgerInput,
@@ -66,7 +66,7 @@ export interface PayoutLedgerInput {
 
 /**
  * ADM-24/section 8.1: exécution d'un reversement. La plateforme ne fait que
- * transmettre un solde déjà comptabilisé comme dû au tenant — elle ne
+ * transmettre un solde déjà comptabilisé comme dû au tenant - elle ne
  * s'enrichit ni ne s'appauvrit, donc PLATFORM n'intervient pas ici : la
  * dette envers l'entreprise s'éteint (TENANT DEBIT) exactement au moment où
  * la trésorerie sort vers son compte externe (EXTERNAL CREDIT).

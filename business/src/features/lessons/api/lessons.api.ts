@@ -3,7 +3,7 @@ import { lessonDetailSchema, lessonListItemSchema } from "../schemas/lesson.sche
 
 import { apiClient } from "@/lib/api-client";
 
-/** GET /business/modules/:moduleId/lessons (ListLessonsUseCase) — PUB-09. */
+/** GET /business/modules/:moduleId/lessons (ListLessonsUseCase) - PUB-09. */
 export async function fetchLessons(moduleId: string): Promise<LessonListItem[]> {
   const data = await apiClient.get<unknown[]>(`/business/modules/${moduleId}/lessons`);
   return lessonListItemSchema.array().parse(data);
@@ -14,7 +14,7 @@ export interface CreateLessonResponse {
   order: number;
 }
 
-/** POST /business/modules/:moduleId/lessons (CreateLessonUseCase) — ENT-23/ENT-24. */
+/** POST /business/modules/:moduleId/lessons (CreateLessonUseCase) - ENT-23/ENT-24. */
 export async function createLesson(
   moduleId: string,
   values: CreateLessonValues,
@@ -29,7 +29,7 @@ export interface UpdateLessonResponse {
   id: string;
 }
 
-/** PUT /business/modules/:moduleId/lessons/:lessonId (UpdateLessonUseCase) — ENT-23/ENT-25. */
+/** PUT /business/modules/:moduleId/lessons/:lessonId (UpdateLessonUseCase) - ENT-23/ENT-25. */
 export async function updateLesson(
   moduleId: string,
   lessonId: string,
@@ -56,7 +56,7 @@ export interface ReorderLessonsResponse {
   order: string[];
 }
 
-/** PUT /business/modules/:moduleId/lessons/reorder (ReorderLessonsUseCase) — ENT-22. */
+/** PUT /business/modules/:moduleId/lessons/reorder (ReorderLessonsUseCase) - ENT-22. */
 export async function reorderLessons(
   moduleId: string,
   orderedIds: string[],

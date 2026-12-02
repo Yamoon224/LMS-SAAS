@@ -1,4 +1,4 @@
-# Étape 05 — Demandes de remboursement
+# Étape 05 - Demandes de remboursement
 
 **Date** : 2026-11-17
 **Référence cahier des charges** : ENT-70 (examen des demandes : acceptation ou refus motivé, suivi par l'Admin), section 9.5 (politique), ADM-26.

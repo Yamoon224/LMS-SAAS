@@ -123,7 +123,7 @@ function EstimateStep({ courseId }: { courseId: string }) {
 }
 
 const creditsLabel = (job: TranslationJob) =>
-  job.estimatedCredits != null ? `${job.estimatedCredits.toLocaleString("fr-FR")} crédits` : "—";
+  job.estimatedCredits != null ? `${job.estimatedCredits.toLocaleString("fr-FR")} crédits` : "-";
 
 const JOB_COLUMNS: DataTableColumn<TranslationJob>[] = [
   {

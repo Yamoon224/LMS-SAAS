@@ -14,7 +14,7 @@ export class MediaAssetNotReadyError extends DomainError {
 const DEFAULT_PLAYBACK_TTL_SECONDS = 60 * 30; // 30 minutes
 
 /**
- * Section 11: "URL signées à durée limitée" — jamais d'URL S3 permanente
+ * Section 11: "URL signées à durée limitée" - jamais d'URL S3 permanente
  * exposée au client. Le téléchargement direct (plutôt que le streaming) ne
  * doit être proposé que si l'asset l'autorise (ENT-24, downloadAllowed).
  */

@@ -57,7 +57,7 @@ pnpm --filter business dev -- -p 3003        # Entreprise
 pnpm --filter learning dev -- -p 3004        # Apprenant
 ```
 
-Les fronts ont besoin de `NEXT_PUBLIC_API_URL` (par exemple `http://localhost:3001/v1`) et `NEXT_PUBLIC_APP_BASE_DOMAIN` (la même valeur que `APP_BASE_DOMAIN` du backend, par exemple `localhost`) — voir `admin/.env.example`, `business/.env.example` et `learning/.env.example`, à copier en `.env.local`.
+Les fronts ont besoin de `NEXT_PUBLIC_API_URL` (par exemple `http://localhost:3001/v1`) et `NEXT_PUBLIC_APP_BASE_DOMAIN` (la même valeur que `APP_BASE_DOMAIN` du backend, par exemple `localhost`) - voir `admin/.env.example`, `business/.env.example` et `learning/.env.example`, à copier en `.env.local`.
 
 Avec `APP_BASE_DOMAIN=localhost`, les entreprises sont joignables sur `<slug>-backoffice.localhost` et `<slug>.localhost` (les navigateurs résolvent `*.localhost` en local). Exemple : `http://demo-backoffice.localhost:3003`.
 
@@ -94,7 +94,7 @@ Les logos téléversés par l'Admin sont stockés sur disque (`uploads/logos`, v
 
 ## Documentation
 
-- [`docs/Cahier_des_charges_LMS_SaaS.pdf`](docs/Cahier_des_charges_LMS_SaaS.pdf) — cahier des charges
-- [`docs/RAPPORT-CONFORMITE-CDC.md`](docs/RAPPORT-CONFORMITE-CDC.md) — conformité au cahier des charges
-- [`docs/etapes/`](docs/etapes) — notes de conception par étape
-- [`docs/registre-des-traitements.md`](docs/registre-des-traitements.md) — registre des traitements de données
+- [`docs/Cahier_des_charges_LMS_SaaS.pdf`](docs/Cahier_des_charges_LMS_SaaS.pdf) - cahier des charges
+- [`docs/RAPPORT-CONFORMITE-CDC.md`](docs/RAPPORT-CONFORMITE-CDC.md) - conformité au cahier des charges
+- [`docs/etapes/`](docs/etapes) - notes de conception par étape
+- [`docs/registre-des-traitements.md`](docs/registre-des-traitements.md) - registre des traitements de données

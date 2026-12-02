@@ -1,4 +1,4 @@
-# Étape 34 — Tests front (Testing Library), E2E Playwright et couverture
+# Étape 34 - Tests front (Testing Library), E2E Playwright et couverture
 
 **Date** : 2026-11-19
 **Référence cahier des charges** : sections 13, 14 et 19 (qualité logicielle et tests).

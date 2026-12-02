@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { ResetPasswordForm } from "@/features/auth/components/ResetPasswordForm";
 
 export const metadata: Metadata = {
-  title: "Nouveau mot de passe — Back-office Entreprise",
+  title: "Nouveau mot de passe - Back-office Entreprise",
 };
 
 export default function ResetPasswordPage() {

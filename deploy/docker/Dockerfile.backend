@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Backend NestJS — image multi-étapes, utilisateur non-root.
+# Backend NestJS - image multi-étapes, utilisateur non-root.
 # Contexte de build : racine du dépôt.  docker build -f deploy/docker/Dockerfile.backend -t saas-lms-backend .
 # Cibles : "runtime" (défaut, dépendances de production) et "migrate" (CLI Prisma, pour `prisma migrate deploy`).
 

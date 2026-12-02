@@ -118,7 +118,7 @@ function formatDuration(minutes: number): string {
 
 /**
  * Rendu PDFKit sobre de l'attestation de suivi (ENT-44) : titre, identité, formation, période, durée estimée et
- * progression — jamais de mention de réussite ni de score. Réutilise PDFKit et le QR code des certificats, sans
+ * progression - jamais de mention de réussite ni de score. Réutilise PDFKit et le QR code des certificats, sans
  * toucher au moteur de design des certificats.
  */
 @Injectable()
@@ -173,7 +173,7 @@ export class PdfKitAttestationRendererAdapter implements AttestationPdfRendererP
     doc
       .moveDown(0.6)
       .fontSize(10)
-      .text(`${texts.issuedOn} ${date(data.issuedAt)} — ${texts.number} ${data.number}`, side, doc.y, options);
+      .text(`${texts.issuedOn} ${date(data.issuedAt)} - ${texts.number} ${data.number}`, side, doc.y, options);
 
     const qrBuffer = Buffer.from(qr.split(",")[1] ?? "", "base64");
     doc.image(qrBuffer, width - 160, height - 160, { width: 100, height: 100 });

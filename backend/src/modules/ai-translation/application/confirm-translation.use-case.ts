@@ -11,8 +11,8 @@ import type { TranslationJobRepositoryPort } from "../domain/translation-job.rep
 
 /**
  * ADM-18: "la confirmation du gestionnaire déclenche le débit immédiat des
- * crédits estimés." Le débit a lieu ici, à la confirmation — pas à la fin de
- * la traduction — pour que le solde affiché reflète toujours l'engagement
+ * crédits estimés." Le débit a lieu ici, à la confirmation - pas à la fin de
+ * la traduction - pour que le solde affiché reflète toujours l'engagement
  * déjà pris. En cas d'échec de la traduction elle-même, les crédits sont
  * recrédités (voir RunTranslationUseCase.fail()).
  */

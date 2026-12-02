@@ -21,7 +21,7 @@ export interface RequestUploadResult {
 }
 
 /**
- * ENT-24/BE-09: point d'entrée du téléversement — valide le type MIME et la
+ * ENT-24/BE-09: point d'entrée du téléversement - valide le type MIME et la
  * taille contre la liste blanche avant de délivrer une URL présignée.
  * Le fichier ne transite jamais par le serveur applicatif (section 12).
  */

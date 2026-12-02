@@ -13,7 +13,7 @@ import type { Course } from "../domain/course.entity";
 import { CreateCourseDto } from "./dto/create-course.dto";
 import { UpdateCourseDto } from "./dto/update-course.dto";
 
-/** Fiche formation aplatie (ENT-15/PUB-03) — même forme que les autres handlers de ce contrôleur. */
+/** Fiche formation aplatie (ENT-15/PUB-03) - même forme que les autres handlers de ce contrôleur. */
 function toCourseResponse(course: Course) {
   return {
     id: course.id,

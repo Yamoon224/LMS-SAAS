@@ -25,7 +25,7 @@ const amount = (value: number, currency: string) => `${number.format(value)} ${c
 
 export function formatPeriod(start: Date, end: Date): string {
   const formatter = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
-  return `${formatter.format(start)} — ${formatter.format(end)}`;
+  return `${formatter.format(start)} - ${formatter.format(end)}`;
 }
 
 export interface KpiCard {

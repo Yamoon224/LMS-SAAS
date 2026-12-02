@@ -13,7 +13,7 @@ export const REFUND_STATUS_LABELS: Record<RefundStatus, string> = {
 
 export const REFUND_STATUS_ORDER: RefundStatus[] = ["ACCEPTED", "REQUESTED", "REFUNDED", "REJECTED"];
 
-/** GET /admin/refunds?status= — suivi des demandes de remboursement (ADM-26). */
+/** GET /admin/refunds?status= - suivi des demandes de remboursement (ADM-26). */
 export const refundRequestSchema = z.object({
   id: z.string(),
   tenantId: z.string(),

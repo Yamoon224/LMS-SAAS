@@ -1,7 +1,7 @@
-# Étape 08 — Rapports par formation
+# Étape 08 - Rapports par formation
 
 **Date** : 2026-11-17
-**Référence cahier des charges** : ENT-67 (lot V1) — entonnoir (inscrits, démarré, modules validés, examen réussi), points de blocage (modules avec le plus d'échecs), questions les plus échouées. Termine la section 6.5.
+**Référence cahier des charges** : ENT-67 (lot V1) - entonnoir (inscrits, démarré, modules validés, examen réussi), points de blocage (modules avec le plus d'échecs), questions les plus échouées. Termine la section 6.5.
 
 ## Définitions retenues
 

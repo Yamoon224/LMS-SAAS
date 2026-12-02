@@ -221,7 +221,7 @@ export class UpdateTenantSettingsUseCase {
   }
 }
 
-/** ENT-11 : coordonnées de reversement — ré-authentification, chiffrement au repos, remise à « non vérifié ». */
+/** ENT-11 : coordonnées de reversement - ré-authentification, chiffrement au repos, remise à « non vérifié ». */
 @Injectable()
 export class UpdatePayoutAccountUseCase {
   constructor(

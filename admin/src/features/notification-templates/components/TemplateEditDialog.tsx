@@ -72,7 +72,7 @@ export function TemplateEditDialog({ template, onOpenChange }: TemplateEditDialo
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
-            {label} — {template ? (LOCALE_LABELS[template.locale] ?? template.locale) : ""}
+            {label} - {template ? (LOCALE_LABELS[template.locale] ?? template.locale) : ""}
           </DialogTitle>
           <DialogDescription>
             Utilisez <code>{"{{variable}}"}</code> pour insérer une donnée. Le texte est envoyé tel quel, sans mise en

@@ -18,7 +18,7 @@ import type { TenantOverview } from "@/features/tenants/schemas/tenant-overview.
 import { tenantHost } from "@/lib/domain";
 import { formatDate, formatDateTime } from "@/lib/format";
 
-/** ADM-10 — Aperçu : identité, statut, contacts, charte graphique, reversement. */
+/** ADM-10 - Aperçu : identité, statut, contacts, charte graphique, reversement. */
 export function TenantOverviewTab({
   overview,
   canReadPayout,
@@ -72,8 +72,8 @@ export function TenantOverviewTab({
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <InfoField label="E-mail de l’entreprise">{tenant.contactEmail ?? "—"}</InfoField>
-              <InfoField label="Téléphone">{tenant.contactPhone ?? "—"}</InfoField>
+              <InfoField label="E-mail de l’entreprise">{tenant.contactEmail ?? "-"}</InfoField>
+              <InfoField label="Téléphone">{tenant.contactPhone ?? "-"}</InfoField>
             </dl>
             <div>
               <p className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">Propriétaire(s)</p>
@@ -134,10 +134,10 @@ export function TenantOverviewTab({
                     {branding.primaryColor}
                   </span>
                 ) : (
-                  "—"
+                  "-"
                 )}
               </InfoField>
-              <InfoField label="Bannière">{branding.bannerUrl ? "Définie" : "—"}</InfoField>
+              <InfoField label="Bannière">{branding.bannerUrl ? "Définie" : "-"}</InfoField>
             </dl>
             {branding.description && <p className="break-words text-sm text-muted-foreground">{branding.description}</p>}
           </CardContent>

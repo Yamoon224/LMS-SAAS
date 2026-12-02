@@ -41,7 +41,7 @@ export const questionSchema = z.object({
 });
 export type Question = z.infer<typeof questionSchema>;
 
-/** GET /business/modules/:moduleId/quiz — DTO aplati (toQuizResponse). */
+/** GET /business/modules/:moduleId/quiz - DTO aplati (toQuizResponse). */
 export const quizSchema = z.object({
   id: z.string(),
   moduleId: z.string(),
@@ -58,7 +58,7 @@ export const quizSchema = z.object({
 });
 export type Quiz = z.infer<typeof quizSchema>;
 
-/** GET /business/courses/:courseId/exam — DTO aplati (toExamResponse). */
+/** GET /business/courses/:courseId/exam - DTO aplati (toExamResponse). */
 export const examSchema = z.object({
   id: z.string(),
   courseId: z.string(),

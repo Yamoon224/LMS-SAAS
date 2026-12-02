@@ -4,7 +4,7 @@ import { Injectable } from "@nestjs/common";
 import { NotFoundDomainError } from "@shared/errors";
 
 /**
- * Dupliqué depuis payments/domain/payment-method.ts plutôt qu'importé — un
+ * Dupliqué depuis payments/domain/payment-method.ts plutôt qu'importé - un
  * module ne doit jamais dépendre des fichiers internes (domain/...) d'un
  * autre module (section 13.2).
  */
@@ -21,7 +21,7 @@ export interface PurchaseCreditPackInput {
 /**
  * ADM-18: achat d'un pack de crédits IA par l'entreprise. Le crédit du
  * portefeuille n'a lieu qu'à la confirmation serveur du paiement (RG-06, par
- * analogie) — voir CreditWalletOnPaymentSucceededListener.
+ * analogie) - voir CreditWalletOnPaymentSucceededListener.
  */
 @Injectable()
 export class PurchaseCreditPackUseCase {

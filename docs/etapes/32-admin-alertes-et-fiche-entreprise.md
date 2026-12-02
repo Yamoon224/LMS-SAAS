@@ -1,4 +1,4 @@
-# Étape 32 — Admin : alertes, KPI manquants, fiche entreprise 360° et archivage
+# Étape 32 - Admin : alertes, KPI manquants, fiche entreprise 360° et archivage
 
 **Date** : 2026-11-19
 **Référence cahier des charges** : ADM-03 (alertes), ADM-01 (KPI), ADM-10 (fiche 360°), ADM-08 (archivage).

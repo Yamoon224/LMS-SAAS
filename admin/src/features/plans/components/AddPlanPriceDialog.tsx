@@ -32,7 +32,7 @@ const DEFAULTS: SetPlanPriceValues = { period: "MONTHLY", currency: "XOF", amoun
 
 /**
  * ADM-17: ajoute une nouvelle version de prix. Les abonnements déjà actifs ne sont jamais
- * impactés — seules les futures souscriptions utiliseront ce nouveau prix.
+ * impactés - seules les futures souscriptions utiliseront ce nouveau prix.
  */
 export function AddPlanPriceDialog({ plan, onOpenChange }: AddPlanPriceDialogProps) {
   const setPlanPrice = useSetPlanPrice(plan?.id ?? "");
@@ -62,7 +62,7 @@ export function AddPlanPriceDialog({ plan, onOpenChange }: AddPlanPriceDialogPro
     <Dialog open={plan !== null} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Nouveau prix — {plan?.name}</DialogTitle>
+          <DialogTitle>Nouveau prix - {plan?.name}</DialogTitle>
           <DialogDescription>
             Crée une nouvelle version de prix pour une périodicité donnée. Les entreprises déjà abonnées
             conservent leur prix actuel : seules les nouvelles souscriptions utiliseront ce tarif.

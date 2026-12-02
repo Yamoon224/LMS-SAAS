@@ -1,4 +1,4 @@
-# Étape 07 — Relevé PDF des reversements
+# Étape 07 - Relevé PDF des reversements
 
 **Date** : 2026-11-17
 **Référence cahier des charges** : ENT-69 (solde et reversements : « historique et relevés PDF »). Le solde, la demande et l'historique existaient ; seul le relevé manquait.

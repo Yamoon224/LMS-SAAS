@@ -23,7 +23,7 @@ export interface EnrollInCourseInput {
   tenantId: string;
   courseId: string;
   locale: string;
-  /** true si le paiement se fait hors plateforme (ENT-12/PUB-08) — l'inscription reste PENDING_VALIDATION. */
+  /** true si le paiement se fait hors plateforme (ENT-12/PUB-08) - l'inscription reste PENDING_VALIDATION. */
   isOfflinePayment: boolean;
 }
 
@@ -38,7 +38,7 @@ export class EnrollmentCreatedEvent {
 
 /**
  * PUB-04/ENT-62: création d'une inscription. RG-05: "le prix d'une formation
- * est figé au moment de l'inscription" — pricePaid copie course.price
+ * est figé au moment de l'inscription" - pricePaid copie course.price
  * immédiatement, une modification ultérieure du prix n'affecte jamais cette
  * inscription. RG-20: un même utilisateur ne peut avoir qu'une inscription
  * par formation (contrainte @@unique([userId, courseId]) côté persistance,

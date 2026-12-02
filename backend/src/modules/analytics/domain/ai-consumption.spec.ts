@@ -50,7 +50,7 @@ describe("buildAiConsumption", () => {
 
 });
 
-describe("buildAiConsumption — coût et marge", () => {
+describe("buildAiConsumption - coût et marge", () => {
   it("laisse coût, valeur et marge à null tant que rien n'est configuré, au lieu de les inventer", () => {
     const report = buildAiConsumption([row({})], noConfig);
     expect(report.totals.providerCostEstimate).toBeNull();

@@ -15,7 +15,7 @@ export type RequestSurface = "admin" | "api" | "business" | "learning" | "unknow
  * sub-domain scheme in section 3.3.
  *
  * This middleware only resolves *which* slug was requested; it does not
- * verify the tenant exists or is active — that is the tenant guard's job
+ * verify the tenant exists or is active - that is the tenant guard's job
  * (BE-01), which can reject with a domain error the DomainErrorFilter maps
  * to HTTP.
  */

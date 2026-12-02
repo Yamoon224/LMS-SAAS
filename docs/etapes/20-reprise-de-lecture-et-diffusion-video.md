@@ -1,7 +1,7 @@
-# Étape 20 — Reprise de lecture, et constat sur la diffusion vidéo adaptative
+# Étape 20 - Reprise de lecture, et constat sur la diffusion vidéo adaptative
 
 **Date** : 2026-11-17
-**Référence cahier des charges** : PUB-16 — « qualité vidéo adaptative avec choix manuel (240p, 360p…), reprise de lecture, pages légères : adapté aux connexions mobiles ».
+**Référence cahier des charges** : PUB-16 - « qualité vidéo adaptative avec choix manuel (240p, 360p…), reprise de lecture, pages légères : adapté aux connexions mobiles ».
 
 Cette étape livre **deux des trois volets** de PUB-16. Le troisième, la **qualité adaptative avec choix manuel, n'est pas fait, volontairement** : il repose sur un socle qui ne peut pas fonctionner aujourd'hui (voir ci-dessous). Il demande une décision d'infrastructure de votre part.
 
@@ -19,7 +19,7 @@ Quand l'apprenant rouvre une leçon vidéo ou audio, la lecture reprend là où 
 
 Si le navigateur signale `saveData`, la vidéo ne précharge plus rien (`preload="none"`) ; sinon seules les métadonnées sont préchargées (comportement existant). Aucune autre « page légère » n'a été entreprise : l'application n'a pas été auditée pour ses performances.
 
-## Non fait : qualité adaptative avec choix manuel — et pourquoi
+## Non fait : qualité adaptative avec choix manuel - et pourquoi
 
 En lisant le code de diffusion, j'ai constaté que **la lecture adaptative (HLS multi-débits) ne peut pas fonctionner de bout en bout aujourd'hui** :
 

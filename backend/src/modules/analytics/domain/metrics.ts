@@ -12,7 +12,7 @@ export function computeCompletionRate(completedCount: number, totalRelevantCount
   return Math.round((completedCount / totalRelevantCount) * 100 * 100) / 100;
 }
 
-/** ADM: revenu mensuel récurrent — normalise chaque abonnement actif à son équivalent mensuel. */
+/** ADM: revenu mensuel récurrent - normalise chaque abonnement actif à son équivalent mensuel. */
 export function normalizeToMonthlyAmount(amount: number, period: "MONTHLY" | "QUARTERLY" | "YEARLY"): number {
   switch (period) {
     case "MONTHLY":
@@ -24,7 +24,7 @@ export function normalizeToMonthlyAmount(amount: number, period: "MONTHLY" | "QU
   }
 }
 
-/** ADM: taux de résiliation — abonnements résiliés sur la période rapportés à l'effectif de début de période. */
+/** ADM: taux de résiliation - abonnements résiliés sur la période rapportés à l'effectif de début de période. */
 export function computeChurnRate(canceledCount: number, activeAtPeriodStartCount: number): number {
   if (activeAtPeriodStartCount === 0) return 0;
   return Math.round((canceledCount / activeAtPeriodStartCount) * 100 * 100) / 100;

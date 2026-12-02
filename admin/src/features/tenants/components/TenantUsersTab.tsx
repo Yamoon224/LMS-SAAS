@@ -46,7 +46,7 @@ function UserActionsMenu({ user, onSelect }: { user: TenantUser; onSelect: (kind
 }
 
 /**
- * ADM-10 / ADM-06 — Utilisateurs : comptes internes (propriétaire, gestionnaires, formateurs), rôles et statuts.
+ * ADM-10 / ADM-06 - Utilisateurs : comptes internes (propriétaire, gestionnaires, formateurs), rôles et statuts.
  * Avec `tenants.suspend` : suspendre / réactiver, renvoyer l'invitation, lien de réinitialisation du mot de passe
  * (envoyé par e-mail, jamais affiché), réinitialiser la 2FA, transférer la propriété. Chaque action est confirmée.
  */
@@ -113,7 +113,7 @@ export function TenantUsersTab({ tenantId, active }: { tenantId: string; active:
                         <TableCell>
                           <div className="flex flex-wrap gap-1">
                             {user.roles.length === 0 ? (
-                              <span className="text-muted-foreground">—</span>
+                              <span className="text-muted-foreground">-</span>
                             ) : (
                               user.roles.map((role) => (
                                 <Badge key={role} variant="outline">

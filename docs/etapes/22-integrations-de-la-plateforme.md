@@ -1,7 +1,7 @@
-# Étape 22 — Intégrations de la plateforme
+# Étape 22 - Intégrations de la plateforme
 
 **Date** : 2026-11-17
-**Référence cahier des charges** : ADM-37 — « Fournisseur IA, service e-mail/SMS/WhatsApp, Google (OAuth pour Meet), AWS (S3, MediaConvert, CloudFront). Secrets chiffrés. »
+**Référence cahier des charges** : ADM-37 - « Fournisseur IA, service e-mail/SMS/WhatsApp, Google (OAuth pour Meet), AWS (S3, MediaConvert, CloudFront). Secrets chiffrés. »
 
 ## Choix de conception (pris sans consultation, à valider)
 

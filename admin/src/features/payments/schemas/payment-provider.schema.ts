@@ -33,7 +33,7 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
 /**
  * Représentation d'un fournisseur configuré (GET /admin/payments/providers).
  * Les identifiants/clés chiffrés ne sont jamais renvoyés par le backend
- * (section 11, "secrets chiffrés") — ce schéma ne les attend donc pas.
+ * (section 11, "secrets chiffrés") - ce schéma ne les attend donc pas.
  */
 export const paymentProviderConfigSchema = z
   .object({

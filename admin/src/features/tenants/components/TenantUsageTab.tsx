@@ -14,7 +14,7 @@ const BAR_CLASSES: Record<QuotaTone, string> = {
   unlimited: "bg-muted-foreground/40",
 };
 
-/** ADM-10 — Activité et usage : formations, apprenants, crédits IA, quotas du plan courant face à l'usage réel. */
+/** ADM-10 - Activité et usage : formations, apprenants, crédits IA, quotas du plan courant face à l'usage réel. */
 export function TenantUsageTab({ overview }: { overview: TenantOverview }) {
   const { usage, subscription } = overview;
 

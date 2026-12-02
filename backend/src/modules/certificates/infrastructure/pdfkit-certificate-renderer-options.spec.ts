@@ -29,7 +29,7 @@ async function render(design: CertificateDesign, renderer = new PdfKitCertificat
   return buffer.toString("latin1");
 }
 
-describe("PdfKitCertificateRendererAdapter — options enrichies", () => {
+describe("PdfKitCertificateRendererAdapter - options enrichies", () => {
   it("produit un PDF Letter", async () => {
     expect(await render({ pageFormat: "LETTER" })).toMatch(/\/MediaBox \[0 0 792 612\]/);
   });

@@ -25,7 +25,7 @@ interface PaymentProviderListProps {
 }
 
 function methodsOf(provider: PaymentProviderConfig): string {
-  return provider.supportedMethods.map((method) => PAYMENT_METHOD_LABELS[method]).join(", ") || "—";
+  return provider.supportedMethods.map((method) => PAYMENT_METHOD_LABELS[method]).join(", ") || "-";
 }
 
 function StatusBadges({ provider }: { provider: PaymentProviderConfig }) {

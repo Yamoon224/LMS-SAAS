@@ -13,7 +13,7 @@ export interface CertificateVerificationResult {
 
 /**
  * ENT-45/PUB: vérification publique d'un certificat par son numéro (lien
- * scanné depuis le QR code). Aucune authentification requise — ne révèle
+ * scanné depuis le QR code). Aucune authentification requise - ne révèle
  * que les informations déjà imprimées sur le certificat lui-même.
  */
 @Injectable()

@@ -135,7 +135,7 @@ export function CreateTenantWizard() {
         .flatMap((plan) =>
           plan.prices
             .filter((price) => price.isActive)
-            .map((price) => ({ value: price.id, label: `${plan.name} — ${BILLING_PERIOD_LABELS[price.period]} (${formatAmount(price.amount, price.currency)})` })),
+            .map((price) => ({ value: price.id, label: `${plan.name} - ${BILLING_PERIOD_LABELS[price.period]} (${formatAmount(price.amount, price.currency)})` })),
         ),
     [plans.data],
   );

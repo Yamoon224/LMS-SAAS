@@ -14,7 +14,7 @@ import { formatAmount, formatDate } from "@/lib/format";
 
 const ACTIVE_STATUSES = ["ACTIVE", "TRIALING", "GRACE_PERIOD"];
 
-/** ADM-10 / ADM-09 — Abonnement : plan courant, période, historique, attribution d'un plan. */
+/** ADM-10 / ADM-09 - Abonnement : plan courant, période, historique, attribution d'un plan. */
 export function TenantSubscriptionTab({
   overview,
   canAssign,
@@ -47,7 +47,7 @@ export function TenantSubscriptionTab({
           {current ? (
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               <InfoField label="Plan">
-                {current.planName} — {BILLING_PERIOD_LABELS[current.period]}
+                {current.planName} - {BILLING_PERIOD_LABELS[current.period]}
               </InfoField>
               <InfoField label="Prix">{formatAmount(current.amount, current.currency)}</InfoField>
               <InfoField label="Statut">
@@ -93,7 +93,7 @@ export function TenantSubscriptionTab({
                 {history.map((row) => (
                   <TableRow key={row.id}>
                     <TableCell className="font-medium">
-                      {row.planName} — {BILLING_PERIOD_LABELS[row.period]}
+                      {row.planName} - {BILLING_PERIOD_LABELS[row.period]}
                     </TableCell>
                     <TableCell>
                       <SubscriptionStatusBadge status={row.status} />

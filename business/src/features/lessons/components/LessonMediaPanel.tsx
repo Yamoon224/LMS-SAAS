@@ -52,7 +52,7 @@ function CurrentMedia({ mediaAssetId, onRemove, removing }: { mediaAssetId: stri
           {pending && <Loader2 className="mr-1 inline h-3 w-3 animate-spin" aria-hidden="true" />}
           {MEDIA_STATUS_LABELS[media.status]}
           {media.sizeBytes ? ` · ${formatBytes(media.sizeBytes)}` : ""}
-          {bad && media.reason ? ` — ${media.reason}` : ""}
+          {bad && media.reason ? ` - ${media.reason}` : ""}
         </p>
       </div>
       <Button type="button" size="sm" variant="outline" disabled={removing} onClick={onRemove} aria-label={`Supprimer le fichier ${media.filename}`}>

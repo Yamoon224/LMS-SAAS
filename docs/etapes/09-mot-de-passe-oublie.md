@@ -1,4 +1,4 @@
-# Étape 09 — Mot de passe oublié
+# Étape 09 - Mot de passe oublié
 
 **Date** : 2026-11-17
 **Référence cahier des charges** : PUB-04 (compte apprenant : « mot de passe oublié »). Le même mécanisme sert aux comptes du back-office Entreprise et du back-office Admin.

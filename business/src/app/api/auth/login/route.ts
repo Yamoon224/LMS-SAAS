@@ -21,7 +21,7 @@ interface LoginRequestBody {
  *
  * Tenant-aware (contrairement à l'app admin) : le backend associe le jeton
  * émis au tenant résolu depuis le `Host` de CETTE requête (AuthController.login
- * lit `req.tenantId`, posé par TenantGuard à partir du sous-domaine) — on
+ * lit `req.tenantId`, posé par TenantGuard à partir du sous-domaine) - on
  * doit donc transmettre le même `Host` reconstruit que le proxy /api/backend
  * (voir lib/tenant.ts), sans quoi la connexion réussirait mais produirait un
  * jeton non scopé à l'entreprise, rejeté par TenantGuard sur l'appel suivant.

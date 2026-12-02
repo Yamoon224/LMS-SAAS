@@ -1,7 +1,7 @@
-# Étape 04 — Transactions (ventes en ligne et hors plateforme)
+# Étape 04 - Transactions (ventes en ligne et hors plateforme)
 
 **Date** : 2026-11-17
-**Référence cahier des charges** : section 6.5 — ENT-68 (historique des ventes : brut, commission, frais, net ; paiements hors plateforme validés ; export CSV/Excel). ENT-66 (tableau de bord) était déjà fait ; ENT-67 (rapports par formation, V1) et ENT-70 (demandes de remboursement) restent à faire.
+**Référence cahier des charges** : section 6.5 - ENT-68 (historique des ventes : brut, commission, frais, net ; paiements hors plateforme validés ; export CSV/Excel). ENT-66 (tableau de bord) était déjà fait ; ENT-67 (rapports par formation, V1) et ENT-70 (demandes de remboursement) restent à faire.
 
 ## Anomalie corrigée en chemin (RG-07)
 
@@ -22,7 +22,7 @@ Les paiements hors plateforme validés **avant** ce correctif n'ont pas de monta
 | `application/list-transactions.use-case.ts` | Cas d'usage. |
 | `presentation/business-wallet.controller.ts` | `GET /business/wallet/transactions`, permission `wallet.view`. |
 
-**Règle de calcul** : le grand livre ne pose que le net dû à l'entreprise. Commission = brut − net − frais, en supposant les frais fournisseur à la charge de l'entreprise (c'est la valeur par défaut codée en dur, ADM-21 ; à revoir quand ce réglage sera configurable par entreprise). Tant qu'une vente n'est pas au grand livre, commission et net valent `null` (affichés « — »). Hors plateforme : net = montant reçu − commission due.
+**Règle de calcul** : le grand livre ne pose que le net dû à l'entreprise. Commission = brut − net − frais, en supposant les frais fournisseur à la charge de l'entreprise (c'est la valeur par défaut codée en dur, ADM-21 ; à revoir quand ce réglage sera configurable par entreprise). Tant qu'une vente n'est pas au grand livre, commission et net valent `null` (affichés « - »). Hors plateforme : net = montant reçu − commission due.
 
 Les requêtes sont toujours filtrées par entreprise. Pas de données d'apprenant exposées (formation et référence seulement).
 

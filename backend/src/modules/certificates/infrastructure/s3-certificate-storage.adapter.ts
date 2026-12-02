@@ -8,7 +8,7 @@ import type { CertificateStoragePort } from "../domain/certificate-storage.port"
 /**
  * Adaptateur de stockage dédié à ce module (section 13.2: pas de dépendance
  * au client S3 interne du module media). Le PDF est généré côté serveur et
- * téléversé directement — contrairement au module media, il n'y a jamais
+ * téléversé directement - contrairement au module media, il n'y a jamais
  * d'URL présignée d'upload à fournir à un client.
  */
 @Injectable()

@@ -19,7 +19,7 @@ export interface TranslationJobProps {
 /**
  * Entité pure du domaine TranslationJob : aucune dépendance à NestJS, à
  * l'ORM ou au fournisseur IA (section 13.2). ADM-18: "le gestionnaire
- * confirme le coût estimé avant que le débit n'ait lieu" — le passage de
+ * confirme le coût estimé avant que le débit n'ait lieu" - le passage de
  * ESTIMATED à CONFIRMED matérialise ce consentement explicite.
  */
 export class TranslationJob {

@@ -1,7 +1,7 @@
 /**
  * Événements de domaine publics du module certificates. Contrairement aux
  * fichiers de domain/application/infrastructure/presentation, ce fichier est
- * une sortie publique au même titre que la façade — les autres modules
+ * une sortie publique au même titre que la façade - les autres modules
  * peuvent s'y abonner (@OnEvent) sans violer les frontières de couches
  * (section 13.2, "communication entre modules... par événements de domaine").
  */
@@ -15,7 +15,7 @@ export class CertificateIssuedEvent {
   ) {}
 }
 
-/** ENT-44: attestation de suivi délivrée — consommé par notifications (apprenant) et audit. */
+/** ENT-44: attestation de suivi délivrée - consommé par notifications (apprenant) et audit. */
 export class AttestationIssuedEvent {
   constructor(
     public readonly attestationId: string,

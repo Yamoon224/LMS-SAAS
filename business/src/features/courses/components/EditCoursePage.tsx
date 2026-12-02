@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCourse } from "@/features/courses/hooks/useCourse";
 import { ApiError } from "@/lib/api-client";
 
-/** Page d'édition d'une formation (ENT-15/ENT-21) — charge la fiche puis rend EditCourseForm. */
+/** Page d'édition d'une formation (ENT-15/ENT-21) - charge la fiche puis rend EditCourseForm. */
 export function EditCoursePage({ courseId }: { courseId: string }) {
   const { data: course, isLoading, isError, error } = useCourse(courseId);
 

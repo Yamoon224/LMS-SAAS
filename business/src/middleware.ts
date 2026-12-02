@@ -32,7 +32,7 @@ const PUBLIC_PATHS = ["/login", "/activate", "/forgot-password", "/reset-passwor
  *    (TenantGuard), qui reste la source de vérité.
  *
  * 2. Protection des routes contre un accès non authentifié, en vérifiant la
- *    seule présence du cookie de session (pas sa validité JWT complète —
+ *    seule présence du cookie de session (pas sa validité JWT complète -
  *    cette vérification forte reste faite par le backend sur chaque appel
  *    API, via le proxy /api/backend).
  *

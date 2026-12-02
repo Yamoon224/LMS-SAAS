@@ -9,7 +9,7 @@ import { ProcessWebhookUseCase } from "../application/process-webhook.use-case";
 /**
  * BE-05: point d'entrée des webhooks de paiement, un par fournisseur
  * (ex. /v1/payments/webhooks/paystack). Le corps brut (Buffer) est exigé
- * pour la vérification HMAC — voir shared/middleware/raw-body.middleware.ts
+ * pour la vérification HMAC - voir shared/middleware/raw-body.middleware.ts
  * et son branchement dans main.ts, appliqué uniquement sur ce préfixe.
  */
 @ApiTags("Webhooks paiement")

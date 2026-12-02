@@ -99,7 +99,7 @@ export function PlanCard({ plan, period, currentPrice, currentPriceId, hasSubscr
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
-        title={`${actionLabel} — ${plan.name}`}
+        title={`${actionLabel} - ${plan.name}`}
         description={confirmationText()}
         confirmLabel="Confirmer"
         destructive={false}

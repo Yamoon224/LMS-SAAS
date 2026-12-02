@@ -7,7 +7,7 @@ import { plansQueryKey } from "./usePlans";
 
 /**
  * ADM-17: ajoute une nouvelle version de prix à un plan. Ne modifie jamais
- * les abonnements existants — seules les nouvelles souscriptions utilisent
+ * les abonnements existants - seules les nouvelles souscriptions utilisent
  * le nouveau prix (la version précédente reste figée sur les abonnements en
  * cours, cf. commentaire du use-case backend SetPlanPriceUseCase).
  */

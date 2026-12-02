@@ -11,7 +11,7 @@ export interface PublicTenantProfile {
   name: string;
   slug: string;
   branding: PublicBranding;
-  /** ENT-12 : liste blanche — instructions de paiement hors plateforme (null si désactivé). */
+  /** ENT-12 : liste blanche - instructions de paiement hors plateforme (null si désactivé). */
   offlinePaymentEnabled: boolean;
   offlinePaymentInstructions: string | null;
 }

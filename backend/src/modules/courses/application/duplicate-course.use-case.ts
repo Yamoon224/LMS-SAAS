@@ -10,7 +10,7 @@ import type { CourseRepositoryPort } from "../domain/course.repository.port";
 /**
  * ENT-20: "dupliquer une formation (structure, contenus, quiz) pour en créer
  * une variante." Ce use case ne duplique que la fiche formation (titre,
- * prix, type...), toujours en Brouillon — la copie de la structure
+ * prix, type...), toujours en Brouillon - la copie de la structure
  * (modules/leçons/quiz) est déléguée aux modules Modules & Content et
  * Assessments via l'événement émis, qui en sont responsables et pas Courses.
  */

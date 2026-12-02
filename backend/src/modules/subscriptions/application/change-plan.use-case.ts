@@ -20,7 +20,7 @@ export interface ChangePlanInput {
   isUpgrade: boolean;
   /**
    * true sur les routes entreprise: le plan cible doit être public et `isUpgrade` n'est PAS
-   * cru sur parole — la montée en gamme n'est immédiate que si le prix cible (ramené au
+   * cru sur parole - la montée en gamme n'est immédiate que si le prix cible (ramené au
    * mois) est réellement supérieur au prix courant, sinon le changement est planifié.
    */
   selfService?: boolean;

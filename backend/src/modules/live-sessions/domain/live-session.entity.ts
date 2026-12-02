@@ -87,7 +87,7 @@ export class LiveSession {
     return this.props.replayUrl;
   }
 
-  /** ENT-52: capacité optionnelle — null = illimitée. */
+  /** ENT-52: capacité optionnelle - null = illimitée. */
   hasAvailableSeat(currentRegistrations: number): boolean {
     if (this.props.capacity === null) return true;
     return currentRegistrations < this.props.capacity;

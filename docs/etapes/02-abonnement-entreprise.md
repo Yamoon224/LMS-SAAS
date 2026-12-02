@@ -1,7 +1,7 @@
-# Étape 02 — Abonnement et facturation (back-office Entreprise)
+# Étape 02 - Abonnement et facturation (back-office Entreprise)
 
 **Date** : 2026-11-17
-**Référence cahier des charges** : section 6.1 — ENT-01 (choix d'un plan), ENT-04 (changement de plan), ENT-07 (usage du plan)
+**Référence cahier des charges** : section 6.1 - ENT-01 (choix d'un plan), ENT-04 (changement de plan), ENT-07 (usage du plan)
 
 ## Objectif
 
@@ -11,7 +11,7 @@ Donner à l'entreprise une page « Abonnement » : plan courant, jauges d'usage 
 
 | Fichier | Changement |
 | --- | --- |
-| `modules/plans/presentation/business-plans.controller.ts` | `GET /business/plans` renvoie désormais les **prix actifs** de chaque plan (id, périodicité, devise, montant, jours d'essai) — sans eux, impossible de souscrire (le POST attend un `planPriceId`). Nouvel endpoint `GET /business/plans/usage` : usage courant et limite de chaque quota (`maxCourses`, `maxActiveLearners`, `maxManagers`, `storageGb`, `liveSessionsPerMonth`), permission `subscriptions.manage`. |
+| `modules/plans/presentation/business-plans.controller.ts` | `GET /business/plans` renvoie désormais les **prix actifs** de chaque plan (id, périodicité, devise, montant, jours d'essai) - sans eux, impossible de souscrire (le POST attend un `planPriceId`). Nouvel endpoint `GET /business/plans/usage` : usage courant et limite de chaque quota (`maxCourses`, `maxActiveLearners`, `maxManagers`, `storageGb`, `liveSessionsPerMonth`), permission `subscriptions.manage`. |
 | `modules/subscriptions/presentation/business-subscriptions.controller.ts` | `GET /business/subscription` expose aussi `planPriceId`, `startedAt`, `graceEndsAt`. |
 | `modules/subscriptions/domain/subscription.entity.ts` | Getters `startedAt` et `graceEndsAt`. |
 

@@ -11,7 +11,7 @@ interface DeepLResponse {
  * Adaptateur HTTP vers un fournisseur de traduction automatique compatible
  * DeepL (section 12.5). URL de base et clé API injectées via variables
  * d'environnement (TRANSLATION_API_URL / TRANSLATION_API_KEY) plutôt qu'un
- * SDK dédié — même approche que les passerelles de paiement (fetch natif,
+ * SDK dédié - même approche que les passerelles de paiement (fetch natif,
  * testable sans appel réseau réel).
  */
 @Injectable()

@@ -9,7 +9,7 @@ export interface ModuleCompletionInput {
   lessons: LessonCompletionCheck[];
   /** RG-08(b): présence(s) live obligatoire(s) du module, déjà résolue(s) par le module live-sessions. */
   requiredLiveAttendanceSatisfied: boolean;
-  /** RG-08(c): quiz réussi selon la note minimale — null si le module n'a pas de quiz. */
+  /** RG-08(c): quiz réussi selon la note minimale - null si le module n'a pas de quiz. */
   quizPassed: boolean | null;
 }
 
@@ -17,7 +17,7 @@ export interface ModuleCompletionInput {
  * RG-08: "un module est validé lorsque : (a) les contenus obligatoires sont
  * consultés selon leur critère, (b) les présences live obligatoires sont
  * enregistrées, (c) le quiz est réussi selon la note minimale." Fonction
- * pure du domaine (section 13.1) — ne connaît ni Lesson, ni Quiz, ni
+ * pure du domaine (section 13.1) - ne connaît ni Lesson, ni Quiz, ni
  * LiveSession ; ne fait que combiner leurs verdicts déjà calculés.
  */
 export function isModuleValidated(input: ModuleCompletionInput): boolean {

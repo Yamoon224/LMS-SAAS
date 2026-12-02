@@ -7,7 +7,7 @@ import { QUIZ_REPOSITORY } from "../domain/quiz.repository.port";
 import type { CreateQuestionData } from "../domain/quiz.repository.port";
 import type { QuizRepositoryPort } from "../domain/quiz.repository.port";
 
-/** ENT-27: création des questions — au moins une bonne réponse, énoncé nettoyé (BE-09). */
+/** ENT-27: création des questions - au moins une bonne réponse, énoncé nettoyé (BE-09). */
 @Injectable()
 export class ManageQuizQuestionsUseCase {
   constructor(@Inject(QUIZ_REPOSITORY) private readonly quizRepository: QuizRepositoryPort) {}

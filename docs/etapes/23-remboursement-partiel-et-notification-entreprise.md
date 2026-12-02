@@ -1,4 +1,4 @@
-# Étape 23 — Remboursement partiel et notification de l'entreprise
+# Étape 23 - Remboursement partiel et notification de l'entreprise
 
 **Date** : 2026-11-17
 **Référence cahier des charges** : ENT-70 (examen des demandes), RG-25 (remboursement au prorata), section 9.5.

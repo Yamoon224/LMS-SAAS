@@ -32,7 +32,7 @@ describe("drawQuestions (ENT-28)", () => {
 
   it("shuffles deterministically with an injected random function", () => {
     // A constant "random" of 0 always picks index 0 in Fisher-Yates, i.e. no actual swap effect
-    // beyond what the sequence dictates — deterministic and reproducible either way.
+    // beyond what the sequence dictates - deterministic and reproducible either way.
     const fixedRandom = () => 0;
     const result = drawQuestions(questions, 4, true, fixedRandom);
     expect(result).toHaveLength(4);

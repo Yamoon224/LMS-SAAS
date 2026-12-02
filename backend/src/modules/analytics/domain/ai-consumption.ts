@@ -1,5 +1,5 @@
 /**
- * ADM-34 : consommation IA par entreprise — tâches de traduction, crédits consommés, coût fournisseur estimé et marge.
+ * ADM-34 : consommation IA par entreprise - tâches de traduction, crédits consommés, coût fournisseur estimé et marge.
  * Fonctions pures (section 13.1) : l'infrastructure fournit les comptages bruts, le domaine calcule.
  */
 

@@ -67,7 +67,7 @@ export class Quiz {
     });
   }
 
-  /** ENT-28: "nombre de questions tirées aléatoirement" — ou toutes si non configuré. */
+  /** ENT-28: "nombre de questions tirées aléatoirement" - ou toutes si non configuré. */
   get questionCountForAttempt(): number {
     return this.props.questionsToDraw ?? this.props.questions.length;
   }

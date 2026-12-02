@@ -59,7 +59,7 @@ export const lessonSchema = z.object({
 });
 export type Lesson = z.infer<typeof lessonSchema>;
 
-/** GET /public/enrollments/:id/locales — langues dans lesquelles lire la formation (PUB-17). */
+/** GET /public/enrollments/:id/locales - langues dans lesquelles lire la formation (PUB-17). */
 export const courseLocalesSchema = z.object({
   sourceLocale: z.string(),
   /** Langue d'origine d'abord, puis les traductions publiées et activées. */

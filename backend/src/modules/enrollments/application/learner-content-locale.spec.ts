@@ -113,7 +113,7 @@ describe("ResolveLearnerContentLocaleUseCase", () => {
   });
 });
 
-describe("GetLearnerLessonUseCase — langue de lecture (PUB-17)", () => {
+describe("GetLearnerLessonUseCase - langue de lecture (PUB-17)", () => {
   it("sert la traduction publiée quand la langue est lisible", async () => {
     const { lesson } = build({ publishedLocales: ["en"], translated: { title: "Intro", contentHtml: "<p>Hello</p>" } });
     const view = await lesson.execute("e1", "l1", "u1", "t1", "en");
@@ -147,7 +147,7 @@ describe("GetLearnerLessonUseCase — langue de lecture (PUB-17)", () => {
   });
 });
 
-describe("GetLearnerCourseContentUseCase — titres des leçons (PUB-17)", () => {
+describe("GetLearnerCourseContentUseCase - titres des leçons (PUB-17)", () => {
   it("traduit les titres de leçons publiés et laisse les titres de modules d'origine", async () => {
     const { summary } = build({ publishedLocales: ["en"] });
     const result = await summary.execute("e1", "u1", "t1", "en");

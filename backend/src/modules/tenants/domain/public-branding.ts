@@ -38,7 +38,7 @@ function asHexColor(value: unknown): string | null {
 /**
  * Extrait défensivement la charte publique du JSON libre `Tenant.branding` (forme non contractuelle :
  * `{ logoUrl }`, `{ logo: "..." }` ou `{ logo: { url } }` ; `{ primaryColor }`, `{ colors: { primary } }`...).
- * Toute forme inconnue ou invalide donne `null` — aucun champ interne n'est jamais relayé.
+ * Toute forme inconnue ou invalide donne `null` - aucun champ interne n'est jamais relayé.
  */
 export function extractPublicBranding(branding: unknown): PublicBranding {
   const root = asRecord(branding);

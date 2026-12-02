@@ -23,12 +23,12 @@ export function formatDuration(minutes: number | null | undefined, labels: Forma
 }
 
 export function formatDate(value: string | Date | null | undefined, locale: Locale): string {
-  if (!value) return "—";
+  if (!value) return "-";
   return new Date(value).toLocaleDateString(INTL_TAGS[locale], { dateStyle: "long" });
 }
 
 export function formatDateTime(value: string | Date | null | undefined, locale: Locale): string {
-  if (!value) return "—";
+  if (!value) return "-";
   return new Date(value).toLocaleString(INTL_TAGS[locale], { dateStyle: "full", timeStyle: "short" });
 }
 

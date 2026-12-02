@@ -8,7 +8,7 @@ import { USER_REPOSITORY } from "../domain/user.repository.port";
 import type { UserRepositoryPort } from "../domain/user.repository.port";
 
 /**
- * Résout l'utilisateur Propriétaire d'un tenant — destinataire des
+ * Résout l'utilisateur Propriétaire d'un tenant - destinataire des
  * notifications d'entreprise (rappels d'abonnement, reversements exécutés,
  * paiements échoués) quand aucun utilisateur précis n'est concerné.
  */

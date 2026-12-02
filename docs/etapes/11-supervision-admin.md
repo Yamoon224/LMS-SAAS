@@ -1,7 +1,7 @@
-# Étape 11 — Supervision globale de l'Admin
+# Étape 11 - Supervision globale de l'Admin
 
 **Date** : 2026-11-17
-**Référence cahier des charges** : section 5.5 — ADM-29 (formations), ADM-30 (apprenants), ADM-31 (certificats), ADM-32 (transactions). Lecture seule.
+**Référence cahier des charges** : section 5.5 - ADM-29 (formations), ADM-30 (apprenants), ADM-31 (certificats), ADM-32 (transactions). Lecture seule.
 
 ## Backend (`backend/src/modules/analytics/`)
 

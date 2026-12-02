@@ -12,7 +12,7 @@ export class AdminAlertsController {
 
   @Get()
   @RequirePermissions("analytics.view")
-  @ApiOperation({ summary: "Alertes actives typées (sévérité, compteur, lien d'action) — ADM-03" })
+  @ApiOperation({ summary: "Alertes actives typées (sévérité, compteur, lien d'action) - ADM-03" })
   alerts() {
     return this.getAdminAlertsUseCase.execute();
   }

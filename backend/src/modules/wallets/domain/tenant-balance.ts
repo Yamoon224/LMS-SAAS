@@ -1,5 +1,5 @@
 /**
- * ADM-22: solde d'une entreprise, dérivé du grand livre — jamais stocké
+ * ADM-22: solde d'une entreprise, dérivé du grand livre - jamais stocké
  * directement (BE-06: "les soldes sont calculés à partir du grand livre").
  */
 export interface TenantBalance {

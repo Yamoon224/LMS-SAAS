@@ -108,7 +108,7 @@ export class MediaAsset {
     this.transitionTo(MediaAssetStatus.PROCESSING);
   }
 
-  /** Marque l'asset prêt — directement depuis UPLOADING pour un fichier non vidéo, ou après transcodage. */
+  /** Marque l'asset prêt - directement depuis UPLOADING pour un fichier non vidéo, ou après transcodage. */
   markReady(hlsPrefix?: string, durationSeconds?: number): void {
     this.transitionTo(MediaAssetStatus.READY);
     this.props.hlsPrefix = hlsPrefix ?? null;

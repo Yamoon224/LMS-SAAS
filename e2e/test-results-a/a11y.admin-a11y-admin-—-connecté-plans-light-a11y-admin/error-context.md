@@ -6,7 +6,7 @@
 
 # Test info
 
-- Name: a11y.admin.spec.ts >> a11y admin — connecté >> plans light
+- Name: a11y.admin.spec.ts >> a11y admin - connecté >> plans light
 - Location: e2e\tests\a11y.admin.spec.ts:30:7
 
 # Error details

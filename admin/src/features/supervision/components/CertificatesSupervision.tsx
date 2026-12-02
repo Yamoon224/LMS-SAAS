@@ -67,7 +67,7 @@ const COLUMNS: DataTableColumn<SupervisedCertificate>[] = [
     header: "Score",
     accessor: (certificate) => certificate.scorePercent ?? -1,
     exportValue: (certificate) => certificate.scorePercent ?? "",
-    cell: (certificate) => (certificate.scorePercent === null ? "—" : `${certificate.scorePercent} %`),
+    cell: (certificate) => (certificate.scorePercent === null ? "-" : `${certificate.scorePercent} %`),
   },
   {
     id: "issuedAt",

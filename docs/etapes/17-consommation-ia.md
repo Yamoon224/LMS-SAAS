@@ -1,7 +1,7 @@
-# Étape 17 — Consommation IA (vue Admin)
+# Étape 17 - Consommation IA (vue Admin)
 
 **Date** : 2026-11-17
-**Référence cahier des charges** : ADM-34 (lot V1) — « tâches de traduction par entreprise, crédits consommés, coût fournisseur estimé, marge ».
+**Référence cahier des charges** : ADM-34 (lot V1) - « tâches de traduction par entreprise, crédits consommés, coût fournisseur estimé, marge ».
 
 ## Définitions retenues
 

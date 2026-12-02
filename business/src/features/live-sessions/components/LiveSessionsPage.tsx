@@ -42,7 +42,7 @@ function CourseSessions({ courseId }: { courseId: string }) {
   type Session = LiveSessionItem;
 
   function renderLinks(session: Session) {
-    if (!session.meetLink && !session.replayUrl) return <span className="text-muted-foreground">—</span>;
+    if (!session.meetLink && !session.replayUrl) return <span className="text-muted-foreground">-</span>;
     return (
       <div className="flex flex-col gap-1 text-xs">
         {session.meetLink && (

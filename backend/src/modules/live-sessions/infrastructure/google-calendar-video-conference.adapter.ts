@@ -12,7 +12,7 @@ import type {
 /**
  * Adaptateur Google Calendar API (section 12.6) : crée un événement avec
  * visioconférence Google Meet (conferenceData) via un compte de service
- * unique de la plateforme — aucune connexion Google par tenant n'est
+ * unique de la plateforme - aucune connexion Google par tenant n'est
  * requise, cohérent avec le reste de l'intégration (section 4.1, module
  * Live Sessions).
  */

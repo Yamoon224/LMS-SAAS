@@ -43,15 +43,15 @@ il faut donc faire pointer un vrai sous-domaine vers `127.0.0.1` :
 Le proxy `/api/backend/[...path]` (voir `src/lib/tenant.ts`) reconstruit alors
 le header `Host` attendu par le backend (`{slug}-backoffice.{APP_BASE_DOMAIN}`)
 à partir du slug résolu par le middleware, indépendamment de l'URL réelle de
-`NEXT_PUBLIC_API_URL` — donc même si l'API tourne sur `localhost:3001`, le
+`NEXT_PUBLIC_API_URL` - donc même si l'API tourne sur `localhost:3001`, le
 backend verra un `Host` tenant-scopé cohérent et résoudra le bon tenant.
 
 Sans entrée hosts (accès via `localhost:3000` brut), aucun slug n'est résolu :
 les pages se chargent mais tout appel à une route `business/*` échoue côté
-backend avec `TENANT_NON_RESOLU` (404) — attendu, pas un bug.
+backend avec `TENANT_NON_RESOLU` (404) - attendu, pas un bug.
 
 ## Session, permissions et en-tête Host (notes)
 
-- `GET /api/auth/session` décode le JWT httpOnly côté serveur et renvoie `{ userId, roles, permissions }` (jamais le jeton). L'UI s'en sert pour masquer la navigation / les actions et afficher « Accès non autorisé » — confort uniquement, le backend reste l'autorité.
+- `GET /api/auth/session` décode le JWT httpOnly côté serveur et renvoie `{ userId, roles, permissions }` (jamais le jeton). L'UI s'en sert pour masquer la navigation / les actions et afficher « Accès non autorisé » - confort uniquement, le backend reste l'autorité.
 - Le backend lit `x-forwarded-host` avant `host`. Le `fetch` de Node (undici) **ignore un `Host` forgé** : les handlers `/api/auth/login` et `/api/backend/*` envoient donc aussi `X-Forwarded-Host`. En production, le reverse proxy doit écraser `X-Forwarded-Host` fourni par le client.
 - Le cookie d'accès (15 min) expire avant le refresh token (7 j) : proxy, middleware et `/api/auth/session` rafraîchissent en silence.

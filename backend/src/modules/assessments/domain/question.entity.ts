@@ -14,7 +14,7 @@ export interface QuestionProps {
 
 /**
  * Entité pure du domaine Question (ENT-27) : aucune dépendance à NestJS ou à
- * l'ORM (section 13.2). Porte la logique de correction — une question
+ * l'ORM (section 13.2). Porte la logique de correction - une question
  * multiple exige exactement l'ensemble des bonnes réponses, ni plus ni moins.
  */
 export class Question {
@@ -62,7 +62,7 @@ export class Question {
 
   /**
    * RG-11/ENT-27: une réponse est correcte si l'ensemble des identifiants
-   * sélectionnés correspond exactement à l'ensemble des bonnes réponses —
+   * sélectionnés correspond exactement à l'ensemble des bonnes réponses -
    * pour un QCM à réponse unique comme à réponses multiples, le critère est
    * le même (égalité d'ensembles), ce qui exclut qu'une sélection partielle
    * ou excédentaire soit comptée comme correcte.

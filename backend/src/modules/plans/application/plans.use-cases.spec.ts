@@ -31,7 +31,7 @@ const plan = (isArchived = false) =>
     prices: [],
   });
 
-describe("ArchivePlanUseCase — plan introuvable", () => {
+describe("ArchivePlanUseCase - plan introuvable", () => {
   it("lève NotFound à l'archivage et au désarchivage, sans événement", async () => {
     const repository = { findById: jest.fn().mockResolvedValue(null), archive: jest.fn(), unarchive: jest.fn() };
     const emitter = { emit: jest.fn() };

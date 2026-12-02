@@ -1,14 +1,14 @@
-# Étape 18 — Santé technique (vue Admin)
+# Étape 18 - Santé technique (vue Admin)
 
 **Date** : 2026-11-17
-**Référence cahier des charges** : ADM-35 (lot V1) — « état des files de tâches, taux d'erreur des webhooks, espace de stockage global ».
+**Référence cahier des charges** : ADM-35 (lot V1) - « état des files de tâches, taux d'erreur des webhooks, espace de stockage global ».
 
 ## Ce qui est mesuré
 
 | Composant | Mesure | Seuil « dégradé » |
 | --- | --- | --- |
 | **File de tâches** (envoi d'e-mails et de SMS) | Tâches en attente, en cours, différées, en échec, en pause. | Au moins une tâche en échec, ou plus de 100 tâches en attente ou différées. |
-| **File injoignable** (ex. Redis arrêté) | Signalée « Arrêté » avec un message explicite, **sans faire échouer le reste de la page**. | — |
+| **File injoignable** (ex. Redis arrêté) | Signalée « Arrêté » avec un message explicite, **sans faire échouer le reste de la page**. | - |
 | **Webhooks de paiement** (24 dernières heures) | Reçus et en erreur, par fournisseur et au total. Erreur = signature invalide, référence inconnue ou échec de traitement ; les doublons (réémission du fournisseur) ne comptent pas. | 20 % d'erreurs ou plus, sur au moins 5 événements (en dessous, le taux n'est pas significatif). |
 | **Stockage global** | Taille cumulée et nombre de fichiers téléversés, plus les 5 entreprises les plus consommatrices. | Aucun seuil (pas de quota global défini dans le cahier des charges). |
 
@@ -34,7 +34,7 @@ Garde-fous, testés :
 | `notifications` : `NotificationQueuePort.getStats`, adaptateur BullMQ, `NotificationsFacade.getQueueStats` | État de la file, exposé par la **façade publique** du module (aucun import interne). |
 | `payments` : `WebhookEventLogPort`, `webhook-event-log.prisma-repository.ts`, `process-webhook.use-case.ts` | Journal des issues. |
 
-## Modèle de données — à appliquer
+## Modèle de données - à appliquer
 
 `prisma/schema.prisma` : table `webhook_events` (+ enum `WebhookOutcome`) → `prisma db push`. Le client Prisma est déjà régénéré ici. Aucune nouvelle permission ni variable d'environnement.
 

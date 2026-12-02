@@ -1,4 +1,4 @@
-# Étape 29 — Vitrine publique et confort apprenant
+# Étape 29 - Vitrine publique et confort apprenant
 
 **Date** : 2026-11-18
 **Référence cahier des charges** : PUB-01, 02, 03, 05, 09, 12, 13, 18 (section 7) ; SEO. Rapport d'écarts : `docs/RAPPORT-CONFORMITE-CDC.md`, section « Apprenant ».

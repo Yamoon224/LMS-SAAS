@@ -9,7 +9,7 @@ import type {
 /**
  * ADM-09: lecture admin de l'abonnement courant (le plus récent) d'une
  * entreprise, enrichi du plan et du prix associés. Ne fait qu'exposer en
- * lecture ce que SubscriptionRepositoryPort peut déjà retrouver — aucune
+ * lecture ce que SubscriptionRepositoryPort peut déjà retrouver - aucune
  * règle métier nouvelle.
  */
 @Injectable()

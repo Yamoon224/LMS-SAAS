@@ -24,7 +24,7 @@ export function StatCard({ label, value, hint, icon: Icon, isLoading }: StatCard
       {isLoading ? (
         <Skeleton className="mt-3 h-8 w-24" />
       ) : (
-        <p className="mt-2 truncate font-display text-2xl font-semibold tracking-tight tabular-nums">{value ?? "—"}</p>
+        <p className="mt-2 truncate font-display text-2xl font-semibold tracking-tight tabular-nums">{value ?? "-"}</p>
       )}
       {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
     </Card>

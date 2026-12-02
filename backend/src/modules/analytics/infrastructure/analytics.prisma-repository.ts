@@ -12,7 +12,7 @@ import type { PlatformTrendsRaw, TrendGranularity } from "../domain/platform-tre
 
 /**
  * Interroge directement les tables Prisma d'autres modules (course,
- * enrollment, subscription, ledgerEntry...) plutôt que leurs façades — ce
+ * enrollment, subscription, ledgerEntry...) plutôt que leurs façades - ce
  * module a structurellement besoin d'agrégations transverses qu'aucune
  * façade métier n'a de raison d'exposer (même précédent que
  * PlanQuotaPrismaRepository dans le module plans, section 13.2: une table

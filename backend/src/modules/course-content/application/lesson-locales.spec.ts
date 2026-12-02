@@ -18,7 +18,7 @@ function buildRepository(overrides: Partial<jest.Mocked<LessonLocaleRepositoryPo
 
 const MALICIOUS = '<p>Bonjour</p><script>alert(1)</script><img src="x" onerror="alert(2)">';
 
-describe("UpsertLessonLocaleUseCase — le HTML traduit est assaini à l'écriture (BE-09)", () => {
+describe("UpsertLessonLocaleUseCase - le HTML traduit est assaini à l'écriture (BE-09)", () => {
   it("retire scripts et gestionnaires d'événements avant d'enregistrer", async () => {
     const repository = buildRepository();
     await new UpsertLessonLocaleUseCase(repository).execute({

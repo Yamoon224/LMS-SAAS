@@ -83,7 +83,7 @@ export class SupervisionPrismaRepository implements SupervisionRepositoryPort {
       fullName: `${learner.firstName} ${learner.lastName}`.trim(),
       email: learner.email,
       tenantId: learner.tenantId,
-      tenantName: learner.tenant?.name ?? "—",
+      tenantName: learner.tenant?.name ?? "-",
       status: learner.status,
       enrollmentsCount: learner._count.enrollments,
       lastLoginAt: learner.lastLoginAt,

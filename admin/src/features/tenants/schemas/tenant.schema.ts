@@ -12,7 +12,7 @@ export type TenantStatus = z.infer<typeof tenantStatusSchema>;
  *
  * NOTE: le backend n'expose pas encore d'endpoint `GET /admin/tenants` de
  * liste (seuls POST /admin/tenants, POST /admin/tenants/:id/suspend et
- * GET /admin/tenants/:id existent à ce jour) — voir le rapport de livraison.
+ * GET /admin/tenants/:id existent à ce jour) - voir le rapport de livraison.
  * Ce schéma est volontairement permissif (passthrough) pour absorber les
  * champs additionnels renvoyés par la fiche 360° (GET /admin/tenants/:id)
  * sans casser au premier changement de forme côté backend.

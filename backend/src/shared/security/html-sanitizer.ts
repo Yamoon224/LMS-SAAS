@@ -3,7 +3,7 @@ import sanitizeHtmlLib from "sanitize-html";
 /**
  * BE-09: "Nettoyage du HTML issu de CKEditor (liste blanche)". Autorise les
  * balises de mise en forme riche (titres, tableaux, images, vidéos intégrées,
- * blocs de code — ENT-23) tout en retirant scripts, gestionnaires d'événements
+ * blocs de code - ENT-23) tout en retirant scripts, gestionnaires d'événements
  * et balises actives (XSS). Choisi plutôt que DOMPurify/jsdom pour rester un
  * paquet Node pur, sans dépendance DOM ni souci de transformation ESM en test.
  */

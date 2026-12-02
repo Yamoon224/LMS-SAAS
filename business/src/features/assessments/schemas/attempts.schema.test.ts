@@ -29,7 +29,7 @@ describe("tentatives d'examen (ENT-37)", () => {
       startedAt: "2026-11-01T10:00:00.000Z",
       submittedAt: null,
     });
-    expect(formatScore(row.scorePercent)).toBe("—");
+    expect(formatScore(row.scorePercent)).toBe("-");
   });
 
   it("refuse un statut inconnu", () => {
@@ -60,7 +60,7 @@ describe("filtres et durée des tentatives (ENT-37)", () => {
   });
 
   it("formate la durée", () => {
-    expect(formatDuration(null)).toBe("—");
+    expect(formatDuration(null)).toBe("-");
     expect(formatDuration(45)).toBe("45 s");
     expect(formatDuration(725)).toBe("12 min 05 s");
   });

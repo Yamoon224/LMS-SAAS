@@ -27,7 +27,7 @@ export interface PayoutProps {
 
 /**
  * Entité pure du domaine Payout (ADM-24: "double validation, opérateur puis
- * finance"). Porte les règles de transition — l'identité de l'opérateur et
+ * finance"). Porte les règles de transition - l'identité de l'opérateur et
  * du valideur finance doivent être deux utilisateurs distincts, vérifié ici
  * plutôt que dans l'infrastructure pour que la règle soit testable sans base.
  */

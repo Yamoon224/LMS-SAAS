@@ -20,7 +20,7 @@ import { Spinner } from "@/components/ui/spinner";
  * Formulaire d'édition (ENT-15/ENT-21). Réutilise les mêmes sous-composants
  * de champs que le formulaire de création, rendus génériques sur
  * CreateCourseValues | UpdateCourseValues. `type`, `sourceLocale` et `currency`
- * ne sont pas éditables (UpdateCourseDto ne les accepte pas — immuables après
+ * ne sont pas éditables (UpdateCourseDto ne les accepte pas - immuables après
  * création, cf. course.schema.ts) : affichés en lecture seule via
  * CourseGeneralFields/CoursePricingFields, jamais soumis.
  */

@@ -4,7 +4,7 @@ import { RequirePermissions } from "@shared/decorators";
 
 import { GetPlatformHealthUseCase } from "../application/get-platform-health.use-case";
 
-/** ADM-35 : santé technique — files de tâches, taux d'erreur des webhooks, espace de stockage global. */
+/** ADM-35 : santé technique - files de tâches, taux d'erreur des webhooks, espace de stockage global. */
 @ApiTags("Admin / Santé technique")
 @Controller("admin/health")
 export class AdminHealthController {

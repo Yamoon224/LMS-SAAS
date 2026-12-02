@@ -8,7 +8,7 @@ test.setTimeout(240_000);
 const anonymous = { cookies: [], origins: [] };
 const authed = [{ name: "tableau de bord", path: "/" }, { name: "entreprises", path: "/tenants" }, { name: "plans", path: "/plans" } ];
 
-test.describe("a11y admin — connexion", () => {
+test.describe("a11y admin - connexion", () => {
   test.use({ storageState: anonymous });
   for (const theme of ["light", "dark"] as const) {
     test(`login ${theme}`, async ({ page }) => {
@@ -24,7 +24,7 @@ test.describe("a11y admin — connexion", () => {
   });
 });
 
-test.describe("a11y admin — connecté", () => {
+test.describe("a11y admin - connecté", () => {
   for (const theme of ["light", "dark"] as const) {
     for (const p of authed) {
       test(`${p.name} ${theme}`, async ({ page }) => {

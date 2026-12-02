@@ -12,7 +12,7 @@ import { EnrollmentCompletedEvent } from "../enrollments.events";
 import { CheckModuleCompletionUseCase } from "./check-module-completion.use-case";
 
 /**
- * Dupliqué depuis courses/domain/course-type.ts plutôt qu'importé — un
+ * Dupliqué depuis courses/domain/course-type.ts plutôt qu'importé - un
  * module ne doit jamais dépendre des fichiers internes (domain/...) d'un
  * autre module (section 13.2). CoursesFacade.findById() renvoie un Course
  * dont le champ `type` prend l'une de ces deux valeurs.
@@ -23,7 +23,7 @@ const NON_CERTIFYING_COURSE_TYPE = "NON_CERTIFYING";
  * RG-21: "une formation non certifiante n'a ni examen ni certificat ; elle
  * est terminée lorsque tous les modules sont validés (les quiz y sont
  * optionnels)." Appelé après chaque mise à jour de progression (vue de
- * leçon, soumission de quiz) pour une formation non certifiante — les
+ * leçon, soumission de quiz) pour une formation non certifiante - les
  * formations certifiantes passent par CompleteEnrollmentOnExamPassedListener.
  */
 @Injectable()

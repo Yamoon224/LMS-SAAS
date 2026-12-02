@@ -1,4 +1,4 @@
-# Déploiement — SaaS LMS
+# Déploiement - SaaS LMS
 
 Contenu : `docker/` (Dockerfiles), `caddy/` (reverse proxy), `docker-compose.yml` (production), `backup/` (sauvegardes), `.env.prod.example`.
 Ces fichiers n'ont pas été exécutés par l'équipe de développement (Docker absent du poste de dev) : faire une première passe sur un serveur de recette.

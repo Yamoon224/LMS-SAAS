@@ -30,7 +30,7 @@ const EXAM_TARGET = "exam";
 /**
  * Tentatives supplémentaires pour un apprenant (ENT-31/RG-10) : sur l'examen final de la
  * formation ou sur le quiz d'un module, via les routes `grant-attempts` du backend. Le backend
- * répond 404 si l'évaluation visée n'est pas encore configurée — l'erreur est affichée telle quelle.
+ * répond 404 si l'évaluation visée n'est pas encore configurée - l'erreur est affichée telle quelle.
  */
 export function GrantAttemptsDialog({
   courseId,
@@ -96,7 +96,7 @@ export function GrantAttemptsDialog({
                 <SelectItem value={EXAM_TARGET}>Examen final</SelectItem>
                 {modules?.map((courseModule) => (
                   <SelectItem key={courseModule.id} value={courseModule.id}>
-                    Quiz — {courseModule.title}
+                    Quiz - {courseModule.title}
                   </SelectItem>
                 ))}
               </SelectContent>

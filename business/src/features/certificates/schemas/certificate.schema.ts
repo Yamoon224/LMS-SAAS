@@ -20,7 +20,7 @@ export const CERTIFICATE_STATUS_LABELS: Record<CertificateStatus, string> = {
   REISSUED: "Réémis",
 };
 
-/** GET /business/certificates (ENT-42/ENT-43) — DTO aplati. */
+/** GET /business/certificates (ENT-42/ENT-43) - DTO aplati. */
 export const certificateListItemSchema = z.object({
   id: z.string(),
   number: z.string(),
@@ -63,7 +63,7 @@ export function toCreateTemplateBody(values: CreateTemplateValues) {
   return { name, isDefault, design: designFromFormValues(design) };
 }
 
-/** GET /business/certificate-library — modèles publiés de la plateforme (ADM-39). */
+/** GET /business/certificate-library - modèles publiés de la plateforme (ADM-39). */
 export const libraryTemplateSchema = z.object({
   id: z.string(),
   name: z.string(),

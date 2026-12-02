@@ -28,7 +28,7 @@ function describe(failure: unknown): string {
 }
 
 /**
- * Logo : deux façons de le fournir, au choix — importer une image (PNG, JPG ou WebP, 2 Mo) ou coller un lien https.
+ * Logo : deux façons de le fournir, au choix - importer une image (PNG, JPG ou WebP, 2 Mo) ou coller un lien https.
  * Les deux alimentent la même valeur : importer remplit le champ lien, le lien saisi prend la place du fichier.
  */
 export function LogoField({ value, onChange, name, error }: LogoFieldProps) {

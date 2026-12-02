@@ -25,9 +25,9 @@ export const examAttemptSchema = z.object({
 });
 export type ExamAttempt = z.infer<typeof examAttemptSchema>;
 
-/** Note affichée et exportée : « 85 % », ou « — » tant que la tentative n'est pas notée. */
+/** Note affichée et exportée : « 85 % », ou « - » tant que la tentative n'est pas notée. */
 export function formatScore(score: number | null | undefined): string {
-  return score === null || score === undefined ? "—" : `${score} %`;
+  return score === null || score === undefined ? "-" : `${score} %`;
 }
 
 export function formatAttemptDate(date: Date): string {
@@ -81,9 +81,9 @@ export const attemptDetailSchema = examAttemptSchema.extend({
 });
 export type AttemptDetail = z.infer<typeof attemptDetailSchema>;
 
-/** Durée lisible : « 12 min 05 s », « 45 s » ou « — ». */
+/** Durée lisible : « 12 min 05 s », « 45 s » ou « - ». */
 export function formatDuration(seconds: number | null | undefined): string {
-  if (seconds === null || seconds === undefined) return "—";
+  if (seconds === null || seconds === undefined) return "-";
   const minutes = Math.floor(seconds / 60);
   const rest = seconds % 60;
   return minutes > 0 ? `${minutes} min ${String(rest).padStart(2, "0")} s` : `${rest} s`;

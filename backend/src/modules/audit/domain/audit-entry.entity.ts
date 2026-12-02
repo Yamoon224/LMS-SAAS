@@ -15,7 +15,7 @@ export interface AuditEntryProps {
 /**
  * Entité pure du domaine AuditEntry : aucune dépendance à NestJS ou à l'ORM
  * (section 13.2). RG-19: "toute action sensible est inscrite au journal
- * d'audit, non modifiable" — cette entité n'expose donc aucune méthode de
+ * d'audit, non modifiable" - cette entité n'expose donc aucune méthode de
  * mutation : une entrée d'audit se crée et se lit, elle ne se corrige jamais.
  */
 export class AuditEntry {

@@ -22,7 +22,7 @@ function nullifyUndefined<T extends object>(values: T): Record<string, unknown> 
   return Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value ?? null]));
 }
 
-/** GET /business/modules/:moduleId/quiz — 404 si aucun quiz n'est encore configuré => null. */
+/** GET /business/modules/:moduleId/quiz - 404 si aucun quiz n'est encore configuré => null. */
 export async function fetchQuiz(moduleId: string): Promise<Quiz | null> {
   try {
     const data = await apiClient.get<unknown>(`/business/modules/${moduleId}/quiz`);
@@ -33,7 +33,7 @@ export async function fetchQuiz(moduleId: string): Promise<Quiz | null> {
   }
 }
 
-/** GET /business/courses/:courseId/exam — 404 si aucun examen n'est encore configuré => null. */
+/** GET /business/courses/:courseId/exam - 404 si aucun examen n'est encore configuré => null. */
 export async function fetchExam(courseId: string): Promise<Exam | null> {
   try {
     const data = await apiClient.get<unknown>(`/business/courses/${courseId}/exam`);
@@ -48,12 +48,12 @@ export interface SaveRulesResponse {
   id: string;
 }
 
-/** PUT /business/modules/:moduleId/quiz (ConfigureQuizUseCase, upsert) — ENT-28. */
+/** PUT /business/modules/:moduleId/quiz (ConfigureQuizUseCase, upsert) - ENT-28. */
 export async function saveQuizRules(moduleId: string, values: QuizRulesValues): Promise<SaveRulesResponse> {
   return apiClient.put<SaveRulesResponse>(`/business/modules/${moduleId}/quiz`, nullifyUndefined(values));
 }
 
-/** PUT /business/courses/:courseId/exam (ConfigureExamUseCase, upsert) — ENT-34. */
+/** PUT /business/courses/:courseId/exam (ConfigureExamUseCase, upsert) - ENT-34. */
 export async function saveExamRules(courseId: string, values: ExamRulesValues): Promise<SaveRulesResponse> {
   return apiClient.put<SaveRulesResponse>(`/business/courses/${courseId}/exam`, nullifyUndefined(values));
 }
@@ -64,7 +64,7 @@ function basePath(scope: AssessmentScope): string {
     : `/business/courses/${scope.courseId}/exam`;
 }
 
-/** POST .../questions — ENT-27 / ENT-34. */
+/** POST .../questions - ENT-27 / ENT-34. */
 export async function addQuestion(scope: AssessmentScope, values: CreateQuestionValues): Promise<unknown> {
   const body = { ...values, explanation: values.explanation?.trim() ? values.explanation : undefined };
   return apiClient.post(`${basePath(scope)}/questions`, body);
@@ -75,7 +75,7 @@ export async function removeQuestion(scope: AssessmentScope, questionId: string)
   return apiClient.delete(`${basePath(scope)}/questions/${questionId}`);
 }
 
-/** POST .../grant-attempts — ENT-31 / RG-10. */
+/** POST .../grant-attempts - ENT-31 / RG-10. */
 export async function grantAttempts(
   scope: AssessmentScope,
   enrollmentId: string,

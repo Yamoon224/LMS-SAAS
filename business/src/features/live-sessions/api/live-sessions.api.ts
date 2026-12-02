@@ -9,7 +9,7 @@ import { liveSessionItemSchema, sessionAttendeeSchema, toScheduleBody } from "..
 
 import { apiClient } from "@/lib/api-client";
 
-/** GET /business/live-sessions/courses/:courseId (ListLiveSessionsUseCase) — calendrier d'une formation. */
+/** GET /business/live-sessions/courses/:courseId (ListLiveSessionsUseCase) - calendrier d'une formation. */
 export async function fetchLiveSessions(courseId: string): Promise<LiveSessionItem[]> {
   const data = await apiClient.get<unknown[]>(`/business/live-sessions/courses/${courseId}`);
   return liveSessionItemSchema.array().parse(data);
@@ -21,7 +21,7 @@ export interface ScheduleLiveSessionResponse {
   status: string;
 }
 
-/** POST /business/live-sessions/courses/:courseId — crée l'événement Google Meet et invite les inscrits (ENT-52/ENT-53). */
+/** POST /business/live-sessions/courses/:courseId - crée l'événement Google Meet et invite les inscrits (ENT-52/ENT-53). */
 export async function scheduleLiveSession(
   courseId: string,
   values: ScheduleLiveSessionValues,
@@ -48,13 +48,13 @@ export async function setLiveSessionReplay(
   );
 }
 
-/** GET /business/live-sessions/:id/attendance — inscrits et présence (ENT-57). */
+/** GET /business/live-sessions/:id/attendance - inscrits et présence (ENT-57). */
 export async function fetchSessionAttendance(liveSessionId: string): Promise<SessionAttendee[]> {
   const data = await apiClient.get<unknown[]>(`/business/live-sessions/${liveSessionId}/attendance`);
   return sessionAttendeeSchema.array().parse(data);
 }
 
-/** POST /business/live-sessions/:id/attendance — pointage manuel présent/absent (ENT-57). */
+/** POST /business/live-sessions/:id/attendance - pointage manuel présent/absent (ENT-57). */
 export async function markSessionAttendance(
   liveSessionId: string,
   userId: string,

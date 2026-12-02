@@ -2,7 +2,7 @@
  * RG-13: "chaque certificat porte un numéro unique, jamais réutilisé."
  * Fonction pure (section 13.1) : construit un numéro lisible et traçable à
  * partir d'un horodatage et d'un suffixe aléatoire fourni par l'appelant
- * (nanoid, infrastructure) — ne gère aucune vérification d'unicité en base,
+ * (nanoid, infrastructure) - ne gère aucune vérification d'unicité en base,
  * qui reste la responsabilité du repository (contrainte @unique + retry).
  */
 export function buildCertificateNumber(issuedAt: Date, randomSuffix: string): string {

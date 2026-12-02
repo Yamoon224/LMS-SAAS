@@ -25,7 +25,7 @@ function build(assertEnabled: jest.Mock = jest.fn().mockResolvedValue(undefined)
   };
 }
 
-describe("EstimateTranslationUseCase — langue cible (ADM-40)", () => {
+describe("EstimateTranslationUseCase - langue cible (ADM-40)", () => {
   it("crée l'estimation pour une langue activée", async () => {
     const { useCase, jobs, assertEnabled } = build();
     await useCase.execute("course-1", "tenant-1", "en");
@@ -49,7 +49,7 @@ describe("EstimateTranslationUseCase — langue cible (ADM-40)", () => {
   });
 });
 
-describe("EstimateTranslationUseCase — coût (ADM-18)", () => {
+describe("EstimateTranslationUseCase - coût (ADM-18)", () => {
   it("compte les mots des leçons de tous les modules (HTML dépouillé, contenu absent = 0) et arrondit au supérieur", async () => {
     const { useCase, jobs, content } = build();
     content.listModules.mockResolvedValue([{ id: "m1" }, { id: "m2" }] as never);

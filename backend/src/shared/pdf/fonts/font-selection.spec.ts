@@ -2,10 +2,10 @@ import { containsArabic, detectScript, pickFontName } from "./font-selection";
 
 describe("sélection de la police PDF", () => {
   it.each([
-    ["Certificat de réussite — Awa Koné, 92 % « Excel »", "standard"],
+    ["Certificat de réussite - Awa Koné, 92 % « Excel »", "standard"],
     ["Ñandú, Größe, œuvre, €", "standard"],
     ["شهادة نجاح", "arabic"],
-    ["Entreprise — شهادة", "arabic"],
+    ["Entreprise - شهادة", "arabic"],
     ["结业证书", "cjk"],
     ["Курс: Основы", "extended"],
     ["İstanbul, ğ ş ı", "extended"],

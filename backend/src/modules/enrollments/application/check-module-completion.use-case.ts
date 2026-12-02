@@ -12,9 +12,9 @@ import type { ProgressRepositoryPort } from "../domain/progress.repository.port"
 import { PROGRESS_REPOSITORY } from "../domain/progress.repository.port";
 
 /**
- * RG-08: combine les trois conditions de validation d'un module — contenus
+ * RG-08: combine les trois conditions de validation d'un module - contenus
  * obligatoires (course-content), présence live (live-sessions), quiz réussi
- * (assessments) — en interrogeant chaque module via sa façade, jamais ses
+ * (assessments) - en interrogeant chaque module via sa façade, jamais ses
  * fichiers internes (section 13.2).
  */
 @Injectable()

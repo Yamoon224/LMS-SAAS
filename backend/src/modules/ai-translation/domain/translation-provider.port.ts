@@ -1,7 +1,7 @@
 export interface TranslationRequest {
   sourceLocale: string;
   targetLocale: string;
-  /** Texte brut ou HTML — le fournisseur doit préserver le balisage s'il est présent. */
+  /** Texte brut ou HTML - le fournisseur doit préserver le balisage s'il est présent. */
   content: string;
 }
 

@@ -15,7 +15,7 @@ export class MediaTooLargeError extends DomainError {
   readonly code = "MEDIA_TROP_VOLUMINEUX";
 }
 
-/** BE-09: "limites de taille et types MIME" — liste blanche par nature de média (ENT-24). */
+/** BE-09: "limites de taille et types MIME" - liste blanche par nature de média (ENT-24). */
 const ALLOWED_MIME_TYPES: Record<MediaAssetKind, readonly string[]> = {
   [MediaAssetKind.VIDEO]: ["video/mp4", "video/webm", "video/quicktime"],
   [MediaAssetKind.AUDIO]: ["audio/mpeg", "audio/mp4", "audio/wav", "audio/ogg"],

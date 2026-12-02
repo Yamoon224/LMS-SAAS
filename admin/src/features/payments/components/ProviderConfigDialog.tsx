@@ -74,7 +74,7 @@ export function ProviderConfigDialog({ open, onOpenChange, existingConfig }: Pro
       setCredentialsError(
         `Tous les identifiants (${credentialFields.map((f) => f.label).join(", ")}) doivent être resaisis pour ${
           isEditMode ? "modifier" : "créer"
-        } ce fournisseur — ils ne sont jamais préremplis.`,
+        } ce fournisseur - ils ne sont jamais préremplis.`,
       );
       return;
     }

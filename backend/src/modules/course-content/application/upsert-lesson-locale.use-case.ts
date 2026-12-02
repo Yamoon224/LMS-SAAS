@@ -9,7 +9,7 @@ import {
 
 /**
  * ENT-46: enregistre le contenu traduit d'une leçon (origine IA ou manuelle).
- * Toujours en DRAFT — la publication reste une action manuelle du
+ * Toujours en DRAFT - la publication reste une action manuelle du
  * gestionnaire après relecture, jamais automatique à la fin de la traduction.
  *
  * Le HTML traduit est assaini à l'écriture comme celui des leçons d'origine (BE-09) : il vient d'un fournisseur

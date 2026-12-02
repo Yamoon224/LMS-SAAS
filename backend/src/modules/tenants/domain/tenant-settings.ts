@@ -173,7 +173,7 @@ export function maskAccountNumber(accountNumber: string): string {
   return `***${accountNumber.slice(-4)}`;
 }
 
-/** Noms des clés dont la valeur diffère (comparaison profonde simple, JSON) — jamais les valeurs. */
+/** Noms des clés dont la valeur diffère (comparaison profonde simple, JSON) - jamais les valeurs. */
 export function changedKeys(before: Record<string, unknown>, after: Record<string, unknown>): string[] {
   return Object.keys(after).filter((key) => JSON.stringify(before[key] ?? null) !== JSON.stringify(after[key] ?? null));
 }

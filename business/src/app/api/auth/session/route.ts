@@ -6,7 +6,7 @@ import { getAccessToken } from "@/lib/session";
 
 /**
  * Session courante pour l'UI : { userId, roles, permissions } décodés du JWT httpOnly, sans
- * jamais exposer le jeton brut. Information de confort (masquage de navigation) — le backend
+ * jamais exposer le jeton brut. Information de confort (masquage de navigation) - le backend
  * reste l'autorité sur chaque appel.
  */
 export async function GET(): Promise<NextResponse> {

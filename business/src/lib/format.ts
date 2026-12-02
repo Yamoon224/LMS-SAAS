@@ -4,9 +4,9 @@ export function formatAmount(amount: number, currency = "XOF"): string {
 }
 
 export function formatDate(date: Date | null | undefined): string {
-  return date ? date.toLocaleDateString("fr-FR") : "—";
+  return date ? date.toLocaleDateString("fr-FR") : "-";
 }
 
 export function formatDateTime(date: Date | null | undefined): string {
-  return date ? date.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "—";
+  return date ? date.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "-";
 }

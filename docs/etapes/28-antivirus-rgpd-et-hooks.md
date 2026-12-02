@@ -1,4 +1,4 @@
-# Étape 28 — Antivirus des uploads, RGPD / loi 2013-450 et hooks Git
+# Étape 28 - Antivirus des uploads, RGPD / loi 2013-450 et hooks Git
 
 **Date** : 2026-11-18
 **Référence cahier des charges** : section 4.1 (Media) et section 11 (sécurité, protection des données) ; qualité de dépôt (Husky, lint-staged, commitlint).
@@ -40,14 +40,14 @@
 
 ## Fichiers
 
-**Backend — media** (`backend/src/modules/media/`)
+**Backend - media** (`backend/src/modules/media/`)
 - `domain/malware-scanner.port.ts` (port, verdicts, erreur d'indisponibilité), `domain/media-asset-status.ts` (`SCAN_PENDING`, `REJECTED`), `domain/media-asset.entity.ts` (`markScanPending`, `reject`), `domain/object-storage.port.ts` (`openObject`, `StorageObjectNotFoundError`), `domain/media-asset.repository.port.ts` (`listScanPending`)
 - `infrastructure/clamav-malware-scanner.adapter.ts` (INSTREAM) ; `infrastructure/s3-object-storage.adapter.ts` (`openObject`) ; `infrastructure/media-asset.prisma-repository.ts`
 - `application/scan-uploaded-asset.use-case.ts`, `application/confirm-upload.use-case.ts` (remanié), `application/get-media-asset-status.use-case.ts`
 - `media.scheduler.ts`, `media.events.ts` (`MediaAssetRejectedEvent`), `media.module.ts`, `presentation/business-media.controller.ts` (`GET :mediaAssetId`)
 - Audit : `backend/src/modules/audit/application/audit-sensitive-events.listener.ts` (4 nouveaux écouteurs)
 
-**Backend — privacy** (`backend/src/modules/privacy/`) : `domain/` (politique, identité anonymisée, export, erreurs, port), `application/` (export, suppression, purge), `infrastructure/privacy.prisma-repository.ts`, `presentation/public-privacy.controller.ts` + `dto/delete-account.dto.ts`, `privacy.scheduler.ts`, `privacy.events.ts`, `privacy.module.ts` (enregistré dans `app.module.ts`).
+**Backend - privacy** (`backend/src/modules/privacy/`) : `domain/` (politique, identité anonymisée, export, erreurs, port), `application/` (export, suppression, purge), `infrastructure/privacy.prisma-repository.ts`, `presentation/public-privacy.controller.ts` + `dto/delete-account.dto.ts`, `privacy.scheduler.ts`, `privacy.events.ts`, `privacy.module.ts` (enregistré dans `app.module.ts`).
 
 **Prisma** (`backend/prisma/schema.prisma`, éditions ciblées, **pas de migration**) : `MediaAssetStatus` + `SCAN_PENDING`, `REJECTED` ; `User.anonymizedAt`.
 
@@ -88,6 +88,6 @@
 
 ## Vérifications non faites
 
-- Aucun test avec un vrai clamd/EICAR, ni sur une vraie base (réutilisabilité effective de l'ancien e-mail, connexion refusée après anonymisation : garanties par construction — l'e-mail est remplacé et le haché effacé — mais pas exécutées de bout en bout).
+- Aucun test avec un vrai clamd/EICAR, ni sur une vraie base (réutilisabilité effective de l'ancien e-mail, connexion refusée après anonymisation : garanties par construction - l'e-mail est remplacé et le haché effacé - mais pas exécutées de bout en bout).
 - Écran « Mes données » jamais affiché dans un navigateur (téléchargement du fichier, panneau de confirmation, rendu RTL).
 - `next build`, E2E et exécution réelle de Husky/lint-staged/commitlint.

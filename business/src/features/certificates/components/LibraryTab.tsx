@@ -66,7 +66,7 @@ function PreviewDialog({ template, onClose }: { template: LibraryTemplate | null
     <Dialog open={template !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Aperçu — {template?.name}</DialogTitle>
+          <DialogTitle>Aperçu - {template?.name}</DialogTitle>
           <DialogDescription>Rendu avec des données fictives : aucun apprenant réel n&apos;est utilisé.</DialogDescription>
         </DialogHeader>
         {error && (

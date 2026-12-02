@@ -43,7 +43,7 @@ export function TenantPayoutAccountCard({ tenantId }: { tenantId: string }) {
               <Field label="Type" value={PAYOUT_TYPE_LABELS[data.account.type]} />
               <Field
                 label="Opérateur"
-                value={data.account.operator ? (MOBILE_OPERATOR_LABELS[data.account.operator] ?? data.account.operator) : "—"}
+                value={data.account.operator ? (MOBILE_OPERATOR_LABELS[data.account.operator] ?? data.account.operator) : "-"}
               />
               <Field label="Titulaire" value={data.account.accountName} />
               <Field label="Numéro (masqué)" value={data.account.maskedNumber} mono />

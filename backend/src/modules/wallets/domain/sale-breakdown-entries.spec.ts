@@ -49,7 +49,7 @@ function rowsOf(saleId: string, entries: LedgerEntryDraft[]): BreakdownLedgerRow
   return entries.map((entry) => ({ sourceId: saleId, ...entry }));
 }
 
-describe("summarizeSalesBreakdown — relevé brut / commission / frais / net", () => {
+describe("summarizeSalesBreakdown - relevé brut / commission / frais / net", () => {
   it("ventile une vente récente : brut = commission + frais + net", () => {
     const result = summarizeSalesBreakdown(
       rowsOf("p1", buildSaleLedgerEntries({ grossAmount: 50000, commissionAmount: 5000, providerFee: 1250, feeChargedToTenant: true })),

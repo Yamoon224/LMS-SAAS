@@ -6,7 +6,7 @@ import { IS_PUBLIC_KEY } from "@shared/decorators/public.decorator";
 
 /**
  * Global JWT guard. Routes marked with `@Public()` bypass authentication
- * entirely (e.g. login, public catalogue, certificate verification — PUB-*).
+ * entirely (e.g. login, public catalogue, certificate verification - PUB-*).
  */
 @Injectable()
 export class JwtAuthGuard extends AuthGuard("jwt") {

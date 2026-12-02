@@ -44,19 +44,19 @@ const columns: DataTableColumn<AuditEntry>[] = [
     id: "objectId",
     header: "Objet",
     accessor: (entry) => entry.objectId,
-    cell: (entry) => <span className={mono}>{entry.objectId ?? "—"}</span>,
+    cell: (entry) => <span className={mono}>{entry.objectId ?? "-"}</span>,
   },
   {
     id: "actorId",
     header: "Acteur",
     accessor: (entry) => entry.actorId,
-    cell: (entry) => <span className={mono}>{entry.actorId ?? "—"}</span>,
+    cell: (entry) => <span className={mono}>{entry.actorId ?? "-"}</span>,
   },
   {
     id: "tenantId",
     header: "Entreprise",
     accessor: (entry) => entry.tenantId,
-    cell: (entry) => <span className={mono}>{entry.tenantId ?? "—"}</span>,
+    cell: (entry) => <span className={mono}>{entry.tenantId ?? "-"}</span>,
     mobile: "hidden",
   },
 ];

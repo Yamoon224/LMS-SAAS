@@ -85,7 +85,7 @@ export class PollPendingPaymentsUseCase {
   }
 
   private async pollOne(row: PendingPaymentRow, now: Date, report: PendingPollReport): Promise<void> {
-    // Relecture : un webhook a pu traiter le paiement depuis la liste — dans ce cas rien à faire (idempotence).
+    // Relecture : un webhook a pu traiter le paiement depuis la liste - dans ce cas rien à faire (idempotence).
     const payment = await this.paymentRepository.findById(row.id);
     if (!payment?.isPending()) return;
     report.checked += 1;
@@ -174,7 +174,7 @@ export interface ReconciliationOverview {
   }[];
 }
 
-/** ADM-27 : vue unique du rapprochement — paiements en attente anciens, webhooks en échec, doublons suspects. */
+/** ADM-27 : vue unique du rapprochement - paiements en attente anciens, webhooks en échec, doublons suspects. */
 @Injectable()
 export class GetReconciliationOverviewUseCase {
   constructor(

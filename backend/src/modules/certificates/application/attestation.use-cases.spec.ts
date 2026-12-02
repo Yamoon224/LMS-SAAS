@@ -246,7 +246,7 @@ describe("GetAttestationDownloadUrlUseCase", () => {
   });
 });
 
-describe("IssueAttestationUseCase — cas limites", () => {
+describe("IssueAttestationUseCase - cas limites", () => {
   it("handle absorbe une erreur de génération sans la propager", async () => {
     const { useCase, renderer, emitter } = buildIssue("NON_CERTIFYING");
     renderer.render.mockRejectedValue(new Error("pdf KO"));

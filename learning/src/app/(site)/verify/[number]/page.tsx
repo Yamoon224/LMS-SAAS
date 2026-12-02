@@ -46,7 +46,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ number:
               ].map(([label, value]) => (
                 <div key={label}>
                   <dt className="text-xs text-subtle">{label}</dt>
-                  <dd className="break-words font-medium">{value ?? "—"}</dd>
+                  <dd className="break-words font-medium">{value ?? "-"}</dd>
                 </div>
               ))}
             </dl>

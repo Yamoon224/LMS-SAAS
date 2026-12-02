@@ -20,7 +20,7 @@ export class AdminTenantUsersController {
   @Post("users/:userId/suspend")
   @HttpCode(200)
   @RequirePermissions("tenants.suspend")
-  @ApiOperation({ summary: "Suspendre un compte de l'entreprise (refusé pour le dernier propriétaire actif) — ADM-06" })
+  @ApiOperation({ summary: "Suspendre un compte de l'entreprise (refusé pour le dernier propriétaire actif) - ADM-06" })
   async suspend(
     @Param("tenantId", ParseUUIDPipe) tenantId: string,
     @Param("userId", ParseUUIDPipe) userId: string,
@@ -33,7 +33,7 @@ export class AdminTenantUsersController {
   @Post("users/:userId/reactivate")
   @HttpCode(200)
   @RequirePermissions("tenants.suspend")
-  @ApiOperation({ summary: "Réactiver un compte suspendu de l'entreprise — ADM-06" })
+  @ApiOperation({ summary: "Réactiver un compte suspendu de l'entreprise - ADM-06" })
   async reactivate(
     @Param("tenantId", ParseUUIDPipe) tenantId: string,
     @Param("userId", ParseUUIDPipe) userId: string,
@@ -46,7 +46,7 @@ export class AdminTenantUsersController {
   @Post("users/:userId/resend-invitation")
   @HttpCode(200)
   @RequirePermissions("tenants.suspend")
-  @ApiOperation({ summary: "Renvoyer l'invitation à un compte non activé — ADM-06" })
+  @ApiOperation({ summary: "Renvoyer l'invitation à un compte non activé - ADM-06" })
   async resendInvitation(
     @Param("tenantId", ParseUUIDPipe) tenantId: string,
     @Param("userId", ParseUUIDPipe) userId: string,
@@ -59,7 +59,7 @@ export class AdminTenantUsersController {
   @Post("users/:userId/password-reset")
   @HttpCode(200)
   @RequirePermissions("tenants.suspend")
-  @ApiOperation({ summary: "Envoyer un lien de réinitialisation de mot de passe par e-mail (rien n'est retourné) — ADM-06" })
+  @ApiOperation({ summary: "Envoyer un lien de réinitialisation de mot de passe par e-mail (rien n'est retourné) - ADM-06" })
   async passwordReset(
     @Param("tenantId", ParseUUIDPipe) tenantId: string,
     @Param("userId", ParseUUIDPipe) userId: string,
@@ -72,7 +72,7 @@ export class AdminTenantUsersController {
   @Post("ownership-transfer")
   @HttpCode(200)
   @RequirePermissions("tenants.suspend")
-  @ApiOperation({ summary: "Transférer la propriété de l'entreprise à un autre compte actif — ADM-06" })
+  @ApiOperation({ summary: "Transférer la propriété de l'entreprise à un autre compte actif - ADM-06" })
   async transferOwnership(
     @Param("tenantId", ParseUUIDPipe) tenantId: string,
     @Body() dto: TransferOwnershipDto,

@@ -16,7 +16,7 @@ export interface CourseLocaleInfo {
 
 /**
  * Port (abstraction) que l'infrastructure (Prisma) doit implémenter.
- * ENT-46: fiche formation traduite — rempli exclusivement par le module
+ * ENT-46: fiche formation traduite - rempli exclusivement par le module
  * ai-translation via CoursesFacade.
  */
 export interface CourseLocaleRepositoryPort {

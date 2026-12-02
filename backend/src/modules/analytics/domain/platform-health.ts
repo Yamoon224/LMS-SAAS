@@ -1,5 +1,5 @@
 /**
- * ADM-35 : santé technique — état des files de tâches, taux d'erreur des webhooks de paiement, espace de stockage.
+ * ADM-35 : santé technique - état des files de tâches, taux d'erreur des webhooks de paiement, espace de stockage.
  * Fonctions pures (section 13.1) : l'infrastructure fournit les comptages bruts, le domaine les interprète.
  */
 

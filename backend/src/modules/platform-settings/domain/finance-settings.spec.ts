@@ -8,7 +8,7 @@ import {
   validateFinanceSetting,
 } from "./finance-settings";
 
-describe("validateFinanceSetting — bornes", () => {
+describe("validateFinanceSetting - bornes", () => {
   it("accepte les bornes de la rétention (0 et 90 jours)", () => {
     expect(validateFinanceSetting("retentionDays", 0)).toBe(0);
     expect(validateFinanceSetting("retentionDays", MAX_RETENTION_DAYS)).toBe(90);
@@ -33,7 +33,7 @@ describe("validateFinanceSetting — bornes", () => {
   });
 });
 
-describe("resolveFinanceSettings — versionnement par date d'effet", () => {
+describe("resolveFinanceSettings - versionnement par date d'effet", () => {
   const at = new Date("2026-11-18T12:00:00Z");
 
   it("sans aucune ligne, renvoie les valeurs par défaut (comportement historique)", () => {

@@ -11,7 +11,7 @@ import type { JwtAccessPayload, TokenPair } from "./token.types";
 /**
  * Émet des paires access/refresh (JWT courts + rafraîchissement révocables,
  * exigence section 11 "Sécurité"). Le refresh token brut n'est jamais stocké
- * — seul son hash SHA-256 l'est, pour pouvoir le révoquer sans le lire.
+ * - seul son hash SHA-256 l'est, pour pouvoir le révoquer sans le lire.
  */
 @Injectable()
 export class TokenService {
@@ -89,7 +89,7 @@ export class TokenService {
   /**
    * Déconnexion (section 11 "Sécurité"): révoque le jeton de rafraîchissement
    * fourni pour qu'un cookie volé après logout ne permette plus de rafraîchir
-   * l'accès. Idempotente — un jeton déjà révoqué, expiré ou inconnu ne
+   * l'accès. Idempotente - un jeton déjà révoqué, expiré ou inconnu ne
    * provoque pas d'erreur, pour que la déconnexion reste silencieuse du
    * point de vue du client.
    */

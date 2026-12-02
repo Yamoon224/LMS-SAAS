@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 
 export const metadata: Metadata = {
-  title: "Connexion — Back-office Entreprise",
+  title: "Connexion - Back-office Entreprise",
 };
 
 export default function LoginPage() {

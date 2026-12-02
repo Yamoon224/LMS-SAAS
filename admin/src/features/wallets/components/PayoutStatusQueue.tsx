@@ -28,7 +28,7 @@ type Pending = { kind: "validate" | "approve"; payout: Payout } | null;
 
 /**
  * File des reversements pour un statut donné (ADM-24). Demandé → Valider (payouts.validate), Validé → Approuver
- * (payouts.approve, personne distincte — imposé côté backend) ou Rejeter, Approuvé → Exécuter (payouts.execute) ou Rejeter.
+ * (payouts.approve, personne distincte - imposé côté backend) ou Rejeter, Approuvé → Exécuter (payouts.execute) ou Rejeter.
  */
 export function PayoutStatusQueue({ status }: PayoutStatusQueueProps) {
   const { data: payouts, isLoading, isError, error, refetch } = usePayoutsByStatus(status);

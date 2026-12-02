@@ -99,7 +99,7 @@ export function RefundsPage() {
       exportValue: (refund) => `${refund.reason ?? ""} | ${refund.decisionNote ?? ""}`,
       cell: (refund) => (
         <div className="flex flex-col text-sm">
-          <span>{refund.reason ?? "—"}</span>
+          <span>{refund.reason ?? "-"}</span>
           {refund.decisionNote && <span className="text-xs text-muted-foreground">Entreprise : {refund.decisionNote}</span>}
         </div>
       ),

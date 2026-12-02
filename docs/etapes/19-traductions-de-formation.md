@@ -1,7 +1,7 @@
-# Étape 19 — Traductions de formation lisibles par l'apprenant
+# Étape 19 - Traductions de formation lisibles par l'apprenant
 
 **Date** : 2026-11-17
-**Référence cahier des charges** : PUB-17 (lot V1) — « basculer la formation dans une autre langue disponible ; la progression est commune à toutes les langues ».
+**Référence cahier des charges** : PUB-17 (lot V1) - « basculer la formation dans une autre langue disponible ; la progression est commune à toutes les langues ».
 
 > Ne pas confondre avec PUB-15 (langue de l'**interface**), qui reste à faire : voir « Limites ».
 

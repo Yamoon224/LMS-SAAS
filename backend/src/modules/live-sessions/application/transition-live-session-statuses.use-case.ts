@@ -5,7 +5,7 @@ import type { LiveSessionRepositoryPort } from "../domain/live-session.repositor
 
 /**
  * BE: fait avancer automatiquement le statut des sessions live selon
- * l'horloge serveur — jamais au gré d'une action cliente, pour rester fiable
+ * l'horloge serveur - jamais au gré d'une action cliente, pour rester fiable
  * même si personne ne consulte la session au bon moment.
  */
 @Injectable()

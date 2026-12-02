@@ -39,7 +39,7 @@ const REFUND_VARIANTS: Record<TenantFinances["refunds"][number]["status"], Badge
   REJECTED: "danger",
 };
 
-/** ADM-10 — Finances : solde comptable, paiements, reversements et remboursements récents (20 dernières lignes chacun). */
+/** ADM-10 - Finances : solde comptable, paiements, reversements et remboursements récents (20 dernières lignes chacun). */
 export function TenantFinancesTab({ tenantId, active }: { tenantId: string; active: boolean }) {
   const query = useTenantFinances(tenantId, active);
 
@@ -163,7 +163,7 @@ export function TenantFinancesTab({ tenantId, active }: { tenantId: string; acti
                           <TableCell>
                             <Badge variant={REFUND_VARIANTS[refund.status]}>{REFUND_STATUS_LABELS[refund.status]}</Badge>
                           </TableCell>
-                          <TableCell className="max-w-[16rem] break-words">{refund.reason ?? "—"}</TableCell>
+                          <TableCell className="max-w-[16rem] break-words">{refund.reason ?? "-"}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>

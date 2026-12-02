@@ -9,7 +9,7 @@ export interface NotifyUserInput {
   userId: string;
   templateKey: string;
   payload: Record<string, unknown>;
-  /** EMAIL par défaut — la plupart des notifications transactionnelles passent par e-mail (section 12.7). */
+  /** EMAIL par défaut - la plupart des notifications transactionnelles passent par e-mail (section 12.7). */
   channel?: NotificationChannel;
 }
 

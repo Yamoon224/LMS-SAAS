@@ -288,7 +288,7 @@ function OfferDialog({ tenantId, tenantName, open, onClose }: DialogProps) {
     .flatMap((plan) =>
       plan.prices
         .filter((price) => price.isActive)
-        .map((price) => ({ id: price.id, label: `${plan.name} — ${BILLING_PERIOD_LABELS[price.period]} (${formatAmount(price.amount, price.currency)})` })),
+        .map((price) => ({ id: price.id, label: `${plan.name} - ${BILLING_PERIOD_LABELS[price.period]} (${formatAmount(price.amount, price.currency)})` })),
     );
 
   async function onSubmit(values: OfferPlanValues) {

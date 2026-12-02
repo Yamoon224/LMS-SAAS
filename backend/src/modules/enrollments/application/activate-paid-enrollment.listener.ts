@@ -9,7 +9,7 @@ import { EnrollmentActivatedEvent } from "../enrollments.events";
 
 /**
  * RG-06: "une inscription payée en ligne n'est activée qu'après confirmation
- * du fournisseur (webhook) ET vérification serveur de la transaction" — la
+ * du fournisseur (webhook) ET vérification serveur de la transaction" - la
  * vérification serveur a déjà eu lieu dans payments.ProcessWebhookUseCase
  * avant l'émission de PaymentSucceeded ; ce listener n'a plus qu'à activer
  * l'inscription correspondante.

@@ -24,7 +24,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api-client";
 
-/** Dialogue d'ajout d'un module (ENT-22) — ajouté en fin de programme. */
+/** Dialogue d'ajout d'un module (ENT-22) - ajouté en fin de programme. */
 export function CreateModuleDialog({ courseId }: { courseId: string }) {
   const [open, setOpen] = useState(false);
   const createModule = useCreateModule(courseId);
@@ -60,7 +60,7 @@ export function CreateModuleDialog({ courseId }: { courseId: string }) {
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="module-title">Titre</Label>
-            <Input id="module-title" placeholder="Module 1 — Les bases" {...register("title")} />
+            <Input id="module-title" placeholder="Module 1 - Les bases" {...register("title")} />
             {errors.title && <p className="text-xs text-danger">{errors.title.message}</p>}
           </div>
 

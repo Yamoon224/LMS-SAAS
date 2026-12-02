@@ -15,7 +15,7 @@ import { OnEvent } from "@nestjs/event-emitter";
 
 import { NotifyUserUseCase } from "./notify-user.use-case";
 
-/** ENT-03/RG-02: rappels de renouvellement, entrée en grâce, expiration — toujours adressés au Propriétaire. */
+/** ENT-03/RG-02: rappels de renouvellement, entrée en grâce, expiration - toujours adressés au Propriétaire. */
 @Injectable()
 export class SubscriptionLifecycleListener {
   private readonly logger = new Logger(SubscriptionLifecycleListener.name);
@@ -64,7 +64,7 @@ export class SubscriptionLifecycleListener {
     });
   }
 
-  /** Étape 31 : renouvellement automatique — lien de paiement à régler avant l'échéance/la fin de grâce. */
+  /** Étape 31 : renouvellement automatique - lien de paiement à régler avant l'échéance/la fin de grâce. */
   @OnEvent("subscription.renewal-payment-requested")
   async onRenewalPaymentRequested(event: RenewalPaymentRequestedEvent): Promise<void> {
     if (!event.checkoutUrl) return;

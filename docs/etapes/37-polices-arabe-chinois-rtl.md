@@ -1,4 +1,4 @@
-# Étape 37 — Polices arabe et chinoise, sens RTL (écran et PDF)
+# Étape 37 - Polices arabe et chinoise, sens RTL (écran et PDF)
 
 **Date** : 2026-11-19
 **Référence cahier des charges** : PUB-15 (langues de l'interface, dont l'arabe en écriture de droite à gauche) ; certificats multilingues (12.4) ; rapport de conformité §10 point 6.
@@ -27,7 +27,7 @@ pdfkit n'embarque que les polices standard (WinAnsi). Module **`backend/src/shar
 
 Fonctionnement : pour chaque chaîne, si tous ses caractères sont dans WinAnsi, la police standard est utilisée (**aucun changement pour fr/en/es/de**, aucune police Noto embarquée). Sinon la police Noto correspondante (même graisse) est utilisée le temps de l'appel, puis la police standard est restaurée. Arabe : **fontkit** (dépendance de pdfkit, polices TTF) applique la mise en forme contextuelle OpenType (formes initiale/médiane/finale, ligatures lam-alef) et l'ordre RTL au sein d'un run arabe ; `bidi.ts` ordonne les runs d'une ligne (mots latins, nombres, pourcentages, parenthèses), fait le retour à la ligne et l'alignement. Chinois : pdfkit coupe les lignes selon UAX #14 (césures entre idéogrammes).
 
-Appliqué à : certificats (`pdfkit-certificate-renderer`), attestations de suivi (`pdfkit-attestation-renderer`), factures (`pdfkit-invoice-renderer`) et relevés de reversement (`pdfkit-payout-statement-renderer`) — les noms d'apprenants, titres de formation, raisons sociales, signataires et pieds de page peuvent donc être en arabe, chinois, cyrillique ou turc.
+Appliqué à : certificats (`pdfkit-certificate-renderer`), attestations de suivi (`pdfkit-attestation-renderer`), factures (`pdfkit-invoice-renderer`) et relevés de reversement (`pdfkit-payout-statement-renderer`) - les noms d'apprenants, titres de formation, raisons sociales, signataires et pieds de page peuvent donc être en arabe, chinois, cyrillique ou turc.
 
 ### Langues des certificats et attestations
 

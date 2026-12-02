@@ -33,7 +33,7 @@ export class AdminTenantTwoFactorController {
   @Post(":userId/2fa/reset")
   @HttpCode(200)
   @RequirePermissions("tenants.suspend")
-  @ApiOperation({ summary: "Réinitialiser la 2FA d'un compte de l'entreprise (révoque ses sessions) — ADM-06" })
+  @ApiOperation({ summary: "Réinitialiser la 2FA d'un compte de l'entreprise (révoque ses sessions) - ADM-06" })
   async reset(
     @Param("tenantId", ParseUUIDPipe) tenantId: string,
     @Param("userId", ParseUUIDPipe) userId: string,

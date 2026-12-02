@@ -151,7 +151,7 @@ export interface CertificateSignatory {
   imageUrl?: string;
 }
 
-/** Section 12.4: mise en page, logo, insigne, signatures, couleurs — propre à chaque tenant ou à la bibliothèque. Tout est optionnel. */
+/** Section 12.4: mise en page, logo, insigne, signatures, couleurs - propre à chaque tenant ou à la bibliothèque. Tout est optionnel. */
 export interface CertificateDesign {
   logoUrl?: string;
   badgeUrl?: string;

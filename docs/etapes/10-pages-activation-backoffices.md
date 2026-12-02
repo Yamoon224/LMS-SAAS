@@ -1,4 +1,4 @@
-# Étape 10 — Pages d'activation des back-offices
+# Étape 10 - Pages d'activation des back-offices
 
 **Date** : 2026-11-17
 **Référence** : ADM-05 / ENT-10 (accès envoyés par e-mail à un nouvel administrateur ou utilisateur d'entreprise). Corrige l'écart relevé à l'étape 09.

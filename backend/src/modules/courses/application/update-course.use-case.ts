@@ -10,7 +10,7 @@ export class CourseNotEditableError extends DomainError {
 
 /**
  * ENT-21: la modification d'une formation publiée ne casse pas la
- * progression des inscrits — c'est garanti structurellement ici puisque la
+ * progression des inscrits - c'est garanti structurellement ici puisque la
  * mise à jour ne touche que la fiche (titre, prix, description...), jamais
  * les inscriptions ni la progression, qui vivent dans d'autres modules.
  * Seule une formation archivée est verrouillée.

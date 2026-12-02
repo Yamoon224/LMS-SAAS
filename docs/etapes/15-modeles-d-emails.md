@@ -1,7 +1,7 @@
-# Étape 15 — Modèles d'e-mails modifiables
+# Étape 15 - Modèles d'e-mails modifiables
 
 **Date** : 2026-11-17
-**Référence cahier des charges** : ADM-38 — modèles multilingues (bienvenue, échec de paiement…). Deuxième fonction de paramétrage plateforme (section 5.6).
+**Référence cahier des charges** : ADM-38 - modèles multilingues (bienvenue, échec de paiement…). Deuxième fonction de paramétrage plateforme (section 5.6).
 
 ## Principe
 
@@ -26,7 +26,7 @@ Les 13 textes d'origine restent dans le code (français et anglais). L'Admin peu
 | `application/send-notification.use-case.ts` | Rendu : modification de l'Admin si elle existe pour la langue, sinon texte d'origine. |
 | `presentation/admin-notification-templates.controller.ts` | `GET /admin/notification-templates`, `PUT` et `DELETE /admin/notification-templates/:templateKey/:locale`. |
 
-### Modèle de données et permission — à appliquer
+### Modèle de données et permission - à appliquer
 
 - `prisma/schema.prisma` : table `notification_template_overrides` (unique par modèle et langue) → `prisma db push`. Le client Prisma est déjà régénéré ici.
 - Nouvelle permission plateforme **`notification-templates.manage`** (Super Administrateur) → `pnpm db:backfill-roles` pour les comptes existants.

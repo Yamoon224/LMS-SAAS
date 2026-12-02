@@ -1,5 +1,5 @@
 /**
- * ENT-67 : rapport par formation — entonnoir, modules bloquants, questions les plus échouées.
+ * ENT-67 : rapport par formation - entonnoir, modules bloquants, questions les plus échouées.
  * Fonctions pures (section 13.1) : l'infrastructure fournit les données brutes, le domaine calcule.
  */
 

@@ -1,4 +1,4 @@
-# Étape 25 — Paramètres de l'entreprise
+# Étape 25 - Paramètres de l'entreprise
 
 **Date** : 2026-11-18
 **Référence cahier des charges** : ENT-08 (identité visuelle, contacts, informations légales), ENT-11 (coordonnées de reversement vérifiées), ENT-12 (paiement hors plateforme), RG-19 (journal d'audit), RG-23 (reversement vers des coordonnées vérifiées).

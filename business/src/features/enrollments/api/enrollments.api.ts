@@ -11,7 +11,7 @@ import { enrollmentDetailSchema, enrollmentListItemSchema, toManualEnrollmentBod
 
 import { apiClient } from "@/lib/api-client";
 
-/** GET /business/enrollments?courseId=... (ListEnrollmentsUseCase.listForCourse) — ENT-60. */
+/** GET /business/enrollments?courseId=... (ListEnrollmentsUseCase.listForCourse) - ENT-60. */
 export async function fetchEnrollments(
   courseId: string,
   status?: EnrollmentStatus,
@@ -21,7 +21,7 @@ export async function fetchEnrollments(
   return enrollmentListItemSchema.array().parse(data);
 }
 
-/** GET /business/enrollments/:enrollmentId (GetEnrollmentUseCase) — fiche d'inscription. */
+/** GET /business/enrollments/:enrollmentId (GetEnrollmentUseCase) - fiche d'inscription. */
 export async function fetchEnrollmentById(enrollmentId: string): Promise<EnrollmentDetail> {
   const data = await apiClient.get<unknown>(`/business/enrollments/${enrollmentId}`);
   return enrollmentDetailSchema.parse(data);

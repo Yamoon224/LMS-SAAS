@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 
 /**
  * Champs communs à CreateCourseValues et UpdateCourseValues. `currency` n'en fait pas partie :
- * UpdateCourseDto l'exclut (pick() explicite côté backend) — immuable après création, comme
+ * UpdateCourseDto l'exclut (pick() explicite côté backend) - immuable après création, comme
  * `type`/`sourceLocale` dans CourseGeneralFields. Affiché en lecture seule en édition via la prop
  * `currency` ci-dessous, jamais soumis.
  */

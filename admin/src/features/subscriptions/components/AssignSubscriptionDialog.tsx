@@ -55,7 +55,7 @@ export function AssignSubscriptionDialog({ tenantId, tenantName }: AssignSubscri
         .filter((price) => price.isActive)
         .map((price) => ({
           id: price.id,
-          label: `${plan.name} — ${BILLING_PERIOD_LABELS[price.period]} (${formatAmount(price.amount, price.currency)})`,
+          label: `${plan.name} - ${BILLING_PERIOD_LABELS[price.period]} (${formatAmount(price.amount, price.currency)})`,
         })),
     );
 

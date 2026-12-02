@@ -15,7 +15,7 @@ export const TENANT_SLUG_HEADER = "x-tenant-slug";
 /**
  * Domaine de base utilisé pour reconstruire le `Host` envoyé au backend
  * NestJS. Le backend résout le tenant depuis le `Host` de la requête HTTP
- * qu'il reçoit (TenantResolutionMiddleware) — pas depuis un paramètre
+ * qu'il reçoit (TenantResolutionMiddleware) - pas depuis un paramètre
  * explicite. Ce proxy doit donc *simuler* le sous-domaine attendu par le
  * backend, même quand Next.js tourne derrière un `Host` différent (ex. appel
  * interne vers `localhost:3001`).
@@ -32,7 +32,7 @@ export function getAppBaseDomain(): string {
 /**
  * Résout le slug tenant depuis le header interne posé par le middleware.
  * Renvoie `undefined` si aucun sous-domaine `{slug}-backoffice.*` n'a été
- * reconnu (ex. accès direct via "localhost:3000" en développement — voir le
+ * reconnu (ex. accès direct via "localhost:3000" en développement - voir le
  * README pour la configuration du fichier hosts nécessaire pour tester le
  * multi-tenant en local).
  */
@@ -44,7 +44,7 @@ export async function getResolvedTenantSlug(): Promise<string | undefined> {
 /**
  * Reconstruit le `Host` à envoyer au backend pour qu'il résolve le même
  * tenant que celui résolu par le middleware Next.js, à partir du slug et du
- * domaine de base — indépendamment du host réel utilisé pour joindre l'API
+ * domaine de base - indépendamment du host réel utilisé pour joindre l'API
  * (ex. "api.votredomaine.local" ou "localhost:3001").
  */
 export function buildBackendHostHeader(tenantSlug: string): string {

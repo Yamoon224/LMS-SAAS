@@ -15,7 +15,7 @@ export class AssignRolesUseCase {
   ) {}
 
   /**
-   * `scopeTenantId`: tenant de l'appelant (routes entreprise) — le compte visé doit en être
+   * `scopeTenantId`: tenant de l'appelant (routes entreprise) - le compte visé doit en être
    * membre (404 sinon). Omis uniquement par les routes opérateur plateforme.
    * Dans tous les cas, les rôles doivent appartenir à la portée du compte visé.
    */

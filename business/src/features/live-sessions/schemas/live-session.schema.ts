@@ -11,7 +11,7 @@ export const LIVE_SESSION_STATUS_LABELS: Record<LiveSessionStatus, string> = {
   CANCELED: "Annulée",
 };
 
-/** GET /business/live-sessions/courses/:courseId — DTO aplati (ENT-52/ENT-58). */
+/** GET /business/live-sessions/courses/:courseId - DTO aplati (ENT-52/ENT-58). */
 export const liveSessionItemSchema = z.object({
   id: z.string(),
   title: z.string(),

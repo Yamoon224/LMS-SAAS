@@ -9,7 +9,7 @@ import { RequestPasswordResetUseCase, ResetPasswordUseCase } from "../applicatio
 import { ForgotPasswordDto } from "./dto/forgot-password.dto";
 import { ResetPasswordDto } from "./dto/reset-password.dto";
 
-/** PUB-04 : mot de passe oublié — routes publiques, utilisées depuis chaque surface (admin, back-office, apprenant). */
+/** PUB-04 : mot de passe oublié - routes publiques, utilisées depuis chaque surface (admin, back-office, apprenant). */
 @ApiTags("Auth")
 @Controller("auth")
 export class PasswordResetController {

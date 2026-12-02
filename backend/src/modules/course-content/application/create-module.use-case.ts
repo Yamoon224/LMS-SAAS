@@ -17,7 +17,7 @@ export interface CreateModuleInput {
   estimatedDurationMinutes?: number;
 }
 
-/** ENT-22: ajouter un module — ajouté en fin de liste (ordre suivant). */
+/** ENT-22: ajouter un module - ajouté en fin de liste (ordre suivant). */
 @Injectable()
 export class CreateModuleUseCase {
   constructor(

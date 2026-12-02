@@ -105,7 +105,7 @@ export const purchaseResultSchema = z.object({
 });
 export type PurchaseResult = z.infer<typeof purchaseResultSchema>;
 
-/** GET /business/languages — langues activées sur la plateforme (ADM-40). */
+/** GET /business/languages - langues activées sur la plateforme (ADM-40). */
 export const enabledLanguageSchema = z.object({
   code: z.string(),
   nativeName: z.string(),
@@ -113,7 +113,7 @@ export const enabledLanguageSchema = z.object({
 });
 export type EnabledLanguage = z.infer<typeof enabledLanguageSchema>;
 
-/** GET /business/ai-translation/courses/:courseId/translations — langues traduites d'une formation (PUB-17). */
+/** GET /business/ai-translation/courses/:courseId/translations - langues traduites d'une formation (PUB-17). */
 export const courseTranslationSchema = z.object({
   locale: z.string(),
   status: z.enum(["DRAFT", "PUBLISHED"]),

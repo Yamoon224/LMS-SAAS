@@ -17,7 +17,7 @@ export interface CertificateRepositoryPort {
   /** Certificat d'une formation du tenant (certificat -> inscription -> formation -> tenant), sinon null. */
   findByIdInTenant(id: string, tenantId: string): Promise<Certificate | null>;
   findByEnrollmentId(enrollmentId: string): Promise<Certificate | null>;
-  /** RG-13: numéro unique — sert à vérifier l'absence de collision avant insertion. */
+  /** RG-13: numéro unique - sert à vérifier l'absence de collision avant insertion. */
   findByNumber(number: string): Promise<Certificate | null>;
   listByTenant(tenantId: string): Promise<Certificate[]>;
   create(data: CreateCertificateData): Promise<Certificate>;

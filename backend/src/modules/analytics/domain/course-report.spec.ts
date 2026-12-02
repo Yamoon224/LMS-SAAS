@@ -31,7 +31,7 @@ function buildRaw(overrides: Partial<RawCourseReport> = {}): RawCourseReport {
   };
 }
 
-describe("buildCourseReport — entonnoir", () => {
+describe("buildCourseReport - entonnoir", () => {
   it("exprime chaque étape en pourcentage des inscrits", () => {
     const { funnel } = buildCourseReport(buildRaw());
     expect(funnel.map((step) => [step.key, step.count, step.percentOfEnrolled])).toEqual([
@@ -50,7 +50,7 @@ describe("buildCourseReport — entonnoir", () => {
   });
 });
 
-describe("buildCourseReport — modules bloquants", () => {
+describe("buildCourseReport - modules bloquants", () => {
   it("classe par taux d'échec et ignore les modules sans tentative ou sans quiz", () => {
     const attempts = [
       attempt({ quizId: "quiz-1", status: "FAILED" }),
@@ -71,7 +71,7 @@ describe("buildCourseReport — modules bloquants", () => {
   });
 });
 
-describe("buildCourseReport — questions les plus échouées", () => {
+describe("buildCourseReport - questions les plus échouées", () => {
   const wrongQ1 = attempt({ questionIds: ["q1"], answers: [{ questionId: "q1", selectedOptionIds: ["x"] }] });
   const rightQ1 = attempt({
     questionIds: ["q1"],

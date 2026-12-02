@@ -1,4 +1,4 @@
-# Étape 01 — Autonomie des composants
+# Étape 01 - Autonomie des composants
 
 **Date** : 2026-11-17
 

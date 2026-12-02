@@ -27,7 +27,7 @@ export const createProfileFormSchema = (copy: Copy) =>
 });
 export type ProfileFormValues = z.infer<ReturnType<typeof createProfileFormSchema>>;
 
-/** GET /public/languages — langues activées sur la plateforme (ADM-40). */
+/** GET /public/languages - langues activées sur la plateforme (ADM-40). */
 export const enabledLanguageSchema = z.object({
   code: z.string(),
   nativeName: z.string(),

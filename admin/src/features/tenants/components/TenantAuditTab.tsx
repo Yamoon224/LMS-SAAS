@@ -11,7 +11,7 @@ import { useTenantAudit } from "@/features/tenants/hooks/useTenantOverview";
 import { humanizeAuditAction } from "@/features/tenants/schemas/tenant-overview.schema";
 import { formatDateTime } from "@/lib/format";
 
-/** ADM-10 — Journal d'audit de l'entreprise (100 entrées les plus récentes) ; le journal complet reste dans « Journal d'audit ». */
+/** ADM-10 - Journal d'audit de l'entreprise (100 entrées les plus récentes) ; le journal complet reste dans « Journal d'audit ». */
 export function TenantAuditTab({ tenantId, active }: { tenantId: string; active: boolean }) {
   const query = useTenantAudit(tenantId, active);
 

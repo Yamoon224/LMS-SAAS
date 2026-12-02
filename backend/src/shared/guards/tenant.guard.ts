@@ -30,7 +30,7 @@ const TENANT_SCOPED_AREAS = new Set(["business", "public"]);
 /**
  * Enforces tenant isolation (BE-01): resolves the tenant from the sub-domain,
  * rejects the request if it is unknown, and rejects if the authenticated
- * user's JWT tenant claim does not match — making cross-tenant access
+ * user's JWT tenant claim does not match - making cross-tenant access
  * impossible regardless of what a caller puts in the URL or payload.
  *
  * Applied globally; routes under `admin`/`api` surfaces (no tenant slug)

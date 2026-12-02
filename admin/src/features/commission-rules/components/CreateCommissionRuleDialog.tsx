@@ -103,7 +103,7 @@ function ScopeTargetFields({ control, register, errors, scope }: ScopeTargetFiel
 }
 
 /**
- * ADM-15/ADM-16: une règle n'est jamais modifiée en place — ce formulaire crée toujours une nouvelle règle,
+ * ADM-15/ADM-16: une règle n'est jamais modifiée en place - ce formulaire crée toujours une nouvelle règle,
  * datée à partir de maintenant (RG-27 : les taux déjà appliqués restent figés).
  */
 export function CreateCommissionRuleDialog() {

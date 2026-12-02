@@ -20,7 +20,7 @@ async function fetchSession(): Promise<SessionInfo> {
   return sessionSchema.parse(await response.json());
 }
 
-/** Session courante (rôles + permissions du JWT) — UX uniquement, le backend reste l'autorité. */
+/** Session courante (rôles + permissions du JWT) - UX uniquement, le backend reste l'autorité. */
 export function useSession() {
   return useQuery({
     queryKey: ["session"],

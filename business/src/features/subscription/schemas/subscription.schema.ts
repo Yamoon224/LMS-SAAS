@@ -48,7 +48,7 @@ export type CurrentSubscription = z.infer<typeof currentSubscriptionSchema>;
 export const RENEWAL_STATUS_LABELS = {
   PENDING: "En attente de paiement",
   SUCCEEDED: "Renouvelé",
-  FAILED: "Échec — paiement non reçu",
+  FAILED: "Échec - paiement non reçu",
 } as const;
 
 /** GET /business/subscription/change-plan/preview (domain/billing-math.ts : ProrationResult). */
@@ -87,7 +87,7 @@ const planPriceSchema = z.object({
 });
 export type PlanPrice = z.infer<typeof planPriceSchema>;
 
-/** Quotas d'un plan (backend/.../plans/domain/plan-quotas.ts) — absent ou null = illimité. */
+/** Quotas d'un plan (backend/.../plans/domain/plan-quotas.ts) - absent ou null = illimité. */
 const planQuotasSchema = z.object({
   maxCourses: z.number().nullish(),
   maxActiveLearners: z.number().nullish(),
@@ -104,7 +104,7 @@ const planFeaturesSchema = z.object({
   customDomain: z.boolean().nullish(),
 });
 
-/** GET /business/plans — comparatif des plans publics (ENT-01). */
+/** GET /business/plans - comparatif des plans publics (ENT-01). */
 export const publicPlanSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -122,7 +122,7 @@ export const QUOTA_LABELS: Record<keyof PlanQuotas, string> = {
   liveSessionsPerMonth: "Sessions live / mois",
 };
 
-/** GET /business/plans/usage — jauges d'usage du plan courant (ENT-07). */
+/** GET /business/plans/usage - jauges d'usage du plan courant (ENT-07). */
 export const quotaUsageSchema = z.object({
   name: z.enum(["maxCourses", "maxActiveLearners", "maxManagers", "storageGb", "liveSessionsPerMonth"]),
   current: z.number(),
@@ -150,7 +150,7 @@ export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = {
   PARTIALLY_REFUNDED: "Partiellement remboursée",
 };
 
-/** GET /business/billing/invoices — historique des paiements et factures (ENT-05). */
+/** GET /business/billing/invoices - historique des paiements et factures (ENT-05). */
 export const invoiceSchema = z.object({
   paymentId: z.string(),
   number: z.string(),

@@ -18,7 +18,7 @@ export interface InviteLearnerInput {
 
 /**
  * Crée un compte apprenant (type LEARNER, statut INVITED) rattaché au rôle par défaut « Apprenant »
- * du tenant — jamais un autre rôle, donc aucune élévation de privilèges possible par cette voie.
+ * du tenant - jamais un autre rôle, donc aucune élévation de privilèges possible par cette voie.
  * Le compte suit le flux d'activation existant (UserInvitedEvent -> e-mail -> POST /auth/activate).
  */
 @Injectable()

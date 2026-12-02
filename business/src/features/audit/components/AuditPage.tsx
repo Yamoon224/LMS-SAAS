@@ -77,7 +77,7 @@ export function AuditPage() {
       id: "objectId",
       header: "Identifiant objet",
       accessor: (entry) => entry.objectId ?? "",
-      cell: (entry) => <span className="font-mono text-xs">{entry.objectId ?? "—"}</span>,
+      cell: (entry) => <span className="font-mono text-xs">{entry.objectId ?? "-"}</span>,
       defaultHidden: true,
       mobile: "hidden",
     },

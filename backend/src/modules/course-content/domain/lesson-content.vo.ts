@@ -3,7 +3,7 @@ import { sanitizeHtml } from "@shared/security/html-sanitizer";
 /**
  * Value object garantissant qu'aucun contenu HTML de leçon ne peut exister
  * dans le domaine sans être passé par le nettoyage liste blanche (BE-09,
- * ENT-23). Le nettoyage a lieu une seule fois, à la création — pas besoin
+ * ENT-23). Le nettoyage a lieu une seule fois, à la création - pas besoin
  * de le refaire à chaque lecture.
  */
 export class LessonContent {

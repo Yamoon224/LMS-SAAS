@@ -9,7 +9,7 @@ import type { SalesBreakdown } from "../domain/sales-breakdown";
 
 const DESTINATION_LABELS = { BANK: "Compte bancaire", MOBILE_MONEY: "Mobile Money" } as const;
 
-const formatDate = (date: Date | null): string => (date ? date.toLocaleDateString("fr-FR") : "—");
+const formatDate = (date: Date | null): string => (date ? date.toLocaleDateString("fr-FR") : "-");
 
 /** Relevé de reversement A4 avec PDFKit (même choix que les factures et certificats). */
 @Injectable()
