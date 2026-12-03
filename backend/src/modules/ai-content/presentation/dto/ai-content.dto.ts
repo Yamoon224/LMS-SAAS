@@ -1,3 +1,4 @@
+import { applyDecorators } from "@nestjs/common";
 import { ApiProperty } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import {
@@ -157,6 +158,38 @@ export class GenerateQuizDto {
   mode?: "append" | "replace";
 }
 
+/** Langues cibles de la traduction du contenu généré (option des tâches d'arrière-plan). */
+export const MAX_TRANSLATE_TO = 5;
+
+function translateToDecorators() {
+  return applyDecorators(
+    ApiProperty({
+      required: false,
+      type: [String],
+      example: ["en", "es"],
+      description:
+        "Traduire aussi le contenu généré dans ces langues (5 au plus), facturé en crédits par la traduction IA",
+    }),
+    IsOptional(),
+    IsArray(),
+    ArrayMaxSize(MAX_TRANSLATE_TO),
+    IsString({ each: true }),
+    Length(2, 5, { each: true }),
+  );
+}
+
+/** Génération d'un module en tâche d'arrière-plan, avec traduction optionnelle. */
+export class GenerateModuleJobDto extends GenerateModuleDto {
+  @translateToDecorators()
+  translateTo?: string[];
+}
+
+/** Génération de l'examen final en tâche d'arrière-plan, avec traduction optionnelle. */
+export class GenerateExamJobDto extends GenerateExamDto {
+  @translateToDecorators()
+  translateTo?: string[];
+}
+
 /** Génération de tous les modules d'un plan validé, en une tâche d'arrière-plan. */
 export class GenerateCourseJobDto {
   @ApiProperty({ type: [OutlineModuleDto], minItems: 1, maxItems: 8 })
@@ -182,6 +215,9 @@ export class GenerateCourseJobDto {
   @IsOptional()
   @IsBoolean()
   withResources?: boolean;
+
+  @translateToDecorators()
+  translateTo?: string[];
 }
 
 /** Périmètre de « marquer comme relu » : aucun champ = tout le contenu IA de la formation. */

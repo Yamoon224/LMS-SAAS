@@ -1,10 +1,11 @@
-import { Body, Controller, Get, Param, Post } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { CurrentTenant, CurrentUser, RequirePermissions } from "@shared/decorators";
 import type { AuthenticatedUser } from "@shared/decorators/current-user.decorator";
 
 import { AuthorizeLearnerAttemptUseCase } from "../application/authorize-learner-attempt.use-case";
 import { GetLearnerAttemptUseCase } from "../application/get-learner-attempt.use-case";
+import { LocalizeLearnerAttemptUseCase } from "../application/question-locales.use-cases";
 import { StartExamAttemptUseCase } from "../application/start-exam-attempt.use-case";
 import { StartQuizAttemptUseCase } from "../application/start-quiz-attempt.use-case";
 import { SubmitAnswerUseCase } from "../application/submit-answer.use-case";
@@ -28,6 +29,7 @@ export class PublicAttemptsController {
     private readonly submitAnswerUseCase: SubmitAnswerUseCase,
     private readonly submitAttemptUseCase: SubmitAttemptUseCase,
     private readonly getLearnerAttemptUseCase: GetLearnerAttemptUseCase,
+    private readonly localizeLearnerAttemptUseCase: LocalizeLearnerAttemptUseCase,
   ) {}
 
   @Post("quiz/:quizId/start")
@@ -39,7 +41,12 @@ export class PublicAttemptsController {
     @Param("quizId") quizId: string,
     @Body("enrollmentId") enrollmentId: string,
   ) {
-    await this.authorizeLearnerAttemptUseCase.assertCanStartQuiz(enrollmentId, quizId, user.userId, tenantId);
+    await this.authorizeLearnerAttemptUseCase.assertCanStartQuiz(
+      enrollmentId,
+      quizId,
+      user.userId,
+      tenantId,
+    );
     const attempt = await this.startQuizAttemptUseCase.execute(enrollmentId, quizId);
     return { attemptId: attempt.id, startedAt: attempt.startedAt };
   }
@@ -53,33 +60,50 @@ export class PublicAttemptsController {
     @Param("examId") examId: string,
     @Body("enrollmentId") enrollmentId: string,
   ) {
-    await this.authorizeLearnerAttemptUseCase.assertCanStartExam(enrollmentId, examId, user.userId, tenantId);
+    await this.authorizeLearnerAttemptUseCase.assertCanStartExam(
+      enrollmentId,
+      examId,
+      user.userId,
+      tenantId,
+    );
     const attempt = await this.startExamAttemptUseCase.execute(enrollmentId, examId);
     return { attemptId: attempt.id, startedAt: attempt.startedAt };
   }
 
   @Get(":attemptId")
   @RequirePermissions("learner.take-assessment")
-  @ApiOperation({ summary: "État d'une tentative: questions tirées (sans correction), réponses, échéance serveur" })
+  @ApiOperation({
+    summary: "État d'une tentative: questions tirées (sans correction), réponses, échéance serveur",
+  })
   async getAttempt(
     @CurrentUser() user: AuthenticatedUser,
     @CurrentTenant() tenantId: string,
     @Param("attemptId") attemptId: string,
+    @Query("locale") locale?: string,
   ) {
     await this.authorizeLearnerAttemptUseCase.assertAttemptOwned(attemptId, user.userId, tenantId);
-    return this.getLearnerAttemptUseCase.getState(attemptId);
+    return this.localizeLearnerAttemptUseCase.state(
+      await this.getLearnerAttemptUseCase.getState(attemptId),
+      locale,
+    );
   }
 
   @Get(":attemptId/result")
   @RequirePermissions("learner.take-assessment")
-  @ApiOperation({ summary: "Résultat d'une tentative soumise, selon la règle d'affichage du quiz (ENT-30)" })
+  @ApiOperation({
+    summary: "Résultat d'une tentative soumise, selon la règle d'affichage du quiz (ENT-30)",
+  })
   async getResult(
     @CurrentUser() user: AuthenticatedUser,
     @CurrentTenant() tenantId: string,
     @Param("attemptId") attemptId: string,
+    @Query("locale") locale?: string,
   ) {
     await this.authorizeLearnerAttemptUseCase.assertAttemptOwned(attemptId, user.userId, tenantId);
-    return this.getLearnerAttemptUseCase.getResult(attemptId);
+    return this.localizeLearnerAttemptUseCase.result(
+      await this.getLearnerAttemptUseCase.getResult(attemptId),
+      locale,
+    );
   }
 
   @Post(":attemptId/answers")

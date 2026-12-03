@@ -1,12 +1,13 @@
 import { Injectable } from "@nestjs/common";
-import type { Prisma, SaleInvoice as SaleInvoiceRecord } from "@prisma/client";
+import type { SaleInvoice as SaleInvoiceRecord } from "@prisma/client";
 import { PrismaService } from "@shared/prisma/prisma.service";
 
 import type { EInvoiceTransition } from "../domain/einvoice";
-import { buildSaleInvoiceNumber } from "../domain/sale-invoice";
 import type { NewSaleInvoice, SaleInvoice } from "../domain/sale-invoice";
 import type { SaleInvoiceRepositoryPort } from "../domain/sale-invoice.ports";
 import type { VatMode } from "../domain/tax";
+
+import { issueSaleInvoiceRecord } from "./sale-invoice-issuer";
 
 function toDomain(record: SaleInvoiceRecord): SaleInvoice {
   return {
@@ -34,6 +35,7 @@ function toDomain(record: SaleInvoiceRecord): SaleInvoice {
     buyerName: record.buyerName,
     buyerEmail: record.buyerEmail,
     buyerTaxId: record.buyerTaxId,
+    buyerAddress: record.buyerAddress,
     einvoiceStatus: record.einvoiceStatus,
     einvoiceReference: record.einvoiceReference,
     einvoiceError: record.einvoiceError,
@@ -47,41 +49,13 @@ export class SaleInvoicePrismaRepository implements SaleInvoiceRepositoryPort {
   constructor(private readonly prisma: PrismaService) {}
 
   async issue(input: NewSaleInvoice): Promise<{ invoice: SaleInvoice; created: boolean }> {
-    const existing = await this.prisma.saleInvoice.findUnique({
-      where: { paymentId: input.paymentId },
-    });
-    if (existing) return { invoice: toDomain(existing), created: false };
+    const { invoice, created } = await issueSaleInvoiceRecord(this.prisma, input);
+    return { invoice: toDomain(invoice), created };
+  }
 
-    const year = input.issuedAt.getUTCFullYear();
-    try {
-      const record = await this.prisma.$transaction(async (tx) => {
-        // Incrément atomique du compteur (verrou de ligne) dans la MÊME transaction que la création : si la création
-        // échoue, l'incrément est annulé avec elle et aucun numéro n'est perdu.
-        const rows = await tx.$queryRaw<Array<{ last_number: number }>>`
-          INSERT INTO sale_invoice_counters (tenant_id, year, last_number)
-          VALUES (${input.tenantId}, ${year}, 1)
-          ON CONFLICT (tenant_id, year) DO UPDATE SET last_number = sale_invoice_counters.last_number + 1
-          RETURNING last_number`;
-        const sequence = Number(rows[0]?.last_number);
-        return tx.saleInvoice.create({
-          data: {
-            ...input,
-            year,
-            sequence,
-            number: buildSaleInvoiceNumber(year, sequence),
-          } satisfies Prisma.SaleInvoiceUncheckedCreateInput,
-        });
-      });
-      return { invoice: toDomain(record), created: true };
-    } catch (error) {
-      // Deux événements simultanés pour le même paiement : l'un perd sur la contrainte unique, la transaction (et son
-      // numéro) est annulée, on renvoie la facture gagnante.
-      const winner = await this.prisma.saleInvoice.findUnique({
-        where: { paymentId: input.paymentId },
-      });
-      if (winner) return { invoice: toDomain(winner), created: false };
-      throw error;
-    }
+  async findByPaymentId(paymentId: string): Promise<SaleInvoice | null> {
+    const record = await this.prisma.saleInvoice.findUnique({ where: { paymentId } });
+    return record ? toDomain(record) : null;
   }
 
   async findByIdForTenant(tenantId: string, invoiceId: string): Promise<SaleInvoice | null> {

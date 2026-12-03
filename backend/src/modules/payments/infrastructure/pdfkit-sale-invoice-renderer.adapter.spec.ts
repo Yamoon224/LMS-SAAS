@@ -30,6 +30,7 @@ const invoice: SaleInvoice = {
   buyerName: "Awa Kone",
   buyerEmail: "awa@example.com",
   buyerTaxId: null,
+  buyerAddress: null,
   einvoiceStatus: "NOT_TRANSMITTED",
   einvoiceReference: null,
   einvoiceError: null,

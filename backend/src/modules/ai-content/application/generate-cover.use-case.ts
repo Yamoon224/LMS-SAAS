@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
 
 import { AI_ASSET_STORAGE } from "../domain/ai-assets.port";
 import type { AiAssetStoragePort } from "../domain/ai-assets.port";
@@ -26,6 +26,8 @@ export interface GenerateCoverInput {
  */
 @Injectable()
 export class GenerateCoverUseCase {
+  private readonly logger = new Logger(GenerateCoverUseCase.name);
+
   constructor(
     @Inject(IMAGE_GENERATOR) private readonly images: ImageGeneratorPort,
     @Inject(AI_ASSET_STORAGE) private readonly assets: AiAssetStoragePort,
@@ -44,6 +46,16 @@ export class GenerateCoverUseCase {
     );
     // Le stockage contrôle le vrai type de l'image ; l'échec avant débit ne coûte rien.
     const url = await this.assets.storeImage(image);
-    return chargeThenSave(ticket, input.title, async () => ({ url }));
+    try {
+      return await chargeThenSave(ticket, input.title, async () => ({ url }));
+    } catch (error) {
+      // Débit refusé : l'image stockée n'est référencée par rien, on ne la laisse pas sur le disque.
+      await this.assets
+        .remove(url)
+        .catch((cleanupError: unknown) =>
+          this.logger.warn(`Suppression de l'image orpheline impossible : ${String(cleanupError)}`),
+        );
+      throw error;
+    }
   }
 }

@@ -53,6 +53,11 @@ export class TenantsFacade {
     return this.publicStorage.store(content, "pdf");
   }
 
+  /** Supprime un fichier du stockage public (compensation d'une écriture annulée) ; sans effet s'il n'existe pas. */
+  async removePublicFile(url: string): Promise<void> {
+    await this.publicStorage.remove(url);
+  }
+
   async findById(id: string): Promise<Tenant | null> {
     return this.tenantRepository.findById(id);
   }

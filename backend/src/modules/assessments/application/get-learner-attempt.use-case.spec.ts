@@ -157,8 +157,8 @@ describe("GetLearnerAttemptUseCase.getState", () => {
     const first = await useCase.getState("att-1");
     const second = await useCase.getState("att-1");
 
-    expect(first.questions[0].options).toEqual(second.questions[0].options);
-    expect(first.questions[0].options.map((o) => o.id).sort()).toEqual(["q1-a", "q1-b", "q1-c", "q1-d"]);
+    expect(first.questions[0]?.options).toEqual(second.questions[0]?.options);
+    expect(first.questions[0]?.options.map((o) => o.id).sort()).toEqual(["q1-a", "q1-b", "q1-c", "q1-d"]);
   });
 
   it("builds an exam state with its own deadline", async () => {

@@ -40,14 +40,33 @@ describe("ConfirmTranslationUseCase", () => {
       findById: jest.fn().mockResolvedValue(found),
       save: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<TranslationJobRepositoryPort>;
+    const state = { balance: (wallet ?? fresh).balance };
     const wallets = {
-      findByTenantId: jest.fn().mockResolvedValue(wallet),
+      findByTenantId: jest
+        .fn()
+        .mockImplementation(async () =>
+          wallet
+            ? CreditWallet.fromPersistence({ ...wallet.toSnapshot(), balance: state.balance })
+            : null,
+        ),
       createForTenant: jest.fn().mockResolvedValue(fresh),
       save: jest.fn().mockResolvedValue(undefined),
       recordLedgerEntry: jest.fn().mockResolvedValue(undefined),
+      // Débit atomique : le solde ne bouge que s'il couvre le montant.
+      debitIfSufficient: jest.fn().mockImplementation(async (_id: string, amount: number) => {
+        if (state.balance < amount) return false;
+        state.balance -= amount;
+        return true;
+      }),
     } as unknown as jest.Mocked<CreditWalletRepositoryPort>;
     const emitter = { emit: jest.fn() } as unknown as jest.Mocked<EventEmitter2>;
-    return { useCase: new ConfirmTranslationUseCase(jobs, wallets, emitter), jobs, wallets, emitter };
+    return {
+      useCase: new ConfirmTranslationUseCase(jobs, wallets, emitter),
+      jobs,
+      wallets,
+      emitter,
+      state,
+    };
   }
 
   it.each([
@@ -63,18 +82,29 @@ describe("ConfirmTranslationUseCase", () => {
   it("débite, trace, confirme le job et émet l'événement", async () => {
     const j = job("j1", "t1", 30);
     const wallet = CreditWallet.fromPersistence({ id: "w1", tenantId: "t1", balance: 100 });
-    const { useCase, jobs, wallets, emitter } = setup(j, wallet);
+    const { useCase, jobs, wallets, emitter, state } = setup(j, wallet);
 
     await useCase.execute("j1", "t1");
 
-    expect(wallet.balance).toBe(70);
-    expect(wallets.recordLedgerEntry).toHaveBeenCalledWith(
-      expect.objectContaining({ walletId: "w1", type: CreditLedgerType.DEBIT, amount: -30, translationJobId: "j1" }),
+    expect(state.balance).toBe(70);
+    expect(wallets.save).not.toHaveBeenCalled();
+    expect(wallets.debitIfSufficient).toHaveBeenCalledWith(
+      "w1",
+      30,
+      expect.objectContaining({
+        walletId: "w1",
+        type: CreditLedgerType.DEBIT,
+        amount: -30,
+        translationJobId: "j1",
+      }),
     );
     expect(j.status).toBe(TranslationJobStatus.CONFIRMED);
     expect(j.debitedCredits).toBe(30);
     expect(jobs.save).toHaveBeenCalledWith(j);
-    expect(emitter.emit).toHaveBeenCalledWith("translation.confirmed", new TranslationConfirmedEvent("j1"));
+    expect(emitter.emit).toHaveBeenCalledWith(
+      "translation.confirmed",
+      new TranslationConfirmedEvent("j1"),
+    );
   });
 
   it("crée un portefeuille vide puis refuse faute de crédits, sans confirmer", async () => {
@@ -84,6 +114,27 @@ describe("ConfirmTranslationUseCase", () => {
     expect(wallets.createForTenant).toHaveBeenCalledWith("t1");
     expect(jobs.save).not.toHaveBeenCalled();
     expect(emitter.emit).not.toHaveBeenCalled();
+  });
+
+  it("concurrence : deux confirmations de 60 crédits sur un solde de 100, une seule passe", async () => {
+    const wallet = CreditWallet.fromPersistence({ id: "w1", tenantId: "t1", balance: 100 });
+    const first = job("j1", "t1", 60);
+    const second = job("j2", "t1", 60);
+    const { useCase, jobs, state } = setup(first, wallet);
+    jobs.findById.mockImplementation(async (id: string) => (id === "j1" ? first : second));
+
+    const results = await Promise.allSettled([
+      useCase.execute("j1", "t1"),
+      useCase.execute("j2", "t1"),
+    ]);
+
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    expect(
+      results.filter(
+        (r) => r.status === "rejected" && r.reason instanceof InsufficientCreditsError,
+      ),
+    ).toHaveLength(1);
+    expect(state.balance).toBe(40);
   });
 
   it("traite une estimation absente comme 0 crédit", async () => {
@@ -101,7 +152,9 @@ describe("GetWalletBalanceUseCase", () => {
       .fn()
       .mockResolvedValueOnce(CreditWallet.fromPersistence({ id: "w", tenantId: "t1", balance: 42 }))
       .mockResolvedValueOnce(null);
-    const useCase = new GetWalletBalanceUseCase({ findByTenantId } as unknown as CreditWalletRepositoryPort);
+    const useCase = new GetWalletBalanceUseCase({
+      findByTenantId,
+    } as unknown as CreditWalletRepositoryPort);
     await expect(useCase.execute("t1")).resolves.toBe(42);
     await expect(useCase.execute("t2")).resolves.toBe(0);
   });
@@ -109,9 +162,13 @@ describe("GetWalletBalanceUseCase", () => {
 
 describe("ListLedgerUseCase", () => {
   it("délègue au repository avec le tenant", async () => {
-    const entries = [{ id: "e1", type: CreditLedgerType.PURCHASE, amount: 5, note: null, createdAt: new Date() }];
+    const entries = [
+      { id: "e1", type: CreditLedgerType.PURCHASE, amount: 5, note: null, createdAt: new Date() },
+    ];
     const listLedgerForTenant = jest.fn().mockResolvedValue(entries);
-    const useCase = new ListLedgerUseCase({ listLedgerForTenant } as unknown as CreditWalletRepositoryPort);
+    const useCase = new ListLedgerUseCase({
+      listLedgerForTenant,
+    } as unknown as CreditWalletRepositoryPort);
     await expect(useCase.execute("t1")).resolves.toBe(entries);
     expect(listLedgerForTenant).toHaveBeenCalledWith("t1");
   });
@@ -121,14 +178,18 @@ describe("ListTranslationJobsUseCase", () => {
   it("filtre les jobs d'une formation sur le tenant de l'appelant", async () => {
     const own = job("j1", "t1");
     const listByCourse = jest.fn().mockResolvedValue([own, job("j2", "autre")]);
-    const useCase = new ListTranslationJobsUseCase({ listByCourse } as unknown as TranslationJobRepositoryPort);
+    const useCase = new ListTranslationJobsUseCase({
+      listByCourse,
+    } as unknown as TranslationJobRepositoryPort);
     await expect(useCase.listForCourse("c1", "t1")).resolves.toEqual([own]);
   });
 
   it("liste les jobs du tenant", async () => {
     const jobs = [job("j1", "t1")];
     const listByTenant = jest.fn().mockResolvedValue(jobs);
-    const useCase = new ListTranslationJobsUseCase({ listByTenant } as unknown as TranslationJobRepositoryPort);
+    const useCase = new ListTranslationJobsUseCase({
+      listByTenant,
+    } as unknown as TranslationJobRepositoryPort);
     await expect(useCase.listForTenant("t1")).resolves.toBe(jobs);
     expect(listByTenant).toHaveBeenCalledWith("t1");
   });
@@ -141,9 +202,9 @@ describe("PurchaseCreditPackUseCase", () => {
       { findCreditPack: jest.fn().mockResolvedValue(null) } as unknown as PlansFacade,
       { initiatePayment } as unknown as PaymentsFacade,
     );
-    await expect(useCase.execute({ tenantId: "t1", creditPackId: "p", method: "CARD" })).rejects.toThrow(
-      NotFoundDomainError,
-    );
+    await expect(
+      useCase.execute({ tenantId: "t1", creditPackId: "p", method: "CARD" }),
+    ).rejects.toThrow(NotFoundDomainError);
     expect(initiatePayment).not.toHaveBeenCalled();
   });
 
@@ -151,11 +212,19 @@ describe("PurchaseCreditPackUseCase", () => {
     const result = { id: "pay-1" };
     const initiatePayment = jest.fn().mockResolvedValue(result);
     const useCase = new PurchaseCreditPackUseCase(
-      { findCreditPack: jest.fn().mockResolvedValue({ id: "p", price: 5000, currency: "XOF" }) } as unknown as PlansFacade,
+      {
+        findCreditPack: jest.fn().mockResolvedValue({ id: "p", price: 5000, currency: "XOF" }),
+      } as unknown as PlansFacade,
       { initiatePayment } as unknown as PaymentsFacade,
     );
     await expect(
-      useCase.execute({ tenantId: "t1", creditPackId: "p", method: "WAVE", customerEmail: "a@b.c", callbackUrl: "u" }),
+      useCase.execute({
+        tenantId: "t1",
+        creditPackId: "p",
+        method: "WAVE",
+        customerEmail: "a@b.c",
+        callbackUrl: "u",
+      }),
     ).resolves.toBe(result);
     expect(initiatePayment).toHaveBeenCalledWith({
       tenantId: "t1",

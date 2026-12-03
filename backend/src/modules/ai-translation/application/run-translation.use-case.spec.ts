@@ -1,3 +1,4 @@
+import type { AssessmentsFacade } from "@modules/assessments/assessments.facade";
 import type { CourseContentFacade } from "@modules/course-content/course-content.facade";
 import type { CoursesFacade } from "@modules/courses/courses.facade";
 
@@ -37,9 +38,12 @@ function build(job: TranslationJob | null, wallet: CreditWallet | null = null) {
     findByTenantId: jest.fn().mockResolvedValue(wallet),
     save: jest.fn().mockResolvedValue(undefined),
     recordLedgerEntry: jest.fn().mockResolvedValue(undefined),
+    creditAtomically: jest.fn().mockResolvedValue(undefined),
   } as unknown as jest.Mocked<CreditWalletRepositoryPort>;
   const provider = {
-    translate: jest.fn().mockImplementation(async ({ content }: { content: string }) => `T(${content})`),
+    translate: jest
+      .fn()
+      .mockImplementation(async ({ content }: { content: string }) => `T(${content})`),
   } as jest.Mocked<TranslationProviderPort>;
   const courses = {
     findById: jest.fn().mockResolvedValue({ id: "course-1", sourceLocale: "fr", title: "Titre" }),
@@ -53,8 +57,12 @@ function build(job: TranslationJob | null, wallet: CreditWallet | null = null) {
     ]),
     upsertLessonLocale: jest.fn().mockResolvedValue(undefined),
   } as unknown as jest.Mocked<CourseContentFacade>;
-  const useCase = new RunTranslationUseCase(jobs, wallets, provider, courses, content);
-  return { useCase, jobs, wallets, provider, courses, content };
+  const assessments = {
+    listQuestionsForTranslation: jest.fn().mockResolvedValue([]),
+    upsertQuestionLocale: jest.fn().mockResolvedValue(undefined),
+  } as unknown as jest.Mocked<AssessmentsFacade>;
+  const useCase = new RunTranslationUseCase(jobs, wallets, provider, courses, content, assessments);
+  return { useCase, jobs, wallets, provider, courses, content, assessments };
 }
 
 describe("RunTranslationUseCase", () => {
@@ -108,9 +116,11 @@ describe("RunTranslationUseCase", () => {
 
     await useCase.handle(new TranslationConfirmedEvent("job-1"));
 
-    expect(wallet.balance).toBe(25);
-    expect(wallets.save).toHaveBeenCalledWith(wallet);
-    expect(wallets.recordLedgerEntry).toHaveBeenCalledWith(
+    // Restitution atomique (incrément + grand livre dans la même transaction), jamais une écriture absolue du solde.
+    expect(wallets.save).not.toHaveBeenCalled();
+    expect(wallets.creditAtomically).toHaveBeenCalledWith(
+      "w1",
+      20,
       expect.objectContaining({
         walletId: "w1",
         type: CreditLedgerType.REFUND,
@@ -125,7 +135,10 @@ describe("RunTranslationUseCase", () => {
 
   it("utilise un message générique quand l'erreur n'est pas une Error", async () => {
     const job = buildJob(20);
-    const { useCase, provider } = build(job, CreditWallet.fromPersistence({ id: "w1", tenantId: "tenant-1", balance: 0 }));
+    const { useCase, provider } = build(
+      job,
+      CreditWallet.fromPersistence({ id: "w1", tenantId: "tenant-1", balance: 0 }),
+    );
     provider.translate.mockRejectedValue("boom");
 
     await useCase.handle(new TranslationConfirmedEvent("job-1"));
@@ -151,8 +164,82 @@ describe("RunTranslationUseCase", () => {
 
     await useCase.handle(new TranslationConfirmedEvent("job-1"));
 
-    expect(wallets.save).not.toHaveBeenCalled();
+    expect(wallets.creditAtomically).not.toHaveBeenCalled();
     expect(wallets.recordLedgerEntry).not.toHaveBeenCalled();
     expect(job.status).toBe(TranslationJobStatus.FAILED);
+  });
+
+  it("traduit aussi le sous-titre et la description de la fiche quand ils existent", async () => {
+    const job = buildJob();
+    const { useCase, courses } = build(job);
+    courses.findById.mockResolvedValue({
+      id: "course-1",
+      sourceLocale: "fr",
+      title: "Titre",
+      subtitle: "Sous-titre",
+      description: "<p>Description</p>",
+    } as never);
+
+    await useCase.handle(new TranslationConfirmedEvent("job-1"));
+
+    expect(courses.upsertCourseLocale).toHaveBeenCalledWith({
+      courseId: "course-1",
+      locale: "en",
+      title: "T(Titre)",
+      subtitle: "T(Sous-titre)",
+      description: "T(<p>Description</p>)",
+      origin: "AI",
+    });
+  });
+
+  it("traduit les questions : énoncé, explication et réponses, identifiants d'options inchangés", async () => {
+    const job = buildJob();
+    const { useCase, assessments } = build(job);
+    const options = [
+      { id: "o1", label: "Paris" },
+      { id: "o2", label: "Rome" },
+    ];
+    assessments.listQuestionsForTranslation.mockResolvedValue([
+      {
+        id: "q1",
+        scope: "QUIZ",
+        statementHtml: "<p>Capitale ?</p>",
+        explanation: "Parce que",
+        options,
+      },
+      { id: "q2", scope: "EXAM", statementHtml: "<p>Autre ?</p>", explanation: null, options },
+    ]);
+
+    await useCase.handle(new TranslationConfirmedEvent("job-1"));
+
+    expect(assessments.upsertQuestionLocale).toHaveBeenCalledWith({
+      courseId: "course-1",
+      questionId: "q1",
+      locale: "en",
+      origin: "AI",
+      statementHtml: "T(<p>Capitale ?</p>)",
+      explanation: "T(Parce que)",
+      optionLabels: { o1: "T(Paris)", o2: "T(Rome)" },
+      options,
+    });
+    expect(assessments.upsertQuestionLocale).toHaveBeenCalledWith(
+      expect.objectContaining({ questionId: "q2", explanation: null }),
+    );
+    expect(job.status).toBe(TranslationJobStatus.COMPLETED);
+  });
+
+  it("une erreur sur une question échoue le job et rembourse les crédits", async () => {
+    const job = buildJob(20);
+    const wallet = CreditWallet.fromPersistence({ id: "w1", tenantId: "tenant-1", balance: 0 });
+    const { useCase, assessments, wallets } = build(job, wallet);
+    assessments.listQuestionsForTranslation.mockResolvedValue([
+      { id: "q1", scope: "QUIZ", statementHtml: "<p>Q</p>", explanation: null, options: [] },
+    ]);
+    assessments.upsertQuestionLocale.mockRejectedValue(new Error("écriture refusée"));
+
+    await useCase.handle(new TranslationConfirmedEvent("job-1"));
+
+    expect(job.status).toBe(TranslationJobStatus.FAILED);
+    expect(wallets.creditAtomically).toHaveBeenCalledWith("w1", 20, expect.anything());
   });
 });

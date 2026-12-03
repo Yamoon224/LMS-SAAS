@@ -1,4 +1,4 @@
-import { DomainError } from "@shared/errors";
+import { DomainError } from "../../../shared/errors";
 
 import { DEFAULT_TAX_SETTINGS, MAX_VAT_RATE_BP, VAT_MODES } from "./tax";
 import type { TaxSettings, VatMode } from "./tax";

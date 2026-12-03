@@ -23,8 +23,15 @@ module.exports = {
   collectCoverageFrom: [
     "src/modules/**/domain/**/*.ts",
     "src/modules/**/application/**/*.ts",
+    // Contrôleurs (presentation), dépôts Prisma et adaptateurs (infrastructure).
+    // Les DTO sont des déclarations de validation (décorateurs), exclus du périmètre.
+    "src/modules/**/presentation/**/*.ts",
+    "src/modules/**/infrastructure/**/*.ts",
+    "!src/modules/**/presentation/dto/**",
+    "!**/index.ts",
     "!**/*.module.ts",
     "!**/*.facade.ts",
+    "!**/*.spec.ts",
   ],
   coverageThreshold: {
     global: {

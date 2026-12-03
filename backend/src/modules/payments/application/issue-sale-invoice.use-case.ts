@@ -4,13 +4,13 @@ import { OnEvent } from "@nestjs/event-emitter";
 import { EINVOICE_PORT } from "../domain/einvoice";
 import type { EInvoicePort } from "../domain/einvoice";
 import { isSaleInvoiceable } from "../domain/sale-invoice";
+import { buildNewSaleInvoice } from "../domain/sale-invoice-builder";
 import type { SaleInvoice } from "../domain/sale-invoice";
 import { SALE_INVOICE_CONTEXT, SALE_INVOICE_REPOSITORY } from "../domain/sale-invoice.ports";
 import type {
   SaleInvoiceContextPort,
   SaleInvoiceRepositoryPort,
 } from "../domain/sale-invoice.ports";
-import { computeVat, resolveVatRateBp } from "../domain/tax";
 import { PaymentSucceededEvent } from "../payments.events";
 
 import { GetComplianceSettingsUseCase } from "./compliance-settings.use-cases";
@@ -35,32 +35,9 @@ export class IssueSaleInvoiceUseCase {
     if (!ctx) return null;
 
     const { tax } = await this.getSettings.execute(now);
-    const rateBp = resolveVatRateBp(tax, ctx.tenantCountry);
-    const vat = computeVat(ctx.amount, rateBp, tax.mode);
-
-    const { invoice } = await this.repository.issue({
-      tenantId: ctx.tenantId,
-      paymentId: ctx.paymentId,
-      enrollmentId: ctx.enrollmentId,
-      buyerUserId: ctx.buyerUserId,
-      issuedAt: ctx.paidAt,
-      currency: ctx.currency,
-      netAmount: vat.net,
-      vatAmount: vat.vat,
-      vatRateBp: vat.rateBp,
-      vatMode: vat.mode,
-      vatLegalNote: tax.legalNote.trim() || null,
-      totalAmount: vat.gross,
-      description: `Formation : ${ctx.courseTitle}`,
-      sellerName: ctx.sellerName,
-      sellerTaxId: ctx.sellerTaxId,
-      sellerRccm: ctx.sellerRccm,
-      sellerAddress: ctx.sellerAddress,
-      buyerName: ctx.buyerName,
-      buyerEmail: ctx.buyerEmail,
-      buyerTaxId: null,
-      einvoiceStatus: this.einvoice.isEnabled() ? "PENDING" : "NOT_TRANSMITTED",
-    });
+    const { invoice } = await this.repository.issue(
+      buildNewSaleInvoice(ctx, tax, this.einvoice.isEnabled()),
+    );
     return invoice;
   }
 }

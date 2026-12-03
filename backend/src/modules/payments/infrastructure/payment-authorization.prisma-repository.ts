@@ -19,6 +19,10 @@ export class PaymentAuthorizationPrismaRepository implements PaymentAuthorizatio
       customerEmail: data.customerEmail,
       last4: data.last4 ?? null,
       brand: data.brand ?? null,
+      // Une carte (ré)enregistrée repart sans historique d'échecs.
+      failedAttempts: 0,
+      lastFailureReason: null,
+      lastFailedAt: null,
     };
     await this.prisma.tenantPaymentAuthorization.upsert({
       where: {
@@ -50,5 +54,31 @@ export class PaymentAuthorizationPrismaRepository implements PaymentAuthorizatio
       where: { tenantId },
     });
     return count > 0;
+  }
+
+  async recordFailure(tenantId: string, reason: string, now: Date = new Date()): Promise<number> {
+    const row = await this.prisma.tenantPaymentAuthorization.findFirst({
+      where: { tenantId },
+      orderBy: { updatedAt: "desc" },
+      select: { id: true },
+    });
+    if (!row) return 0;
+    const updated = await this.prisma.tenantPaymentAuthorization.update({
+      where: { id: row.id },
+      data: {
+        failedAttempts: { increment: 1 },
+        lastFailureReason: reason.slice(0, 500),
+        lastFailedAt: now,
+      },
+      select: { failedAttempts: true },
+    });
+    return updated.failedAttempts;
+  }
+
+  async resetFailures(tenantId: string): Promise<void> {
+    await this.prisma.tenantPaymentAuthorization.updateMany({
+      where: { tenantId, failedAttempts: { gt: 0 } },
+      data: { failedAttempts: 0, lastFailureReason: null, lastFailedAt: null },
+    });
   }
 }

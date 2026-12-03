@@ -104,6 +104,7 @@ live("génération IA réelle", () => {
         stored.push(content);
         return "https://api.test/v1/assets/logos/fiche.pdf";
       },
+      remove: async () => undefined,
     };
     const result = await new GenerateModuleContentUseCase(
       courses,

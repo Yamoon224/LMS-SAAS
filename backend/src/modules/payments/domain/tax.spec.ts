@@ -1,4 +1,5 @@
 import {
+  breakdownFromCharged,
   computeVat,
   DEFAULT_TAX_SETTINGS,
   describeVat,
@@ -106,5 +107,39 @@ describe("formatVatRate et describeVat", () => {
     expect(describeVat(computeVat(1_000, 0, "INCLUSIVE"), "Franchise en base")).toBe(
       "TVA non applicable. Franchise en base",
     );
+  });
+});
+
+describe("breakdownFromCharged", () => {
+  it("INCLUSIVE : extrait la TVA du TTC encaissé", () => {
+    expect(breakdownFromCharged(11_800, 1_800, "INCLUSIVE")).toMatchObject({
+      net: 10_000,
+      vat: 1_800,
+      gross: 11_800,
+    });
+  });
+
+  it("EXCLUSIVE : retrouve exactement le HT affiché pour ce qui a été encaissé", () => {
+    for (const price of [1, 99, 100, 1_000, 9_999, 10_000, 25_500, 123_457]) {
+      const charged = computeVat(price, 1_800, "EXCLUSIVE").gross;
+      const back = breakdownFromCharged(charged, 1_800, "EXCLUSIVE");
+      expect(back.net).toBe(price);
+      expect(back.net + back.vat).toBe(charged);
+      expect(back.gross).toBe(charged);
+    }
+  });
+
+  it("EXCLUSIVE : repli sur l'extraction si aucun HT ne correspond (réglage modifié)", () => {
+    const result = breakdownFromCharged(1_000, 1_850, "EXCLUSIVE");
+    expect(result.net + result.vat).toBe(1_000);
+    expect(result.gross).toBe(1_000);
+  });
+
+  it("taux nul : net = brut quel que soit le régime", () => {
+    expect(breakdownFromCharged(5_000, 0, "EXCLUSIVE")).toMatchObject({
+      net: 5_000,
+      vat: 0,
+      gross: 5_000,
+    });
   });
 });

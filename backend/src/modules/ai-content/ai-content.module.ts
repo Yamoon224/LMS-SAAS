@@ -30,6 +30,7 @@ import { AI_CONTENT_REPOSITORY } from "./domain/ai-content.repository.port";
 import { AI_JOB_REPOSITORY } from "./domain/ai-job";
 import { AI_RATE_LIMITER, AiRateLimiter } from "./domain/ai-rate-limiter";
 import { CONTENT_GENERATOR } from "./domain/content-generator.port";
+import { CONTENT_TRANSLATION } from "./domain/content-translation.port";
 import { IMAGE_GENERATOR } from "./domain/image-generator.port";
 import { RESOURCE_DOCUMENT_RENDERER } from "./domain/resource-document-renderer.port";
 import { AiContentPrismaRepository } from "./infrastructure/ai-content.prisma-repository";
@@ -37,6 +38,7 @@ import { AiJobPrismaRepository } from "./infrastructure/ai-job.prisma-repository
 import { AiCreditsAdapter } from "./infrastructure/ai-credits.adapter";
 import { AiRevenuePrismaReader } from "./infrastructure/ai-revenue.prisma-reader";
 import { AiSettingsPrismaRepository } from "./infrastructure/ai-settings.prisma-repository";
+import { AiTranslationContentAdapter } from "./infrastructure/ai-translation-content.adapter";
 import { AnthropicContentGeneratorAdapter } from "./infrastructure/anthropic-content-generator.adapter";
 import { OpenAiImageGeneratorAdapter } from "./infrastructure/openai-image-generator.adapter";
 import { PdfKitResourceDocumentRenderer } from "./infrastructure/pdfkit-resource-document.renderer";
@@ -88,6 +90,7 @@ import {
     { provide: AI_ASSET_STORAGE, useClass: TenantsAssetStorageAdapter },
     { provide: RESOURCE_DOCUMENT_RENDERER, useClass: PdfKitResourceDocumentRenderer },
     { provide: AI_CREDITS, useClass: AiCreditsAdapter },
+    { provide: CONTENT_TRANSLATION, useClass: AiTranslationContentAdapter },
     { provide: AI_SETTINGS_REPOSITORY, useClass: AiSettingsPrismaRepository },
     { provide: AI_REVENUE_READER, useClass: AiRevenuePrismaReader },
     // Singleton : l'état des compteurs vit dans l'instance (en mémoire du processus).

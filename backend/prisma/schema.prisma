@@ -471,6 +471,10 @@ model TenantPaymentAuthorization {
   customerEmail              String   @map("customer_email")
   last4                      String?
   brand                      String?
+  /// Prélèvements automatiques refusés d'affilée (remis à zéro à chaque réussite ou nouvelle carte).
+  failedAttempts             Int       @default(0) @map("failed_attempts")
+  lastFailureReason          String?   @map("last_failure_reason")
+  lastFailedAt               DateTime? @map("last_failed_at")
   createdAt                  DateTime @default(now()) @map("created_at")
   updatedAt                  DateTime @updatedAt @map("updated_at")
 
@@ -894,10 +898,30 @@ model Question {
   moduleWeight  String?      @map("module_weight") // référence au module pour la pondération d'examen
 
   options Option[]
+  locales QuestionLocale[]
 
   @@index([quizId])
   @@index([examId])
   @@map("questions")
+}
+
+/// Contenu d'une question (énoncé, explication, libellés de réponses) traduit dans une langue cible. La langue n'est
+/// lisible par l'apprenant que si la fiche de la formation est publiée dans cette langue (comme pour les leçons).
+model QuestionLocale {
+  id            String       @id @default(uuid())
+  questionId    String       @map("question_id")
+  question      Question     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  locale        String
+  origin        LocaleOrigin @default(MANUAL)
+  statementHtml String?      @map("statement_html") @db.Text
+  explanation   String?      @db.Text
+  /// Libellés traduits des réponses, par identifiant d'option : { "<optionId>": "libellé" }.
+  optionLabels  Json?        @map("option_labels")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  @@unique([questionId, locale])
+  @@map("question_locales")
 }
 
 model Option {
@@ -1469,6 +1493,7 @@ model SaleInvoice {
   buyerName      String   @map("buyer_name")
   buyerEmail     String?  @map("buyer_email")
   buyerTaxId     String?  @map("buyer_tax_id")
+  buyerAddress   String?  @map("buyer_address")
   einvoiceStatus        EInvoiceStatus @default(NOT_TRANSMITTED) @map("einvoice_status")
   einvoiceReference     String?        @map("einvoice_reference")
   einvoiceError         String?        @map("einvoice_error")
@@ -1493,6 +1518,65 @@ model SaleInvoiceCounter {
 
   @@id([tenantId, year])
   @@map("sale_invoice_counters")
+}
+
+/// Note de crédit (avoir) émise quand un remboursement de vente de formation est exécuté, totalement ou en partie.
+/// Rattachée à la facture d'origine (`invoiceId`, sans clé étrangère, ajout additif). Montants positifs : ce qui est
+/// crédité à l'acheteur. Numérotation AV-AAAA-NNNNNN sans trou par entreprise et par année via `SaleCreditNoteCounter`.
+model SaleCreditNote {
+  id             String   @id @default(uuid())
+  tenantId       String   @map("tenant_id")
+  invoiceId      String   @map("invoice_id")
+  invoiceNumber  String   @map("invoice_number")
+  paymentId      String   @map("payment_id")
+  buyerUserId    String?  @map("buyer_user_id")
+  year           Int
+  sequence       Int
+  number         String
+  issuedAt       DateTime @default(now()) @map("issued_at")
+  currency       String
+  netAmount      Int      @map("net_amount")
+  vatAmount      Int      @map("vat_amount")
+  vatRateBp      Int      @map("vat_rate_bp")
+  totalAmount    Int      @map("total_amount")
+  reason         String?
+  einvoiceStatus        EInvoiceStatus @default(NOT_TRANSMITTED) @map("einvoice_status")
+  einvoiceReference     String?        @map("einvoice_reference")
+  einvoiceError         String?        @map("einvoice_error")
+  einvoiceAttempts      Int            @default(0) @map("einvoice_attempts")
+  einvoiceNextAttemptAt DateTime?      @map("einvoice_next_attempt_at")
+  einvoiceSubmittedAt   DateTime?      @map("einvoice_submitted_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@unique([tenantId, year, sequence])
+  @@unique([tenantId, number])
+  @@index([invoiceId])
+  @@index([buyerUserId])
+  @@index([tenantId, issuedAt])
+  @@index([einvoiceStatus, einvoiceNextAttemptAt])
+  @@map("sale_credit_notes")
+}
+
+/// Compteur de numérotation des avoirs : une ligne par entreprise et par année.
+model SaleCreditNoteCounter {
+  tenantId   String @map("tenant_id")
+  year       Int
+  lastNumber Int    @default(0) @map("last_number")
+
+  @@id([tenantId, year])
+  @@map("sale_credit_note_counters")
+}
+
+/// Informations de facturation optionnelles d'un apprenant (raison sociale, NIF, adresse), reprises sur ses factures de
+/// vente. `userId` sans clé étrangère (ajout additif).
+model LearnerBillingProfile {
+  userId      String   @id @map("user_id")
+  companyName String?  @map("company_name")
+  taxId       String?  @map("tax_id")
+  address     String?
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("learner_billing_profiles")
 }
 
 enum AiGenerationJobStatus {

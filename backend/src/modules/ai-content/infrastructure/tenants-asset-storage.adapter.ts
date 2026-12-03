@@ -15,4 +15,8 @@ export class TenantsAssetStorageAdapter implements AiAssetStoragePort {
   storePdf(content: Buffer): Promise<string> {
     return this.tenants.storePublicPdf(content);
   }
+
+  remove(url: string): Promise<void> {
+    return this.tenants.removePublicFile(url);
+  }
 }

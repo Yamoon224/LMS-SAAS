@@ -86,3 +86,24 @@ export function describeVat(breakdown: VatBreakdown, legalNote: string): string 
     breakdown.rateBp === 0 ? "TVA non applicable" : `TVA ${formatVatRate(breakdown.rateBp)}`;
   return legalNote.trim() ? `${base}. ${legalNote.trim()}` : base;
 }
+
+/**
+ * Décompose un montant DÉJÀ ENCAISSÉ (toujours TTC pour l'acheteur) en HT, TVA et TTC, de façon cohérente avec le
+ * montant demandé au paiement :
+ * - INCLUSIVE : le montant encaissé est le TTC, la TVA en est extraite ;
+ * - EXCLUSIVE : le montant encaissé valait HT + TVA (voir `computeVat`) ; on retrouve le HT d'origine pour que la
+ *   facture montre exactement le prix affiché (aucun écart d'arrondi). Si aucun HT ne reproduit ce montant (réglage de
+ *   TVA modifié entre le paiement et l'émission), repli sur l'extraction depuis le TTC.
+ * Invariant : net + vat = gross = montant encaissé.
+ */
+export function breakdownFromCharged(charged: number, rateBp: number, mode: VatMode): VatBreakdown {
+  if (mode === "INCLUSIVE" || rateBp === 0) return computeVat(charged, rateBp, "INCLUSIVE");
+  const approximate = charged - roundedDivision(charged * rateBp, 10_000 + rateBp);
+  for (const delta of [0, -1, 1, -2, 2]) {
+    const net = approximate + delta;
+    if (net < 0) continue;
+    const candidate = computeVat(net, rateBp, "EXCLUSIVE");
+    if (candidate.gross === charged) return candidate;
+  }
+  return computeVat(charged, rateBp, "INCLUSIVE");
+}

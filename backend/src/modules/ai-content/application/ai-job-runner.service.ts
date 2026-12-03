@@ -9,6 +9,8 @@ import {
   describeJobError,
   retryAfterOf,
 } from "../domain/ai-job";
+import { CONTENT_TRANSLATION } from "../domain/content-translation.port";
+import type { ContentTranslationPort } from "../domain/content-translation.port";
 import type {
   AiJobRepositoryPort,
   AiJobType,
@@ -24,6 +26,12 @@ import type { GenerateExamInput } from "./generate-exam.use-case";
 import { GenerateModuleContentUseCase } from "./generate-module-content.use-case";
 import { GenerateQuizUseCase } from "./generate-quiz.use-case";
 import type { GenerateQuizInput } from "./generate-quiz.use-case";
+
+/** Dernière ligne du message d'erreur (Prisma met le diagnostic utile en fin de message). */
+function lastLine(error: unknown): string {
+  const text = error instanceof Error ? error.message : String(error);
+  return text.trim().split("\n").pop() ?? text;
+}
 
 export interface JobActor {
   tenantId: string;
@@ -85,14 +93,25 @@ export class AiJobRunner implements OnModuleInit, OnApplicationShutdown {
     private readonly moduleContent: GenerateModuleContentUseCase,
     private readonly exam: GenerateExamUseCase,
     private readonly quiz: GenerateQuizUseCase,
+    @Inject(CONTENT_TRANSLATION) private readonly translation: ContentTranslationPort,
   ) {}
 
   async onModuleInit(): Promise<void> {
-    const count = await this.jobs.failUnfinished(
-      JOB_INTERRUPTED_CODE,
-      "La génération a été interrompue par un redémarrage du serveur. Les crédits ne sont débités qu'après succès : relancez-la.",
-    );
-    if (count > 0) this.logger.warn(`${count} tâche(s) de génération interrompue(s) au démarrage.`);
+    // Ne doit JAMAIS empêcher le serveur de démarrer : une table absente (schéma non appliqué) ou une base
+    // momentanément indisponible ne concerne que la génération IA, pas le reste de l'API.
+    try {
+      const count = await this.jobs.failUnfinished(
+        JOB_INTERRUPTED_CODE,
+        "La génération a été interrompue par un redémarrage du serveur. Les crédits ne sont débités qu'après succès : relancez-la.",
+      );
+      if (count > 0) {
+        this.logger.warn(`${count} tâche(s) de génération interrompue(s) au démarrage.`);
+      }
+    } catch (error) {
+      this.logger.warn(
+        `Reprise des tâches de génération IA ignorée au démarrage (table ai_generation_jobs absente ? Exécutez "prisma db push" ou appliquez le schéma). Cause : ${lastLine(error)}`,
+      );
+    }
   }
 
   async onApplicationShutdown(): Promise<void> {
@@ -116,8 +135,14 @@ export class AiJobRunner implements OnModuleInit, OnApplicationShutdown {
   }
 
   submitCourse(courseId: string, actor: JobActor, input: CourseJobInput): Promise<AiJobView> {
-    return this.submit("course", courseId, actor, input, input.modules.length, (context) =>
-      this.runCourse(courseId, actor, input, context),
+    return this.submit(
+      "course",
+      courseId,
+      actor,
+      input,
+      input.modules.length,
+      (context) => this.runCourse(courseId, actor, input, context),
+      input.translateTo,
     );
   }
 
@@ -134,10 +159,19 @@ export class AiJobRunner implements OnModuleInit, OnApplicationShutdown {
   submitExam(
     courseId: string,
     actor: JobActor,
-    input: Omit<GenerateExamInput, "courseId" | "tenantId" | "userId">,
+    input: Omit<GenerateExamInput, "courseId" | "tenantId" | "userId"> & {
+      translateTo?: string[];
+    },
   ): Promise<AiJobView> {
-    return this.submit("exam", courseId, actor, input, 1, () =>
-      this.exam.execute({ courseId, ...actor, ...input }),
+    const { translateTo, ...options } = input;
+    return this.submit(
+      "exam",
+      courseId,
+      actor,
+      input,
+      1,
+      () => this.exam.execute({ courseId, ...actor, ...options }),
+      translateTo,
     );
   }
 
@@ -146,8 +180,15 @@ export class AiJobRunner implements OnModuleInit, OnApplicationShutdown {
     actor: JobActor,
     input: Omit<CourseJobInput, "modules"> & { module: CourseJobModule },
   ): Promise<AiJobView> {
-    return this.submit("module", courseId, actor, input, 1, () =>
-      this.moduleContent.execute({ courseId, ...actor, ...input }),
+    const { translateTo, ...options } = input;
+    return this.submit(
+      "module",
+      courseId,
+      actor,
+      input,
+      1,
+      () => this.moduleContent.execute({ courseId, ...actor, ...options }),
+      translateTo,
     );
   }
 
@@ -169,9 +210,13 @@ export class AiJobRunner implements OnModuleInit, OnApplicationShutdown {
     input: unknown,
     total: number,
     work: JobWork,
+    translateTo?: readonly string[],
   ): Promise<AiJobView> {
     if (courseId) await this.courses.assertCourseInTenant(courseId, actor.tenantId);
-    const stepCount = Math.max(1, total);
+    const generationSteps = Math.max(1, total);
+    const locales = courseId && translateTo?.length ? translateTo : [];
+    // La traduction du contenu généré est une étape de plus dans la progression.
+    const stepCount = generationSteps + (locales.length > 0 ? 1 : 0);
     const job = await this.jobs.create({
       tenantId: actor.tenantId,
       userId: actor.userId,
@@ -180,8 +225,33 @@ export class AiJobRunner implements OnModuleInit, OnApplicationShutdown {
       total: stepCount,
       input,
     });
-    this.start(job.id, stepCount, work);
+    const task =
+      locales.length > 0 && courseId
+        ? this.withTranslation(work, actor, courseId, locales, generationSteps)
+        : work;
+    this.start(job.id, stepCount, task);
     return job;
+  }
+
+  /**
+   * Après une génération réussie, demande la traduction de la formation (fiche, leçons, questions) : estimation,
+   * confirmation et débit par le module de traduction IA. Elle ne fait jamais échouer la tâche : le contenu est déjà
+   * enregistré et facturé, chaque langue est rapportée dans `translations` (lancée, ignorée, crédits insuffisants).
+   */
+  private withTranslation(
+    work: JobWork,
+    actor: JobActor,
+    courseId: string,
+    locales: readonly string[],
+    generationSteps: number,
+  ): JobWork {
+    return async (context) => {
+      const generated = await work(context);
+      await context.report(generationSteps, "Traduction du contenu");
+      const translations = await this.translation.translate(actor.tenantId, courseId, locales);
+      const base = generated && typeof generated === "object" ? generated : {};
+      return { ...base, translations };
+    };
   }
 
   /** Démarre le travail au prochain tour de boucle : la requête HTTP n'attend jamais la génération. */

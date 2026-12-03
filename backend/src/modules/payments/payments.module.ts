@@ -4,11 +4,13 @@ import { Module } from "@nestjs/common";
 
 
 import { GetComplianceSettingsUseCase, UpdateComplianceSettingsUseCase } from "./application/compliance-settings.use-cases";
+import { LearnerBillingProfileUseCases } from "./application/billing-profile.use-cases";
 import { GenerateInvoicePdfUseCase } from "./application/generate-invoice-pdf.use-case";
 import { HandlePaymentFailedForSubscriptionListener } from "./application/handle-payment-failed-for-subscription.listener";
 import { HandlePaymentSucceededForSubscriptionListener } from "./application/handle-payment-succeeded-for-subscription.listener";
 import { InitiatePaymentUseCase } from "./application/initiate-payment.use-case";
 import { IssueSaleInvoiceOnPaymentListener, IssueSaleInvoiceUseCase } from "./application/issue-sale-invoice.use-case";
+import { IssueSaleCreditNoteOnRefundListener, IssueSaleCreditNoteUseCase } from "./application/issue-sale-credit-note.use-case";
 import { ListAvailableMethodsUseCase } from "./application/list-available-methods.use-case";
 import { ListInvoicesUseCase } from "./application/list-invoices.use-case";
 import { ManageProviderConfigUseCase } from "./application/manage-provider-config.use-case";
@@ -19,6 +21,7 @@ import {
   RefundDuplicatePaymentUseCase,
   ReplayWebhookUseCase,
 } from "./application/reconciliation.use-cases";
+import { GetEnrollmentSaleQuoteUseCase, QuoteSaleUseCase } from "./application/quote-sale.use-case";
 import { RefundAdviceUseCase } from "./application/refund-advice.use-case";
 import { RefundPaymentUseCase } from "./application/refund-payment.use-case";
 import {
@@ -29,8 +32,11 @@ import {
 } from "./application/refund-requests.use-cases";
 import { RenewDueSubscriptionsUseCase } from "./application/renew-subscriptions.use-case";
 import { RequestProrataPaymentListener } from "./application/request-prorata-payment.listener";
+import { SaleCreditNoteQueriesUseCase } from "./application/sale-credit-note-queries.use-cases";
 import { SaleInvoiceQueriesUseCase } from "./application/sale-invoice-queries.use-cases";
 import { ChargeSavedCardUseCase, ForgetSavedCardUseCase, GetSavedCardUseCase } from "./application/saved-card.use-cases";
+import { HandleSavedCardChargeFailedUseCase } from "./application/handle-saved-card-charge-failed.use-case";
+import { RecordSavedCardFailureUseCase } from "./application/record-saved-card-failure.use-case";
 import { EInvoiceAdminUseCase, TransmitDueEInvoicesUseCase } from "./application/transmit-einvoices.use-case";
 import { EINVOICE_PORT } from "./domain/einvoice";
 import { INVOICE_PDF_RENDERER } from "./domain/invoice-pdf-renderer.port";
@@ -42,6 +48,8 @@ import { PURCHASE_HISTORY_REPOSITORY } from "./domain/purchase-history.repositor
 import { RECONCILIATION_REPOSITORY } from "./domain/reconciliation.repository.port";
 import { REFUND_ELIGIBILITY_DATA } from "./domain/refund-eligibility";
 import { REFUND_REQUEST_REPOSITORY } from "./domain/refund-request.repository.port";
+import { SALE_CREDIT_NOTE_PDF_RENDERER, SALE_CREDIT_NOTE_REPOSITORY } from "./domain/sale-credit-note.ports";
+import { LEARNER_BILLING_PROFILE_REPOSITORY, SALE_QUOTE_DATA } from "./domain/sale-quote.ports";
 import {
   COMPLIANCE_SETTINGS_REPOSITORY,
   REFUND_ADVICE_CONTEXT,
@@ -57,12 +65,15 @@ import { PaymentGatewayRegistry } from "./infrastructure/payment-gateway-registr
 import { PaymentProviderConfigPrismaRepository } from "./infrastructure/payment-provider-config.prisma-repository";
 import { PaymentPrismaRepository } from "./infrastructure/payment.prisma-repository";
 import { PdfKitInvoiceRendererAdapter } from "./infrastructure/pdfkit-invoice-renderer.adapter";
+import { PdfKitSaleCreditNoteRendererAdapter } from "./infrastructure/pdfkit-sale-credit-note-renderer.adapter";
 import { PdfKitSaleInvoiceRendererAdapter } from "./infrastructure/pdfkit-sale-invoice-renderer.adapter";
 import { PurchaseHistoryPrismaRepository } from "./infrastructure/purchase-history.prisma-repository";
 import { ReconciliationPrismaRepository } from "./infrastructure/reconciliation.prisma-repository";
 import { RefundAdviceContextPrismaAdapter } from "./infrastructure/refund-advice-context.prisma-adapter";
 import { RefundEligibilityDataAdapter } from "./infrastructure/refund-eligibility-data.adapter";
 import { RefundRequestPrismaRepository } from "./infrastructure/refund-request.prisma-repository";
+import { SaleCreditNotePrismaRepository } from "./infrastructure/sale-credit-note.prisma-repository";
+import { LearnerBillingProfilePrismaRepository, SaleQuoteDataPrismaAdapter } from "./infrastructure/sale-quote-data.prisma-adapter";
 import { SaleInvoiceContextPrismaAdapter } from "./infrastructure/sale-invoice-context.prisma-adapter";
 import { SaleInvoicePrismaRepository } from "./infrastructure/sale-invoice.prisma-repository";
 import { WebhookEventLogPrismaRepository } from "./infrastructure/webhook-event-log.prisma-repository";
@@ -111,6 +122,8 @@ import { AdminComplianceController, BusinessSaleInvoicesController, PublicSaleIn
     HandlePaymentFailedForSubscriptionListener,
     RenewDueSubscriptionsUseCase,
     ChargeSavedCardUseCase,
+    RecordSavedCardFailureUseCase,
+    HandleSavedCardChargeFailedUseCase,
     GetSavedCardUseCase,
     ForgetSavedCardUseCase,
     RequestProrataPaymentListener,
@@ -119,6 +132,12 @@ import { AdminComplianceController, BusinessSaleInvoicesController, PublicSaleIn
     IssueSaleInvoiceUseCase,
     IssueSaleInvoiceOnPaymentListener,
     SaleInvoiceQueriesUseCase,
+    SaleCreditNoteQueriesUseCase,
+    IssueSaleCreditNoteUseCase,
+    IssueSaleCreditNoteOnRefundListener,
+    QuoteSaleUseCase,
+    GetEnrollmentSaleQuoteUseCase,
+    LearnerBillingProfileUseCases,
     TransmitDueEInvoicesUseCase,
     EInvoiceAdminUseCase,
     RefundAdviceUseCase,
@@ -127,6 +146,10 @@ import { AdminComplianceController, BusinessSaleInvoicesController, PublicSaleIn
     { provide: SALE_INVOICE_REPOSITORY, useClass: SaleInvoicePrismaRepository },
     { provide: SALE_INVOICE_CONTEXT, useClass: SaleInvoiceContextPrismaAdapter },
     { provide: SALE_INVOICE_PDF_RENDERER, useClass: PdfKitSaleInvoiceRendererAdapter },
+    { provide: SALE_CREDIT_NOTE_REPOSITORY, useClass: SaleCreditNotePrismaRepository },
+    { provide: SALE_CREDIT_NOTE_PDF_RENDERER, useClass: PdfKitSaleCreditNoteRendererAdapter },
+    { provide: SALE_QUOTE_DATA, useClass: SaleQuoteDataPrismaAdapter },
+    { provide: LEARNER_BILLING_PROFILE_REPOSITORY, useClass: LearnerBillingProfilePrismaRepository },
     { provide: COMPLIANCE_SETTINGS_REPOSITORY, useClass: ComplianceSettingsPrismaRepository },
     { provide: REFUND_ADVICE_CONTEXT, useClass: RefundAdviceContextPrismaAdapter },
     { provide: INVOICE_PDF_RENDERER, useClass: PdfKitInvoiceRendererAdapter },

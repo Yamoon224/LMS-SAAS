@@ -32,6 +32,8 @@ const context: SaleInvoiceContext = {
   sellerAddress: "Abidjan",
   buyerName: "Awa Kone",
   buyerEmail: "awa@example.com",
+  buyerTaxId: null,
+  buyerAddress: null,
 };
 
 function setup(
@@ -110,6 +112,39 @@ describe("IssueSaleInvoiceUseCase", () => {
       totalAmount: 11_800,
       vatRateBp: 1800,
       vatLegalNote: "N° TVA 99",
+    });
+  });
+
+  it("régime HT : le montant encaissé (prix + TVA) est décomposé en retrouvant exactement le prix affiché", async () => {
+    const settings: ComplianceSettings = {
+      ...DEFAULT_COMPLIANCE_SETTINGS,
+      tax: {
+        ...DEFAULT_COMPLIANCE_SETTINGS.tax,
+        enabled: true,
+        defaultRateBp: 1800,
+        mode: "EXCLUSIVE",
+      },
+    };
+    // Prix affiché 10 000 HT : le paiement encaissé vaut 11 800 (voir QuoteSaleUseCase).
+    const { useCase, issued } = setup({ settings });
+    await useCase.execute("p1");
+    expect(issued[0]).toMatchObject({ netAmount: 10_000, vatAmount: 1_800, totalAmount: 11_800 });
+  });
+
+  it("reprend le NIF, la raison sociale et l'adresse de facturation de l'acheteur", async () => {
+    const { useCase, issued } = setup({
+      ctx: {
+        ...context,
+        buyerName: "Acme SARL",
+        buyerTaxId: "CI-123",
+        buyerAddress: "Plateau, Abidjan",
+      },
+    });
+    await useCase.execute("p1");
+    expect(issued[0]).toMatchObject({
+      buyerName: "Acme SARL",
+      buyerTaxId: "CI-123",
+      buyerAddress: "Plateau, Abidjan",
     });
   });
 

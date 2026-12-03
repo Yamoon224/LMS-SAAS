@@ -5,6 +5,7 @@ import { Payment } from "../domain/payment.entity";
 import { PaymentFailedEvent, PaymentSucceededEvent } from "../payments.events";
 
 import { HandlePaymentFailedForSubscriptionListener } from "./handle-payment-failed-for-subscription.listener";
+import type { HandleSavedCardChargeFailedUseCase } from "./handle-saved-card-charge-failed.use-case";
 import { HandlePaymentSucceededForSubscriptionListener } from "./handle-payment-succeeded-for-subscription.listener";
 
 const payment = (type: PaymentType, subscriptionId: string | null) =>
@@ -65,5 +66,28 @@ describe("HandlePaymentFailedForSubscriptionListener", () => {
     const f = facade();
     await new HandlePaymentFailedForSubscriptionListener(f as unknown as SubscriptionsFacade).handle(new PaymentFailedEvent(p));
     expect(f.handleRenewalFailure).not.toHaveBeenCalled();
+  });
+});
+
+describe("HandlePaymentFailedForSubscriptionListener - prélèvement automatique de carte (ENT-03)", () => {
+  const run = async (handled: boolean) => {
+    const f = facade();
+    const relay = { execute: jest.fn().mockResolvedValue(handled) };
+    await new HandlePaymentFailedForSubscriptionListener(
+      f as unknown as SubscriptionsFacade,
+      relay as unknown as HandleSavedCardChargeFailedUseCase,
+    ).handle(new PaymentFailedEvent(payment("SUBSCRIPTION", "sub-1")));
+    return { f, relay };
+  };
+
+  it("n'ouvre pas la période de grâce quand un lien de paiement a pris le relais", async () => {
+    const { f, relay } = await run(true);
+    expect(relay.execute).toHaveBeenCalled();
+    expect(f.handleRenewalFailure).not.toHaveBeenCalled();
+  });
+
+  it("ouvre la période de grâce quand le relais n'a pas eu lieu", async () => {
+    const { f } = await run(false);
+    expect(f.handleRenewalFailure).toHaveBeenCalledWith("sub-1", "pay-1");
   });
 });

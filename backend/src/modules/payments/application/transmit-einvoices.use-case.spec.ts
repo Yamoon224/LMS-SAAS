@@ -2,15 +2,29 @@ import { NotFoundDomainError } from "@shared/errors";
 
 import type { EInvoicePort, EInvoiceSubmission, EInvoiceTransition } from "../domain/einvoice";
 import type { SaleInvoice } from "../domain/sale-invoice";
+import type { SaleCreditNote } from "../domain/sale-credit-note";
+import type { SaleCreditNoteRepositoryPort } from "../domain/sale-credit-note.ports";
 import type { SaleInvoiceRepositoryPort } from "../domain/sale-invoice.ports";
 
 import {
   EInvoiceAdminUseCase,
+  toCreditNotePayload,
   toEInvoicePayload,
   TransmitDueEInvoicesUseCase,
 } from "./transmit-einvoices.use-case";
 
 const now = new Date("2026-03-01T12:00:00.000Z");
+
+/** Dépôt d'avoirs vide : ces tests portent sur les factures. */
+function noCreditNotes(): SaleCreditNoteRepositoryPort {
+  return {
+    listDueForTransmission: jest.fn().mockResolvedValue([]),
+    saveTransmission: jest.fn(),
+    countByEInvoiceStatus: jest.fn().mockResolvedValue({}),
+    listByEInvoiceStatus: jest.fn().mockResolvedValue([]),
+    requeue: jest.fn().mockResolvedValue(false),
+  } as unknown as SaleCreditNoteRepositoryPort;
+}
 
 const invoice = (id: string, attempts = 0): SaleInvoice =>
   ({
@@ -29,6 +43,7 @@ const invoice = (id: string, attempts = 0): SaleInvoice =>
     sellerAddress: "Abidjan",
     buyerName: "Acheteur",
     buyerTaxId: null,
+    buyerAddress: "Plateau, Abidjan",
     einvoiceAttempts: attempts,
   }) as unknown as SaleInvoice;
 
@@ -45,7 +60,12 @@ function setup(
     }),
   } as unknown as SaleInvoiceRepositoryPort;
   const port: EInvoicePort = { isEnabled: () => enabled, submit: jest.fn(submit) };
-  return { useCase: new TransmitDueEInvoicesUseCase(repository, port), repository, port, saved };
+  return {
+    useCase: new TransmitDueEInvoicesUseCase(repository, noCreditNotes(), port),
+    repository,
+    port,
+    saved,
+  };
 }
 
 describe("TransmitDueEInvoicesUseCase", () => {
@@ -114,7 +134,12 @@ describe("toEInvoicePayload", () => {
       rccm: "RCCM-V",
       address: "Abidjan",
     });
-    expect(payload.buyer).toEqual({ name: "Acheteur", taxId: null, rccm: null, address: null });
+    expect(payload.buyer).toEqual({
+      name: "Acheteur",
+      taxId: null,
+      rccm: null,
+      address: "Plateau, Abidjan",
+    });
     expect(payload).toMatchObject({ netAmount: 10_000, vatAmount: 1_800, totalAmount: 11_800 });
   });
 });
@@ -124,7 +149,7 @@ describe("EInvoiceAdminUseCase", () => {
     const repository = {
       countByEInvoiceStatus: jest.fn().mockResolvedValue({ NOT_TRANSMITTED: 4 }),
     } as unknown as SaleInvoiceRepositoryPort;
-    const admin = new EInvoiceAdminUseCase(repository, {
+    const admin = new EInvoiceAdminUseCase(repository, noCreditNotes(), {
       isEnabled: () => false,
       submit: jest.fn(),
     });
@@ -136,11 +161,92 @@ describe("EInvoiceAdminUseCase", () => {
 
   it("remet en file une facture rejetée, et refuse toute autre", async () => {
     const requeue = jest.fn().mockResolvedValueOnce(true).mockResolvedValueOnce(false);
-    const admin = new EInvoiceAdminUseCase({ requeue } as unknown as SaleInvoiceRepositoryPort, {
-      isEnabled: () => true,
-      submit: jest.fn(),
-    });
+    const admin = new EInvoiceAdminUseCase(
+      { requeue } as unknown as SaleInvoiceRepositoryPort,
+      noCreditNotes(),
+      { isEnabled: () => true, submit: jest.fn() },
+    );
     await expect(admin.retransmit("1", now)).resolves.toBeUndefined();
     await expect(admin.retransmit("2", now)).rejects.toBeInstanceOf(NotFoundDomainError);
+  });
+});
+
+describe("avoirs dans la file de transmission", () => {
+  const note = {
+    id: "n1",
+    paymentId: "p1",
+    invoiceNumber: "FV-2026-000001",
+    number: "AV-2026-000001",
+    issuedAt: now,
+    currency: "XOF",
+    netAmount: 5_000,
+    vatAmount: 900,
+    vatRateBp: 1800,
+    totalAmount: 5_900,
+    einvoiceAttempts: 0,
+  } as unknown as SaleCreditNote;
+
+  it("le payload d'un avoir porte le numéro de la facture d'origine et les montants crédités", () => {
+    const payload = toCreditNotePayload(note, invoice("1"));
+    expect(payload).toMatchObject({
+      documentType: "CREDIT_NOTE",
+      originalInvoiceNumber: "FV-2026-000001",
+      invoiceNumber: "AV-2026-000001",
+      netAmount: 5_000,
+      vatAmount: 900,
+      totalAmount: 5_900,
+    });
+    expect(payload.seller.taxId).toBe("NIF-V");
+  });
+
+  it("transmet les avoirs échus avec la même reprise que les factures", async () => {
+    const saved: Array<{ id: string; transition: EInvoiceTransition }> = [];
+    const creditNotes = {
+      listDueForTransmission: jest.fn().mockResolvedValue([note]),
+      saveTransmission: jest.fn(async (id: string, transition: EInvoiceTransition) => {
+        saved.push({ id, transition });
+      }),
+    } as unknown as SaleCreditNoteRepositoryPort;
+    const invoices = {
+      listDueForTransmission: jest.fn().mockResolvedValue([]),
+      findByPaymentId: jest.fn().mockResolvedValue(invoice("1")),
+    } as unknown as SaleInvoiceRepositoryPort;
+    const port: EInvoicePort = {
+      isEnabled: () => true,
+      submit: jest.fn().mockResolvedValue({ outcome: "ACCEPTED", reference: "DGI-9" }),
+    };
+    const report = await new TransmitDueEInvoicesUseCase(invoices, creditNotes, port).execute(now);
+    expect(report).toMatchObject({ attempted: 1, accepted: 1 });
+    expect(saved[0]).toMatchObject({
+      id: "n1",
+      transition: { status: "ACCEPTED", reference: "DGI-9" },
+    });
+  });
+
+  it("l'administrateur reprend un avoir rejeté quand l'identifiant n'est pas celui d'une facture", async () => {
+    const requeueNote = jest.fn().mockResolvedValue(true);
+    const admin = new EInvoiceAdminUseCase(
+      { requeue: jest.fn().mockResolvedValue(false) } as unknown as SaleInvoiceRepositoryPort,
+      { requeue: requeueNote } as unknown as SaleCreditNoteRepositoryPort,
+      { isEnabled: () => true, submit: jest.fn() },
+    );
+    await expect(admin.retransmit("n1", now)).resolves.toBeUndefined();
+    expect(requeueNote).toHaveBeenCalledWith("n1", now);
+  });
+
+  it("les compteurs additionnent factures et avoirs", async () => {
+    const admin = new EInvoiceAdminUseCase(
+      {
+        countByEInvoiceStatus: jest.fn().mockResolvedValue({ REJECTED: 2 }),
+      } as unknown as SaleInvoiceRepositoryPort,
+      {
+        countByEInvoiceStatus: jest.fn().mockResolvedValue({ REJECTED: 1, PENDING: 3 }),
+      } as unknown as SaleCreditNoteRepositoryPort,
+      { isEnabled: () => true, submit: jest.fn() },
+    );
+    await expect(admin.overview()).resolves.toEqual({
+      enabled: true,
+      counts: { REJECTED: 3, PENDING: 3 },
+    });
   });
 });

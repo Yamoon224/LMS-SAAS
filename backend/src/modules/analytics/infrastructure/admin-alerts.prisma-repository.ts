@@ -37,21 +37,31 @@ export class AdminAlertsPrismaRepository implements AdminAlertsRepositoryPort {
       webhookFailures,
       mediaAnalysisFailed,
       aiUsage,
+      rejectedInvoices,
+      rejectedCreditNotes,
     ] = await Promise.all([
       this.prisma.payment.count({
-        where: { status: "FAILED", createdAt: { gte: new Date(now.getTime() - FAILED_PAYMENTS_WINDOW_DAYS * DAY_MS) } },
+        where: {
+          status: "FAILED",
+          createdAt: { gte: new Date(now.getTime() - FAILED_PAYMENTS_WINDOW_DAYS * DAY_MS) },
+        },
       }),
       this.prisma.subscription.count({
         where: {
           status: { in: ["ACTIVE", "TRIALING"] },
-          currentPeriodEnd: { gte: now, lte: new Date(now.getTime() + SUBSCRIPTION_EXPIRY_WINDOW_DAYS * DAY_MS) },
+          currentPeriodEnd: {
+            gte: now,
+            lte: new Date(now.getTime() + SUBSCRIPTION_EXPIRY_WINDOW_DAYS * DAY_MS),
+          },
         },
       }),
       this.prisma.subscription.count({ where: { status: "GRACE_PERIOD" } }),
       this.prisma.subscription.count({
         where: {
           status: "EXPIRED",
-          currentPeriodEnd: { gte: new Date(now.getTime() - SUBSCRIPTION_EXPIRED_WINDOW_DAYS * DAY_MS) },
+          currentPeriodEnd: {
+            gte: new Date(now.getTime() - SUBSCRIPTION_EXPIRED_WINDOW_DAYS * DAY_MS),
+          },
         },
       }),
       this.pendingPayouts(),
@@ -71,6 +81,8 @@ export class AdminAlertsPrismaRepository implements AdminAlertsRepositoryPort {
         },
       }),
       this.aiUsage(now),
+      this.prisma.saleInvoice.count({ where: { einvoiceStatus: "REJECTED" } }),
+      this.prisma.saleCreditNote.count({ where: { einvoiceStatus: "REJECTED" } }),
     ]);
 
     return {
@@ -84,6 +96,7 @@ export class AdminAlertsPrismaRepository implements AdminAlertsRepositoryPort {
       webhookFailures,
       aiUsage,
       mediaAnalysisFailed,
+      einvoicesRejected: rejectedInvoices + rejectedCreditNotes,
     };
   }
 
@@ -122,7 +135,11 @@ export class AdminAlertsPrismaRepository implements AdminAlertsRepositoryPort {
     const [baseline, wallets] = await Promise.all([
       this.prisma.creditLedgerEntry.groupBy({
         by: ["walletId"],
-        where: { walletId: { in: walletIds }, type: "DEBIT", createdAt: { gte: baselineFrom, lt: recentFrom } },
+        where: {
+          walletId: { in: walletIds },
+          type: "DEBIT",
+          createdAt: { gte: baselineFrom, lt: recentFrom },
+        },
         _sum: { amount: true },
       }),
       this.prisma.creditWallet.findMany({
@@ -130,7 +147,9 @@ export class AdminAlertsPrismaRepository implements AdminAlertsRepositoryPort {
         select: { id: true, tenant: { select: { id: true, name: true } } },
       }),
     ]);
-    const baselineByWallet = new Map(baseline.map((row) => [row.walletId, Math.abs(row._sum.amount ?? 0)]));
+    const baselineByWallet = new Map(
+      baseline.map((row) => [row.walletId, Math.abs(row._sum.amount ?? 0)]),
+    );
     const tenantByWallet = new Map(wallets.map((wallet) => [wallet.id, wallet.tenant]));
 
     return heavy.flatMap((row) => {

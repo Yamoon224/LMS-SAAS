@@ -1,3 +1,4 @@
+import { AssessmentsFacade } from "@modules/assessments/assessments.facade";
 import { CourseContentFacade } from "@modules/course-content/course-content.facade";
 import { CoursesFacade } from "@modules/courses/courses.facade";
 import { LanguagesFacade } from "@modules/languages/languages.facade";
@@ -26,10 +27,12 @@ const CREDITS_PER_WORD = 0.1;
 @Injectable()
 export class EstimateTranslationUseCase {
   constructor(
-    @Inject(TRANSLATION_JOB_REPOSITORY) private readonly jobRepository: TranslationJobRepositoryPort,
+    @Inject(TRANSLATION_JOB_REPOSITORY)
+    private readonly jobRepository: TranslationJobRepositoryPort,
     private readonly coursesFacade: CoursesFacade,
     private readonly courseContentFacade: CourseContentFacade,
     private readonly languagesFacade: LanguagesFacade,
+    private readonly assessmentsFacade: AssessmentsFacade,
   ) {}
 
   /** La formation doit appartenir au tenant de l'appelant (404 sinon): le job est facturé à ce tenant. */
@@ -43,7 +46,10 @@ export class EstimateTranslationUseCase {
       );
     }
 
-    const wordCount = await this.countCourseWords(courseId);
+    const wordCount =
+      countWords(course.subtitle ?? "") +
+      countWords(course.description ?? "") +
+      (await this.countCourseWords(courseId));
     const estimatedCredits = estimateTranslationCredits(wordCount, CREDITS_PER_WORD);
 
     return this.jobRepository.create({
@@ -64,6 +70,12 @@ export class EstimateTranslationUseCase {
       for (const lesson of lessons) {
         total += countWords(lesson.contentHtml ?? "");
       }
+    }
+
+    // Les questions des quiz et de l'examen sont traduites avec la formation : énoncé, explication, réponses.
+    for (const question of await this.assessmentsFacade.listQuestionsForTranslation(courseId)) {
+      total += countWords(question.statementHtml) + countWords(question.explanation ?? "");
+      for (const option of question.options) total += countWords(option.label);
     }
 
     return total;

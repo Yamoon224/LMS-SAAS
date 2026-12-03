@@ -32,16 +32,48 @@ export class CreditWalletPrismaRepository implements CreditWalletRepositoryPort 
   }
 
   async recordLedgerEntry(data: CreateLedgerEntryData): Promise<void> {
-    await this.prisma.creditLedgerEntry.create({
-      data: {
-        walletId: data.walletId,
-        type: data.type,
-        amount: data.amount,
-        translationJobId: data.translationJobId,
-        creditPackId: data.creditPackId,
-        note: data.note,
-      },
+    await this.prisma.creditLedgerEntry.create({ data: this.ledgerData(data) });
+  }
+
+  async debitIfSufficient(
+    walletId: string,
+    amount: number,
+    ledger: CreateLedgerEntryData,
+  ): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const updated = await tx.creditWallet.updateMany({
+        where: { id: walletId, balance: { gte: amount } },
+        data: { balance: { decrement: amount } },
+      });
+      if (updated.count === 0) return false;
+      await tx.creditLedgerEntry.create({ data: this.ledgerData(ledger) });
+      return true;
     });
+  }
+
+  async creditAtomically(
+    walletId: string,
+    amount: number,
+    ledger: CreateLedgerEntryData,
+  ): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.creditWallet.update({
+        where: { id: walletId },
+        data: { balance: { increment: amount } },
+      }),
+      this.prisma.creditLedgerEntry.create({ data: this.ledgerData(ledger) }),
+    ]);
+  }
+
+  private ledgerData(data: CreateLedgerEntryData) {
+    return {
+      walletId: data.walletId,
+      type: data.type,
+      amount: data.amount,
+      translationJobId: data.translationJobId,
+      creditPackId: data.creditPackId,
+      note: data.note,
+    };
   }
 
   async listLedgerForTenant(tenantId: string): Promise<CreditLedgerEntryRecord[]> {

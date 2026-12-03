@@ -14,11 +14,12 @@ import {
   StartExamAttemptUseCase,
 } from "./start-exam-attempt.use-case";
 
-const questions = [
+const questionRows: [string, string][] = [
   ["q1", "A"],
   ["q2", "A"],
   ["q3", "B"],
-].map(([id, moduleWeight]) =>
+];
+const questions = questionRows.map(([id, moduleWeight]) =>
   Question.fromPersistence({
     id,
     type: QuestionType.TRUE_FALSE,

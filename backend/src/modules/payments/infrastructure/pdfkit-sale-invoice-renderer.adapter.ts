@@ -57,6 +57,7 @@ export class PdfKitSaleInvoiceRendererAdapter implements SaleInvoicePdfRendererP
       .text(invoice.buyerName, 315, partiesTop + 16, { width: 230 });
     if (invoice.buyerEmail) doc.text(invoice.buyerEmail, { width: 230 });
     if (invoice.buyerTaxId) doc.text(`NIF : ${invoice.buyerTaxId}`, { width: 230 });
+    if (invoice.buyerAddress) doc.text(invoice.buyerAddress, { width: 230 });
 
     const tableTop = 290;
     doc.fillColor("#111827").font("Helvetica-Bold");

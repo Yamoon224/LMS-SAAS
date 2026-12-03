@@ -83,6 +83,16 @@ const TEMPLATES: Record<string, Record<string, TemplateRenderer>> = {
       body: `Your subscription is due${p.dueDate ? ` (${p.dueDate})` : ""}. Pay ${p.amount} ${p.currency} here to renew it: ${p.paymentUrl}`,
     }),
   },
+  "subscription.saved-card-removed": {
+    fr: (p) => ({
+      subject: "Carte bancaire retirée du prélèvement automatique",
+      body: `${p.reason === "PERMANENT" ? "Votre carte" + (p.last4 ? ` se terminant par ${p.last4}` : "") + " ne peut plus être prélevée (expirée, bloquée ou refusée définitivement)." : "Plusieurs prélèvements sur votre carte" + (p.last4 ? ` se terminant par ${p.last4}` : "") + " ont été refusés."} Nous ne la prélèverons plus automatiquement : votre prochain renouvellement se fera par lien de paiement. Vous pourrez enregistrer une nouvelle carte lors de ce paiement.`,
+    }),
+    en: (p) => ({
+      subject: "Card removed from automatic renewal",
+      body: `${p.reason === "PERMANENT" ? "Your card" + (p.last4 ? ` ending in ${p.last4}` : "") + " can no longer be charged (expired, blocked or permanently declined)." : "Several charges to your card" + (p.last4 ? ` ending in ${p.last4}` : "") + " were declined."} We will no longer charge it automatically: your next renewal will be paid through a payment link. You can save a new card during that payment.`,
+    }),
+  },
   "subscription.renewed": {
     fr: (p) => ({
       subject: "Abonnement renouvelé",

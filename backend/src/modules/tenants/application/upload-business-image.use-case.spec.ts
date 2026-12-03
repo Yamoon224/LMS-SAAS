@@ -10,7 +10,7 @@ const PNG = Buffer.concat([
 
 describe("UploadBusinessImageUseCase", () => {
   const store = jest.fn<Promise<string>, [Buffer, string]>();
-  const storage: LogoStoragePort = { store, isOwnUrl: () => false };
+  const storage: LogoStoragePort = { store, isOwnUrl: () => false, remove: jest.fn() };
   const useCase = new UploadBusinessImageUseCase(storage);
 
   beforeEach(() =>

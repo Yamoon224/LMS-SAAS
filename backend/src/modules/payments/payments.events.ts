@@ -15,6 +15,16 @@ export class PaymentFailedEvent {
   constructor(public readonly payment: Payment) {}
 }
 
+/** ENT-03 : la carte mémorisée d'une entreprise a été oubliée après un refus définitif ou des refus répétés. */
+export class SavedCardRemovedEvent {
+  constructor(
+    public readonly tenantId: string,
+    public readonly last4: string | null,
+    /** PERMANENT : carte inutilisable (expirée, perdue...) ; REPEATED : prélèvements refusés plusieurs fois. */
+    public readonly reason: "PERMANENT" | "REPEATED",
+  ) {}
+}
+
 export class RefundProcessedEvent {
   constructor(
     public readonly payment: Payment,

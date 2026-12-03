@@ -19,10 +19,14 @@ import type { PaymentMethod } from "../../domain/payment-method";
 
 interface PaystackChargeResponse {
   status: boolean;
+  message?: string;
   data: {
     reference: string;
     authorization_url?: string;
     status: string;
+    /** Motif lisible du refus (ex. « Insufficient Funds »). */
+    gateway_response?: string;
+    message?: string | null;
     amount: number;
     currency: string;
     fees?: number;
@@ -130,9 +134,17 @@ export class PaystackGateway implements RefundCapableGateway, RecurringChargeCap
 
     const body = (await response.json()) as PaystackChargeResponse;
     if (!response.ok || !body.status || !body.data) {
-      throw new Error(`Échec du prélèvement Paystack pour la référence ${request.reference}.`);
+      // Le message du fournisseur (ex. « Invalid authorization code ») sert à classer l'échec côté appelant.
+      const detail = body.message ? ` : ${body.message}` : "";
+      throw new Error(`Échec du prélèvement Paystack pour la référence ${request.reference}${detail}.`);
     }
-    return { providerReference: body.data.reference, status: this.mapStatus(body.data.status) };
+    const status = this.mapStatus(body.data.status);
+    const failureReason = body.data.gateway_response ?? body.data.message ?? body.message;
+    return {
+      providerReference: body.data.reference,
+      status,
+      ...(status === "FAILED" && failureReason ? { failureReason } : {}),
+    };
   }
 
   async refund(request: RefundRequest): Promise<RefundResult> {

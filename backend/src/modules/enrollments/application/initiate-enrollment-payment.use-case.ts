@@ -69,11 +69,14 @@ export class InitiateEnrollmentPaymentUseCase {
       throw new NotFoundDomainError("Compte ou entreprise introuvable.");
     }
 
+    // Montant réellement encaissé : le prix figé, majoré de la TVA en régime HT (inchangé en régime TTC).
+    const quote = await this.paymentsFacade.quoteSale(input.tenantId, enrollment.pricePaid);
+
     const { paymentId, checkout } = await this.paymentsFacade.initiatePayment({
       tenantId: input.tenantId,
       type: "COURSE_ENROLLMENT",
       method: input.method,
-      amount: enrollment.pricePaid,
+      amount: quote.totalAmount,
       currency: enrollment.currency,
       objectId: enrollment.id,
       enrollmentId: enrollment.id,

@@ -101,6 +101,29 @@ describe("PaystackGateway - prélèvement récurrent (ENT-03)", () => {
     });
   });
 
+  it("chargeAuthorization expose le motif de refus d'un prélèvement échoué", async () => {
+    mockFetch({
+      status: true,
+      data: {
+        reference: "mine",
+        status: "failed",
+        amount: 25000,
+        currency: "XOF",
+        gateway_response: "Insufficient Funds",
+      },
+    });
+    await expect(gateway.chargeAuthorization(REQUEST)).resolves.toEqual({
+      providerReference: "mine",
+      status: "FAILED",
+      failureReason: "Insufficient Funds",
+    });
+  });
+
+  it("chargeAuthorization joint le message du fournisseur à l'erreur levée", async () => {
+    mockFetch({ status: false, message: "Invalid authorization code" }, false);
+    await expect(gateway.chargeAuthorization(REQUEST)).rejects.toThrow(/Invalid authorization code/);
+  });
+
   it("chargeAuthorization lève une erreur si Paystack refuse la requête", async () => {
     mockFetch({ status: false, message: "x" }, false);
     await expect(gateway.chargeAuthorization(REQUEST)).rejects.toThrow();

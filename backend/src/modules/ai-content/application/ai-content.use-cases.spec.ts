@@ -67,6 +67,7 @@ function build(
   const assets = {
     storeImage: jest.fn().mockResolvedValue("https://api.test/v1/assets/logos/cover.png"),
     storePdf: jest.fn().mockResolvedValue("https://api.test/v1/assets/logos/fiche.pdf"),
+    remove: jest.fn().mockResolvedValue(undefined),
   };
   const images = {
     isAvailable: jest.fn().mockResolvedValue(true),
@@ -198,6 +199,39 @@ describe("GenerateModuleContentUseCase", () => {
     expect(saved?.downloads).toEqual([
       expect.objectContaining({ url: "https://api.test/v1/assets/logos/fiche.pdf" }),
     ]);
+  });
+
+  it("supprime le PDF stocké quand l'écriture du module échoue, sans masquer l'erreur", async () => {
+    const ctx = build({ response: valid });
+    ctx.repository.createModule.mockRejectedValue(new Error("transaction annulée"));
+    await expect(
+      new GenerateModuleContentUseCase(
+        ctx.courses,
+        ctx.generator,
+        ctx.repository,
+        ctx.billing,
+        ctx.renderer,
+        ctx.assets,
+      ).execute(input),
+    ).rejects.toThrow("transaction annulée");
+    expect(ctx.assets.storePdf).toHaveBeenCalledTimes(1);
+    expect(ctx.assets.remove).toHaveBeenCalledWith("https://api.test/v1/assets/logos/fiche.pdf");
+  });
+
+  it("garde l'erreur d'origine même si la suppression du PDF échoue", async () => {
+    const ctx = build({ response: valid });
+    ctx.repository.createModule.mockRejectedValue(new Error("transaction annulée"));
+    ctx.assets.remove.mockRejectedValue(new Error("disque en lecture seule"));
+    await expect(
+      new GenerateModuleContentUseCase(
+        ctx.courses,
+        ctx.generator,
+        ctx.repository,
+        ctx.billing,
+        ctx.renderer,
+        ctx.assets,
+      ).execute(input),
+    ).rejects.toThrow("transaction annulée");
   });
 
   it("garde le module sans PDF si le rendu échoue", async () => {

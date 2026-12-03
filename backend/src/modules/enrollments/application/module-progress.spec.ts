@@ -232,7 +232,7 @@ describe("GetLearnerCourseContentUseCase (PUB-09)", () => {
     expect(result.contentLocale).toBe("fr");
     expect(result.progressionMode).toBe("FREE");
     expect(result.modules.map((m) => m.id)).toEqual(["m1", "m2"]);
-    expect(result.modules[0].lessons.map((l) => [l.id, l.title, l.completed])).toEqual([
+    expect(result.modules[0]?.lessons.map((l) => [l.id, l.title, l.completed])).toEqual([
       ["l1", "Leçon un", true],
       ["l2", "Leçon l2", false],
     ]);
@@ -244,8 +244,8 @@ describe("GetLearnerCourseContentUseCase (PUB-09)", () => {
     const result = await useCase.execute("enr-1", "user-1", "t1", "en");
     expect(locale.execute).toHaveBeenCalledWith("course-1", "fr", "en");
     expect(result.contentLocale).toBe("en");
-    expect(result.modules[0].lessons[0].title).toBe("Lesson one");
-    expect(result.modules[0].lessons[1].title).toBe("Leçon l2");
+    expect(result.modules[0]?.lessons[0]?.title).toBe("Lesson one");
+    expect(result.modules[0]?.lessons[1]?.title).toBe("Leçon l2");
   });
 
   it("répond 404 quand l'accès au contenu n'est plus actif", async () => {

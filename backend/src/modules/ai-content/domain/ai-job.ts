@@ -83,4 +83,6 @@ export interface CourseJobInput {
   language?: string;
   withQuiz?: boolean;
   withResources?: boolean;
+  /** Langues dans lesquelles traduire aussi le contenu généré (traduction IA, facturée à part). */
+  translateTo?: string[];
 }

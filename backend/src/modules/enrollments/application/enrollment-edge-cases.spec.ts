@@ -116,6 +116,7 @@ describe("InitiateEnrollmentPaymentUseCase - cas limites", () => {
     } as unknown as GetEnrollmentUseCase;
     const payments = {
       listAvailableMethods: jest.fn().mockResolvedValue(["CARD"]),
+      quoteSale: jest.fn(async (_tenantId: string, price: number) => ({ totalAmount: price })),
       initiatePayment: jest.fn().mockResolvedValue({
         paymentId: "p1",
         checkout: { providerReference: "ref", isAsync: true, ...(options.checkoutUrl ? { checkoutUrl: options.checkoutUrl } : {}) },

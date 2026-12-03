@@ -1,4 +1,4 @@
-import { ProrataPaymentRequestedEvent } from "@modules/payments/payments.events";
+import { ProrataPaymentRequestedEvent, SavedCardRemovedEvent } from "@modules/payments/payments.events";
 import {
   RenewalPaymentRequestedEvent,
   RenewalReminderDueEvent,
@@ -80,6 +80,19 @@ export class SubscriptionLifecycleListener {
         paymentUrl: event.checkoutUrl,
         dueDate: event.dueDate ? event.dueDate.toLocaleDateString("fr-FR") : "",
       },
+    });
+  }
+
+  /** ENT-03 : carte mémorisée oubliée après un refus définitif ou répété ; le lien de paiement part avec le renouvellement. */
+  @OnEvent("payment.saved-card-removed")
+  async onSavedCardRemoved(event: SavedCardRemovedEvent): Promise<void> {
+    const owner = await this.findOwnerOrWarn(event.tenantId);
+    if (!owner) return;
+
+    await this.notifyUserUseCase.execute({
+      userId: owner.id,
+      templateKey: "subscription.saved-card-removed",
+      payload: { last4: event.last4 ?? "", reason: event.reason },
     });
   }
 

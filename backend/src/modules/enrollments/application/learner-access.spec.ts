@@ -96,12 +96,13 @@ describe("GetLearnerLessonUseCase", () => {
 });
 
 describe("InitiateEnrollmentPaymentUseCase", () => {
-  function build(options: { enrollment?: Enrollment; methods?: string[] } = {}) {
+  function build(options: { enrollment?: Enrollment; methods?: string[]; quoteTotal?: number } = {}) {
     const getEnrollment = {
       executeOwned: jest.fn().mockResolvedValue(options.enrollment ?? enrollment({ status: EnrollmentStatus.PENDING_PAYMENT })),
     } as unknown as GetEnrollmentUseCase;
     const payments = {
       listAvailableMethods: jest.fn().mockResolvedValue(options.methods ?? ["CARD"]),
+      quoteSale: jest.fn(async (_tenantId: string, price: number) => ({ totalAmount: options.quoteTotal ?? price })),
       initiatePayment: jest.fn().mockResolvedValue({
         paymentId: "p-1",
         checkout: { checkoutUrl: "https://pay/x", providerReference: "ref", isAsync: false },
@@ -128,6 +129,13 @@ describe("InitiateEnrollmentPaymentUseCase", () => {
       }),
     );
     expect(result).toEqual({ paymentId: "p-1", checkoutUrl: "https://pay/x", providerReference: "ref", isAsync: false });
+  });
+
+  it("régime HT : transmet au fournisseur le montant à encaisser (prix + TVA), pas le prix seul", async () => {
+    const { useCase, payments } = build({ quoteTotal: 29500 });
+    await useCase.execute({ enrollmentId: "e-1", userId: "u-1", tenantId: "t-1", method: "CARD" });
+    expect(payments.quoteSale).toHaveBeenCalledWith("t-1", 25000);
+    expect(payments.initiatePayment).toHaveBeenCalledWith(expect.objectContaining({ amount: 29500 }));
   });
 
   it.each([EnrollmentStatus.ACTIVE, EnrollmentStatus.PENDING_VALIDATION, EnrollmentStatus.SUSPENDED])(

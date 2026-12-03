@@ -24,6 +24,18 @@ export interface CreditWalletRepositoryPort {
   /** ADM-18: le portefeuille est créé automatiquement (solde 0) au premier besoin. */
   createForTenant(tenantId: string): Promise<CreditWallet>;
   save(wallet: CreditWallet): Promise<void>;
+  /**
+   * Débit ATOMIQUE : décrémente le solde seulement s'il couvre le montant (UPDATE conditionnel) et trace la ligne
+   * de grand livre dans la même transaction. Renvoie false, sans rien écrire, si le solde est insuffisant : deux
+   * débits simultanés ne peuvent jamais rendre le solde négatif ni se perdre l'un l'autre.
+   */
+  debitIfSufficient(
+    walletId: string,
+    amount: number,
+    ledger: CreateLedgerEntryData,
+  ): Promise<boolean>;
+  /** Crédit ATOMIQUE (incrément du solde + ligne de grand livre dans la même transaction). */
+  creditAtomically(walletId: string, amount: number, ledger: CreateLedgerEntryData): Promise<void>;
   recordLedgerEntry(data: CreateLedgerEntryData): Promise<void>;
   listLedgerForTenant(tenantId: string): Promise<CreditLedgerEntryRecord[]>;
 }

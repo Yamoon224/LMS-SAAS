@@ -24,6 +24,7 @@ const TEMPLATE_VARIABLES: Record<string, readonly string[]> = {
   "subscription.entered-grace-period": ["graceEndsAt"],
   "subscription.expired": [],
   "subscription.renewal-payment-link": ["amount", "currency", "paymentUrl", "dueDate"],
+  "subscription.saved-card-removed": ["last4", "reason"],
   "subscription.renewed": ["newPeriodEnd"],
   "subscription.period-extended": ["newPeriodEnd"],
   "subscription.discount-applied": ["discount", "periods"],

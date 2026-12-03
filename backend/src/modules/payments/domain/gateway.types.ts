@@ -52,6 +52,8 @@ export interface RecurringChargeResult {
   providerReference: string;
   /** SUCCEEDED / FAILED : issue immédiate ; PENDING : confirmation à venir (webhook ou sondage). */
   status: "PENDING" | "SUCCEEDED" | "FAILED";
+  /** Motif de refus renvoyé par le fournisseur (texte libre) quand `status` est FAILED ; sert à classer l'échec. */
+  failureReason?: string;
 }
 
 export interface RefundRequest {

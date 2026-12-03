@@ -21,7 +21,9 @@ import {
   GenerateCourseJobDto,
   GenerateCoverDto,
   GenerateExamDto,
+  GenerateExamJobDto,
   GenerateModuleDto,
+  GenerateModuleJobDto,
   GenerateOutlineDto,
   GenerateQuizDto,
   MarkReviewedDto,
@@ -141,7 +143,7 @@ export class BusinessAiContentController {
   jobModule(
     @CurrentTenant() tenantId: string,
     @Param("courseId") courseId: string,
-    @Body() dto: GenerateModuleDto,
+    @Body() dto: GenerateModuleJobDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.runner.submitModule(courseId, { tenantId, userId: user.userId }, dto);
@@ -154,7 +156,7 @@ export class BusinessAiContentController {
   jobExam(
     @CurrentTenant() tenantId: string,
     @Param("courseId") courseId: string,
-    @Body() dto: GenerateExamDto,
+    @Body() dto: GenerateExamJobDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.runner.submitExam(courseId, { tenantId, userId: user.userId }, dto);

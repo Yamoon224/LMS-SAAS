@@ -22,12 +22,18 @@ import {
   GetComplianceSettingsUseCase,
   UpdateComplianceSettingsUseCase,
 } from "../application/compliance-settings.use-cases";
+import { SaleCreditNoteQueriesUseCase } from "../application/sale-credit-note-queries.use-cases";
 import { SaleInvoiceQueriesUseCase } from "../application/sale-invoice-queries.use-cases";
 import type { SaleInvoicePdf } from "../application/sale-invoice-queries.use-cases";
 import { EInvoiceAdminUseCase } from "../application/transmit-einvoices.use-case";
 
 import { ListEInvoicesQueryDto, UpdateComplianceSettingsDto } from "./dto/compliance-settings.dto";
-import { toAdminSaleInvoiceResponse, toSaleInvoiceResponse } from "./sale-invoice-response";
+import {
+  toAdminSaleCreditNoteResponse,
+  toAdminSaleInvoiceResponse,
+  toSaleCreditNoteResponse,
+  toSaleInvoiceResponse,
+} from "./sale-invoice-response";
 
 function pdfResponse({ filename, content }: SaleInvoicePdf): StreamableFile {
   return new StreamableFile(content, {
@@ -40,7 +46,27 @@ function pdfResponse({ filename, content }: SaleInvoicePdf): StreamableFile {
 @ApiTags("Plateforme publique / Factures")
 @Controller("public/payments/invoices")
 export class PublicSaleInvoicesController {
-  constructor(private readonly queries: SaleInvoiceQueriesUseCase) {}
+  constructor(
+    private readonly queries: SaleInvoiceQueriesUseCase,
+    private readonly creditNotes: SaleCreditNoteQueriesUseCase,
+  ) {}
+
+  @Get("credit-notes")
+  @RequirePermissions("learner.view-own-enrollments")
+  @ApiOperation({ summary: "Mes avoirs (remboursements de formations)" })
+  async listCreditNotes(@CurrentUser() user: AuthenticatedUser) {
+    return (await this.creditNotes.forBuyer(user.userId)).map(toSaleCreditNoteResponse);
+  }
+
+  @Get("credit-notes/:noteId/pdf")
+  @RequirePermissions("learner.view-own-enrollments")
+  @ApiOperation({ summary: "Télécharger mon avoir PDF" })
+  async downloadCreditNote(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("noteId") noteId: string,
+  ) {
+    return pdfResponse(await this.creditNotes.pdfForBuyer(user.userId, noteId));
+  }
 
   @Get()
   @RequirePermissions("learner.view-own-enrollments")
@@ -62,7 +88,26 @@ export class PublicSaleInvoicesController {
 @Controller("business/billing/sales-invoices")
 @SkipSubscriptionCheck()
 export class BusinessSaleInvoicesController {
-  constructor(private readonly queries: SaleInvoiceQueriesUseCase) {}
+  constructor(
+    private readonly queries: SaleInvoiceQueriesUseCase,
+    private readonly creditNotes: SaleCreditNoteQueriesUseCase,
+  ) {}
+
+  @Get("credit-notes")
+  @RequirePermissions("subscriptions.manage")
+  @ApiOperation({
+    summary: "Avoirs émis pour les remboursements de ventes de formations (500 derniers)",
+  })
+  async listCreditNotes(@CurrentTenant() tenantId: string) {
+    return (await this.creditNotes.forTenant(tenantId)).map(toSaleCreditNoteResponse);
+  }
+
+  @Get("credit-notes/:noteId/pdf")
+  @RequirePermissions("subscriptions.manage")
+  @ApiOperation({ summary: "Télécharger l'avoir PDF d'un remboursement" })
+  async downloadCreditNote(@CurrentTenant() tenantId: string, @Param("noteId") noteId: string) {
+    return pdfResponse(await this.creditNotes.pdfForTenant(tenantId, noteId));
+  }
 
   @Get()
   @RequirePermissions("subscriptions.manage")
@@ -123,11 +168,24 @@ export class AdminComplianceController {
       "Facturation électronique : état de l'adaptateur, compteurs par statut, factures du statut demandé",
   })
   async overview(@Query() query: ListEInvoicesQueryDto) {
-    const [overview, items] = await Promise.all([
+    const status = query.status ?? "REJECTED";
+    const [overview, invoices, notes] = await Promise.all([
       this.einvoices.overview(),
-      this.einvoices.list(query.status ?? "REJECTED"),
+      this.einvoices.list(status),
+      this.einvoices.listCreditNotes(status),
     ]);
-    return { ...overview, items: items.map(toAdminSaleInvoiceResponse) };
+    // Factures et avoirs dans la même liste, distingués par `documentType` (la reprise se fait par identifiant).
+    const items = [
+      ...invoices.map((invoice) => ({
+        ...toAdminSaleInvoiceResponse(invoice),
+        documentType: "INVOICE" as const,
+      })),
+      ...notes.map((note) => ({
+        ...toAdminSaleCreditNoteResponse(note),
+        documentType: "CREDIT_NOTE" as const,
+      })),
+    ];
+    return { ...overview, items };
   }
 
   @Post("einvoices/:invoiceId/retransmit")

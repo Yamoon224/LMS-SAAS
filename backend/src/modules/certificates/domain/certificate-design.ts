@@ -214,7 +214,8 @@ export const DEFAULT_DESIGN = {
   showNumber: true,
   showDuration: false,
   showQrCode: true,
-  signatories: [],
+  // Typé explicitement : `as const` en ferait un tuple `readonly []`, refusé par `CertificateDesign.signatories`.
+  signatories: [] as CertificateSignatory[],
 } as const;
 
 /** Design dont tous les réglages de rendu sont renseignés (valeurs par défaut appliquées, valeurs sûres uniquement). */

@@ -8,6 +8,7 @@ export interface SaleInvoiceRepositoryPort {
    * paiement a déjà une facture, elle est renvoyée avec `created: false` et le compteur n'avance pas.
    */
   issue(input: NewSaleInvoice): Promise<{ invoice: SaleInvoice; created: boolean }>;
+  findByPaymentId(paymentId: string): Promise<SaleInvoice | null>;
   findByIdForTenant(tenantId: string, invoiceId: string): Promise<SaleInvoice | null>;
   findByIdForBuyer(userId: string, invoiceId: string): Promise<SaleInvoice | null>;
   listForTenant(tenantId: string, limit: number): Promise<SaleInvoice[]>;
@@ -40,6 +41,9 @@ export interface SaleInvoiceContext {
   sellerAddress: string | null;
   buyerName: string;
   buyerEmail: string | null;
+  /** Profil de facturation facultatif de l'apprenant (raison sociale, NIF, adresse) : repris sur la facture. */
+  buyerTaxId: string | null;
+  buyerAddress: string | null;
 }
 
 export interface SaleInvoiceContextPort {

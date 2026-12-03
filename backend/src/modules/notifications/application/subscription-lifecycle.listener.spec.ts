@@ -51,6 +51,16 @@ describe("SubscriptionLifecycleListener", () => {
     });
   });
 
+  it("tells the owner the saved card was removed", async () => {
+    await listener.onSavedCardRemoved({ tenantId: "t1", last4: "4081", reason: "PERMANENT" } as never);
+
+    expect(notify.execute).toHaveBeenCalledWith({
+      userId: "owner-1",
+      templateKey: "subscription.saved-card-removed",
+      payload: { last4: "4081", reason: "PERMANENT" },
+    });
+  });
+
   it("sends the renewal payment link with the due date", async () => {
     await listener.onRenewalPaymentRequested({
       tenantId: "t1",

@@ -96,12 +96,24 @@ function build() {
   const quiz = {
     execute: jest.fn().mockResolvedValue({ quizId: "q1", questions: 5 }),
   } as unknown as jest.Mocked<GenerateQuizUseCase>;
-  const runner = new AiJobRunner(jobs, courses, outline, moduleContent, exam, quiz);
+  const translation = {
+    translate: jest
+      .fn()
+      .mockImplementation(async (_tenantId: string, _courseId: string, locales: string[]) =>
+        locales.map((locale) => ({
+          locale,
+          status: "STARTED" as const,
+          jobId: `t-${locale}`,
+          credits: 9,
+        })),
+      ),
+  };
+  const runner = new AiJobRunner(jobs, courses, outline, moduleContent, exam, quiz, translation);
   const sleeps: number[] = [];
   runner.sleep = async (ms) => {
     sleeps.push(ms);
   };
-  return { jobs, courses, outline, moduleContent, exam, quiz, runner, sleeps };
+  return { jobs, courses, outline, moduleContent, exam, quiz, runner, sleeps, translation };
 }
 
 describe("AiJobRunner", () => {
@@ -218,5 +230,77 @@ describe("AiJobRunner", () => {
       errorCode: "GENERATION_INTERROMPUE",
     });
     expect(ctx.outline.execute).not.toHaveBeenCalled();
+  });
+
+  it("traduit le contenu généré après un plan complet : étape de plus, résultat par langue", async () => {
+    const ctx = build();
+    const job = await ctx.runner.submitCourse("c1", actor, { ...plan, translateTo: ["en", "es"] });
+    expect(job.total).toBe(4); // 3 modules + l'étape de traduction
+    await ctx.runner.drain();
+    expect(ctx.translation.translate).toHaveBeenCalledWith("t1", "c1", ["en", "es"]);
+    const done = ctx.jobs.rows.get(job.id);
+    expect(done).toMatchObject({ status: "DONE", progress: 4 });
+    expect(done?.result).toMatchObject({
+      modules: expect.any(Array),
+      translations: [
+        { locale: "en", status: "STARTED", jobId: "t-en", credits: 9 },
+        { locale: "es", status: "STARTED", jobId: "t-es", credits: 9 },
+      ],
+    });
+  });
+
+  it("ne passe pas translateTo aux cas d'usage de génération", async () => {
+    const ctx = build();
+    await ctx.runner.submitExam("c1", actor, { questionsCount: 9, translateTo: ["en"] });
+    await ctx.runner.drain();
+    expect(ctx.exam.execute).toHaveBeenCalledWith({ courseId: "c1", ...actor, questionsCount: 9 });
+    expect(ctx.translation.translate).toHaveBeenCalledWith("t1", "c1", ["en"]);
+  });
+
+  it("une langue refusée par la traduction ne fait pas échouer la génération", async () => {
+    const ctx = build();
+    ctx.translation.translate.mockResolvedValue([
+      { locale: "en", status: "INSUFFICIENT_CREDITS", message: "Solde insuffisant" },
+    ]);
+    const job = await ctx.runner.submitExam("c1", actor, {
+      questionsCount: 9,
+      translateTo: ["en"],
+    });
+    await ctx.runner.drain();
+    expect(ctx.jobs.rows.get(job.id)).toMatchObject({
+      status: "DONE",
+      result: { examId: "e1", translations: [{ locale: "en", status: "INSUFFICIENT_CREDITS" }] },
+    });
+  });
+
+  it("ne traduit pas quand la génération échoue (rien à traduire, rien à facturer)", async () => {
+    const ctx = build();
+    ctx.exam.execute.mockRejectedValue(new AiRateLimitedError("user", "minute", 30));
+    await ctx.runner.submitExam("c1", actor, { questionsCount: 9, translateTo: ["en"] });
+    await ctx.runner.drain();
+    expect(ctx.translation.translate).not.toHaveBeenCalled();
+  });
+
+  it("sans translateTo, aucune étape ni appel de traduction", async () => {
+    const ctx = build();
+    const job = await ctx.runner.submitCourse("c1", actor, plan);
+    await ctx.runner.drain();
+    expect(job.total).toBe(3);
+    expect(ctx.translation.translate).not.toHaveBeenCalled();
+  });
+
+  it("ne fait jamais planter le démarrage si la table des tâches est absente", async () => {
+    const ctx = build();
+    const warn = jest
+      .spyOn((ctx.runner as unknown as { logger: { warn: () => void } }).logger, "warn")
+      .mockImplementation(() => undefined);
+    ctx.jobs.failUnfinished = jest
+      .fn()
+      .mockRejectedValue(
+        new Error("Invalid invocation: The table `public.ai_generation_jobs` does not exist."),
+      );
+    await expect(ctx.runner.onModuleInit()).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("prisma db push"));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("does not exist"));
   });
 });

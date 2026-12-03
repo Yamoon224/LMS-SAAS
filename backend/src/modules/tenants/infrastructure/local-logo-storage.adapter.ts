@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { Injectable } from "@nestjs/common";
@@ -34,8 +34,23 @@ export class LocalLogoStorageAdapter implements LogoStoragePort {
     return `${logoPublicBaseUrl()}/${filename}`;
   }
 
+  async remove(url: string): Promise<void> {
+    const prefix = `${logoPublicBaseUrl()}/`;
+    if (!url.startsWith(prefix)) return;
+    const filename = url.slice(prefix.length);
+    // Nom généré par `store` uniquement (UUID + extension) : aucun séparateur de chemin possible.
+    if (!/^[0-9a-f-]{36}\.(png|jpg|webp|pdf)$/.test(filename)) return;
+    try {
+      await unlink(join(logoStorageDir(), filename));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+  }
+
   isOwnUrl(url: string): boolean {
     const prefix = `${logoPublicBaseUrl()}/`;
-    return url.startsWith(prefix) && /^[0-9a-f-]{36}\.(png|jpg|webp)$/.test(url.slice(prefix.length));
+    return (
+      url.startsWith(prefix) && /^[0-9a-f-]{36}\.(png|jpg|webp)$/.test(url.slice(prefix.length))
+    );
   }
 }

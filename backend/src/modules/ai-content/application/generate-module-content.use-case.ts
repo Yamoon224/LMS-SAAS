@@ -99,14 +99,35 @@ export class GenerateModuleContentUseCase {
         const download = await this.storeDownload(pdf, resourceFileLabel(language), moduleTitle);
         if (download) downloads.push(download);
       }
-      return this.repository.createModule(input.courseId, {
-        title: moduleTitle,
-        description,
-        lessons: content.lessons,
-        quiz: content.quiz,
-        downloads,
-      });
+      try {
+        return await this.repository.createModule(input.courseId, {
+          title: moduleTitle,
+          description,
+          lessons: content.lessons,
+          quiz: content.quiz,
+          downloads,
+        });
+      } catch (error) {
+        // Compensation : la transaction a échoué, aucun module ne référence plus ces fichiers.
+        await this.discardDownloads(downloads);
+        throw error;
+      }
     });
+  }
+
+  /** Supprime les fichiers déjà stockés ; un échec de nettoyage est journalisé mais ne masque jamais l'erreur d'origine. */
+  private async discardDownloads(downloads: GeneratedDownload[]): Promise<void> {
+    await Promise.all(
+      downloads.map((download) =>
+        this.assets
+          .remove(download.url)
+          .catch((error: unknown) =>
+            this.logger.warn(
+              `Suppression du fichier orphelin ${download.url} impossible : ${String(error)}`,
+            ),
+          ),
+      ),
+    );
   }
 
   /** Un échec de rendu ou de stockage du PDF ne fait pas échouer le module : il garde sa leçon de ressources en texte. */

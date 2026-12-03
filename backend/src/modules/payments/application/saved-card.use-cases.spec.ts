@@ -11,6 +11,7 @@ import { Payment } from "../domain/payment.entity";
 import type { PaymentRepositoryPort } from "../domain/payment.repository.port";
 
 import { ProcessWebhookUseCase } from "./process-webhook.use-case";
+import type { RecordSavedCardFailureUseCase } from "./record-saved-card-failure.use-case";
 import {
   ChargeSavedCardUseCase,
   ForgetSavedCardUseCase,
@@ -52,6 +53,8 @@ function setupCharge(gateway: GatewayStub | null, card: SavedCardAuthorization |
     upsert: jest.fn(),
     findForTenant: jest.fn().mockResolvedValue(card),
     deleteForTenant: jest.fn().mockResolvedValue(true),
+    recordFailure: jest.fn().mockResolvedValue(1),
+    resetFailures: jest.fn().mockResolvedValue(undefined),
   };
   const registry: PaymentGatewayRegistryPort = {
     resolveForMethod: jest.fn(),
@@ -65,8 +68,15 @@ function setupCharge(gateway: GatewayStub | null, card: SavedCardAuthorization |
     create: jest.fn().mockResolvedValue(created),
     save: jest.fn(),
   } as unknown as PaymentRepositoryPort;
-  const useCase = new ChargeSavedCardUseCase(authorizations, registry, configs, payments);
-  return { useCase, authorizations, payments, created };
+  const recordFailure = { execute: jest.fn().mockResolvedValue({ cardForgotten: false }) };
+  const useCase = new ChargeSavedCardUseCase(
+    authorizations,
+    registry,
+    configs,
+    payments,
+    recordFailure as unknown as RecordSavedCardFailureUseCase,
+  );
+  return { useCase, authorizations, payments, created, recordFailure };
 }
 
 const INPUT = { tenantId: "t1", subscriptionId: "s1", amount: 25000, currency: "XOF" };
@@ -129,6 +139,48 @@ describe("ChargeSavedCardUseCase", () => {
     const { useCase, created } = setupCharge({ chargeAuthorization: charge });
     await expect(useCase.execute(INPUT)).resolves.toBeNull();
     expect(created.status).toBe("FAILED");
+  });
+
+  it("référence le prélèvement avec le préfixe autocharge_ pour le distinguer d'un paiement par lien", async () => {
+    const charge = jest.fn().mockResolvedValue({ providerReference: "x", status: "PENDING" });
+    const { useCase, payments } = setupCharge({ chargeAuthorization: charge });
+    await useCase.execute(INPUT);
+    const created = (payments.create as jest.Mock).mock.calls[0][0];
+    expect(created.providerReference).toMatch(/^autocharge_/);
+    expect(charge.mock.calls[0][0].reference).toBe(created.providerReference);
+  });
+
+  it("transmet le motif de refus du fournisseur au comptage d'échecs", async () => {
+    const charge = jest
+      .fn()
+      .mockResolvedValue({ providerReference: "x", status: "FAILED", failureReason: "Insufficient Funds" });
+    const { useCase, recordFailure, created } = setupCharge({ chargeAuthorization: charge });
+    await expect(useCase.execute(INPUT)).resolves.toBeNull();
+    expect(recordFailure.execute).toHaveBeenCalledWith("t1", "Insufficient Funds");
+    expect(created.failureReason).toBe("Insufficient Funds");
+  });
+
+  it("transmet le message d'erreur du fournisseur quand l'appel est rejeté", async () => {
+    const charge = jest.fn().mockRejectedValue(new Error("Échec du prélèvement : Invalid authorization code."));
+    const { useCase, recordFailure } = setupCharge({ chargeAuthorization: charge });
+    await expect(useCase.execute(INPUT)).resolves.toBeNull();
+    expect(recordFailure.execute).toHaveBeenCalledWith("t1", expect.stringContaining("Invalid authorization code"));
+  });
+
+  it("remet le compteur d'échecs à zéro après un prélèvement réussi, sans compter d'échec", async () => {
+    const charge = jest.fn().mockResolvedValue({ providerReference: "x", status: "SUCCEEDED" });
+    const { useCase, authorizations, recordFailure } = setupCharge({ chargeAuthorization: charge });
+    await expect(useCase.execute(INPUT)).resolves.toEqual({ paymentId: "pay-1" });
+    expect(authorizations.resetFailures).toHaveBeenCalledWith("t1");
+    expect(recordFailure.execute).not.toHaveBeenCalled();
+  });
+
+  it("ne compte pas d'échec tant que le prélèvement est seulement en attente", async () => {
+    const charge = jest.fn().mockResolvedValue({ providerReference: "x", status: "PENDING" });
+    const { useCase, authorizations, recordFailure } = setupCharge({ chargeAuthorization: charge });
+    await useCase.execute(INPUT);
+    expect(recordFailure.execute).not.toHaveBeenCalled();
+    expect(authorizations.resetFailures).not.toHaveBeenCalled();
   });
 });
 

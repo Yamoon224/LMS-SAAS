@@ -20,6 +20,7 @@ function build(options: { available?: boolean; balance?: number; storeError?: Er
       ? jest.fn().mockRejectedValue(options.storeError)
       : jest.fn().mockResolvedValue("https://api.test/v1/assets/logos/c.png"),
     storePdf: jest.fn(),
+    remove: jest.fn().mockResolvedValue(undefined),
   };
   const { billing, credits, limiter } = buildBilling({ balance: options.balance });
   return {
@@ -61,6 +62,13 @@ describe("GenerateCoverUseCase", () => {
     const ctx = build({ storeError: new Error("format non pris en charge") });
     await expect(ctx.useCase.execute(input)).rejects.toThrow("format non pris en charge");
     expect(ctx.credits.spend).not.toHaveBeenCalled();
+  });
+
+  it("supprime l'image stockée quand le débit est refusé (course sur le solde)", async () => {
+    const ctx = build();
+    ctx.credits.spend.mockRejectedValueOnce(new AiCreditsInsufficientError(30, 0));
+    await expect(ctx.useCase.execute(input)).rejects.toBeInstanceOf(AiCreditsInsufficientError);
+    expect(ctx.assets.remove).toHaveBeenCalledWith("https://api.test/v1/assets/logos/c.png");
   });
 
   it("applique la limite de débit", async () => {

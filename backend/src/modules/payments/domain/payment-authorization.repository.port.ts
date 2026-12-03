@@ -24,6 +24,13 @@ export interface PaymentAuthorizationRepositoryPort {
   findForTenant(tenantId: string): Promise<SavedCardAuthorization | null>;
   /** Oublie la carte (retrait du consentement) ; renvoie false si aucune carte n'était mémorisée. */
   deleteForTenant(tenantId: string): Promise<boolean>;
+  /**
+   * Enregistre un prélèvement refusé et renvoie le nombre d'échecs consécutifs, celui-ci compris
+   * (0 si aucune carte n'est mémorisée). Incrément atomique en base.
+   */
+  recordFailure(tenantId: string, reason: string, now?: Date): Promise<number>;
+  /** Remet le compteur d'échecs à zéro (prélèvement réussi). */
+  resetFailures(tenantId: string): Promise<void>;
 }
 
 export const PAYMENT_AUTHORIZATION_REPOSITORY = Symbol("PAYMENT_AUTHORIZATION_REPOSITORY");

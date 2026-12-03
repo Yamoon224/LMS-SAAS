@@ -4,6 +4,8 @@ export interface AiAssetStoragePort {
   storeImage(content: Buffer): Promise<string>;
   /** Stocke un PDF et renvoie l'adresse publique. */
   storePdf(content: Buffer): Promise<string>;
+  /** Supprime un fichier stocké (compensation quand l'écriture en base qui le référence échoue). */
+  remove(url: string): Promise<void>;
 }
 
 export const AI_ASSET_STORAGE = Symbol("AI_ASSET_STORAGE");

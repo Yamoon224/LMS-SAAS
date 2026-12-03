@@ -10,6 +10,15 @@ import type { ExamResult } from "./application/get-exam-result-for-course.use-ca
 import type { LearnerAssessmentInfo } from "./application/get-learner-assessment-info.use-case";
 import { GetLearnerAssessmentInfoUseCase } from "./application/get-learner-assessment-info.use-case";
 import { GetWeightedFinalScoreUseCase } from "./application/get-weighted-final-score.use-case";
+import {
+  ListQuestionsForTranslationUseCase,
+  UpsertQuestionLocaleUseCase,
+} from "./application/question-locales.use-cases";
+import type { UpsertQuestionLocaleInput } from "./application/question-locales.use-cases";
+import type { TranslatableQuestion } from "./domain/question-locale";
+
+export type { TranslatableQuestion } from "./domain/question-locale";
+export type { UpsertQuestionLocaleInput } from "./application/question-locales.use-cases";
 
 /**
  * Seule API publique du module assessments. Utilisée par enrollments pour
@@ -29,7 +38,19 @@ export class AssessmentsFacade {
     private readonly getLearnerAssessmentInfoUseCase: GetLearnerAssessmentInfoUseCase,
     private readonly countSubmittedAttemptsUseCase: CountSubmittedAttemptsUseCase,
     private readonly getWeightedFinalScoreUseCase: GetWeightedFinalScoreUseCase,
+    private readonly listQuestionsForTranslationUseCase: ListQuestionsForTranslationUseCase,
+    private readonly upsertQuestionLocaleUseCase: UpsertQuestionLocaleUseCase,
   ) {}
+
+  /** Traduction IA : questions des quiz et de l'examen d'une formation (énoncé, explication, réponses). */
+  async listQuestionsForTranslation(courseId: string): Promise<TranslatableQuestion[]> {
+    return this.listQuestionsForTranslationUseCase.execute(courseId);
+  }
+
+  /** Traduction IA : enregistre la traduction d'une question (HTML assaini, identifiants d'options inchangés). */
+  async upsertQuestionLocale(input: UpsertQuestionLocaleInput): Promise<void> {
+    await this.upsertQuestionLocaleUseCase.execute(input);
+  }
 
   /** ENT-34 : note finale pondérée (quiz de module + examen, selon leur poids) ; null si aucune note. */
   async getWeightedFinalScore(enrollmentId: string, courseId: string): Promise<number | null> {
@@ -62,12 +83,18 @@ export class AssessmentsFacade {
   }
 
   /** Règles visibles + état des tentatives du quiz d'un module pour cette inscription (null si pas de quiz). */
-  async getQuizInfoForEnrollment(enrollmentId: string, moduleId: string): Promise<LearnerAssessmentInfo | null> {
+  async getQuizInfoForEnrollment(
+    enrollmentId: string,
+    moduleId: string,
+  ): Promise<LearnerAssessmentInfo | null> {
     return this.getLearnerAssessmentInfoUseCase.forModuleQuiz(enrollmentId, moduleId);
   }
 
   /** Idem pour l'examen final de la formation (null si pas d'examen). */
-  async getExamInfoForEnrollment(enrollmentId: string, courseId: string): Promise<LearnerAssessmentInfo | null> {
+  async getExamInfoForEnrollment(
+    enrollmentId: string,
+    courseId: string,
+  ): Promise<LearnerAssessmentInfo | null> {
     return this.getLearnerAssessmentInfoUseCase.forCourseExam(enrollmentId, courseId);
   }
 

@@ -1,3 +1,4 @@
+import { AssessmentsModule } from "@modules/assessments/assessments.module";
 import { CourseContentModule } from "@modules/course-content/course-content.module";
 import { CoursesModule } from "@modules/courses/courses.module";
 import { IntegrationsModule } from "@modules/integrations/integrations.module";
@@ -19,6 +20,7 @@ import { GrantPlanCreditsOnSubscriptionActivatedListener } from "./application/g
 import { ListLedgerUseCase } from "./application/list-ledger.use-case";
 import { ListTranslationJobsUseCase } from "./application/list-translation-jobs.use-case";
 import { PurchaseCreditPackUseCase } from "./application/purchase-credit-pack.use-case";
+import { RequestCourseTranslationsUseCase } from "./application/request-course-translations.use-case";
 import { RunTranslationUseCase } from "./application/run-translation.use-case";
 import { RefundCreditsUseCase, SpendCreditsUseCase } from "./application/spend-credits.use-cases";
 import { CREDIT_WALLET_REPOSITORY } from "./domain/credit-wallet.repository.port";
@@ -30,13 +32,22 @@ import { TranslationJobPrismaRepository } from "./infrastructure/translation-job
 import { BusinessAiTranslationController } from "./presentation/business-ai-translation.controller";
 
 @Module({
-  imports: [CoursesModule, CourseContentModule, PlansModule, PaymentsModule, LanguagesModule, IntegrationsModule],
+  imports: [
+    AssessmentsModule,
+    CoursesModule,
+    CourseContentModule,
+    PlansModule,
+    PaymentsModule,
+    LanguagesModule,
+    IntegrationsModule,
+  ],
   controllers: [BusinessAiTranslationController],
   providers: [
     EstimateTranslationUseCase,
     ListCourseTranslationsUseCase,
     SetCourseTranslationPublicationUseCase,
     ConfirmTranslationUseCase,
+    RequestCourseTranslationsUseCase,
     RunTranslationUseCase,
     PurchaseCreditPackUseCase,
     CreditWalletOnPaymentSucceededListener,

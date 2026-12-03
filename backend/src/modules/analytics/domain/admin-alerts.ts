@@ -15,7 +15,8 @@ export type AlertType =
   | "TENANTS_SUSPENDED"
   | "WEBHOOK_FAILURES"
   | "AI_CONSUMPTION_ANOMALY"
-  | "MEDIA_ANALYSIS_FAILED";
+  | "MEDIA_ANALYSIS_FAILED"
+  | "EINVOICES_REJECTED";
 
 /** Paiements échoués : fenêtre d'observation, et nombre à partir duquel l'alerte devient critique. */
 export const FAILED_PAYMENTS_WINDOW_DAYS = 7;
@@ -33,6 +34,8 @@ export const WEBHOOK_FAILURES_CRITICAL_THRESHOLD = 10;
 /** Médias refusés par l'antivirus ou en échec de traitement : fenêtre et seuil critique. */
 export const MEDIA_FAILED_WINDOW_DAYS = 7;
 export const MEDIA_FAILED_CRITICAL_THRESHOLD = 10;
+/** Factures et avoirs rejetés ou abandonnés par la facturation électronique : seuil à partir duquel l'alerte est critique. */
+export const EINVOICES_REJECTED_CRITICAL_THRESHOLD = 5;
 /**
  * Consommation IA anormale : une entreprise qui consomme, sur 24 h, au moins `MIN_CREDITS` crédits ET `FACTOR` fois
  * sa moyenne quotidienne des `BASELINE_DAYS` jours précédents (sans historique : le plancher seul s'applique).
@@ -80,6 +83,8 @@ export interface RawAdminAlerts {
   webhookFailures: number;
   aiUsage: RawAiTenantUsage[];
   mediaAnalysisFailed: number;
+  /** Factures de vente et avoirs REJECTED (rejet définitif ou abandon après les reprises). Absent = 0. */
+  einvoicesRejected?: number;
 }
 
 const SEVERITY_RANK: Record<AlertSeverity, number> = { CRITICAL: 0, WARNING: 1, INFO: 2 };
@@ -122,7 +127,10 @@ export function buildAdminAlerts(raw: RawAdminAlerts, now: Date = new Date()): A
   if (raw.subscriptionsExpiredRecently > 0) {
     alerts.push({
       type: "SUBSCRIPTIONS_EXPIRED",
-      severity: raw.subscriptionsExpiredRecently >= SUBSCRIPTIONS_EXPIRED_CRITICAL_THRESHOLD ? "CRITICAL" : "WARNING",
+      severity:
+        raw.subscriptionsExpiredRecently >= SUBSCRIPTIONS_EXPIRED_CRITICAL_THRESHOLD
+          ? "CRITICAL"
+          : "WARNING",
       title: "Abonnements expirés",
       detail: `${raw.subscriptionsExpiredRecently} ${plural(raw.subscriptionsExpiredRecently, "abonnement a expiré", "abonnements ont expiré")} sur les ${SUBSCRIPTION_EXPIRED_WINDOW_DAYS} derniers jours.`,
       count: raw.subscriptionsExpiredRecently,
@@ -220,6 +228,18 @@ export function buildAdminAlerts(raw: RawAdminAlerts, now: Date = new Date()): A
       detail: `${raw.mediaAnalysisFailed} ${plural(raw.mediaAnalysisFailed, "fichier a été refusé", "fichiers ont été refusés")} par l'analyse antivirus ou ${plural(raw.mediaAnalysisFailed, "a échoué", "ont échoué")} au traitement sur les ${MEDIA_FAILED_WINDOW_DAYS} derniers jours.`,
       count: raw.mediaAnalysisFailed,
       href: "/health",
+    });
+  }
+
+  const einvoicesRejected = raw.einvoicesRejected ?? 0;
+  if (einvoicesRejected > 0) {
+    alerts.push({
+      type: "EINVOICES_REJECTED",
+      severity: einvoicesRejected >= EINVOICES_REJECTED_CRITICAL_THRESHOLD ? "CRITICAL" : "WARNING",
+      title: "Factures électroniques rejetées",
+      detail: `${einvoicesRejected} ${plural(einvoicesRejected, "document a été rejeté", "documents ont été rejetés")} par la facturation électronique : corrigez puis relancez la transmission.`,
+      count: einvoicesRejected,
+      href: "/compliance",
     });
   }
 

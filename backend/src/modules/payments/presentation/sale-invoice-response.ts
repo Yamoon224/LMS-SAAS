@@ -1,3 +1,4 @@
+import type { SaleCreditNote } from "../domain/sale-credit-note";
 import type { SaleInvoice } from "../domain/sale-invoice";
 
 /** Vue d'une facture de vente : jamais d'identifiant de fournisseur de paiement ni de données brutes. */
@@ -30,5 +31,36 @@ export function toAdminSaleInvoiceResponse(invoice: SaleInvoice) {
     einvoiceError: invoice.einvoiceError,
     einvoiceAttempts: invoice.einvoiceAttempts,
     einvoiceNextAttemptAt: invoice.einvoiceNextAttemptAt,
+  };
+}
+
+/** Vue d'un avoir : rattaché à sa facture d'origine par son numéro, montants positifs (crédités à l'acheteur). */
+export function toSaleCreditNoteResponse(note: SaleCreditNote) {
+  return {
+    id: note.id,
+    invoiceId: note.invoiceId,
+    invoiceNumber: note.invoiceNumber,
+    paymentId: note.paymentId,
+    number: note.number,
+    issuedAt: note.issuedAt,
+    currency: note.currency,
+    netAmount: note.netAmount,
+    vatAmount: note.vatAmount,
+    vatRateBp: note.vatRateBp,
+    totalAmount: note.totalAmount,
+    reason: note.reason,
+    einvoiceStatus: note.einvoiceStatus,
+  };
+}
+
+/** Vue Admin d'un avoir : ajoute le détail de transmission électronique. */
+export function toAdminSaleCreditNoteResponse(note: SaleCreditNote) {
+  return {
+    ...toSaleCreditNoteResponse(note),
+    tenantId: note.tenantId,
+    einvoiceReference: note.einvoiceReference,
+    einvoiceError: note.einvoiceError,
+    einvoiceAttempts: note.einvoiceAttempts,
+    einvoiceNextAttemptAt: note.einvoiceNextAttemptAt,
   };
 }

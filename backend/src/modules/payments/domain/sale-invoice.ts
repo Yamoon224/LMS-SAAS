@@ -28,6 +28,7 @@ export interface SaleInvoice {
   buyerName: string;
   buyerEmail: string | null;
   buyerTaxId: string | null;
+  buyerAddress: string | null;
   einvoiceStatus: EInvoiceStatus;
   einvoiceReference: string | null;
   einvoiceError: string | null;

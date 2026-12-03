@@ -25,6 +25,9 @@ export interface EInvoiceParty {
 }
 
 export interface EInvoicePayload {
+  /** Absent = facture de vente. Un avoir porte le numéro de la facture d'origine dans `originalInvoiceNumber`. */
+  documentType?: "INVOICE" | "CREDIT_NOTE";
+  originalInvoiceNumber?: string;
   invoiceNumber: string;
   issuedAt: Date;
   currency: string;

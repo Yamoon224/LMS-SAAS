@@ -4,6 +4,7 @@ import {
   AI_ANOMALY_MIN_CREDITS,
   buildAdminAlerts,
   detectAiAnomalies,
+  EINVOICES_REJECTED_CRITICAL_THRESHOLD,
   FAILED_PAYMENTS_CRITICAL_THRESHOLD,
   MEDIA_FAILED_CRITICAL_THRESHOLD,
   PENDING_PAYOUT_CRITICAL_AGE_DAYS,
@@ -38,14 +39,23 @@ describe("buildAdminAlerts", () => {
   });
 
   it("paiements échoués : avertissement sous le seuil, critique au seuil", () => {
-    expect(severityOf({ failedPayments: FAILED_PAYMENTS_CRITICAL_THRESHOLD - 1 }, "FAILED_PAYMENTS")).toBe("WARNING");
-    expect(severityOf({ failedPayments: FAILED_PAYMENTS_CRITICAL_THRESHOLD }, "FAILED_PAYMENTS")).toBe("CRITICAL");
+    expect(
+      severityOf({ failedPayments: FAILED_PAYMENTS_CRITICAL_THRESHOLD - 1 }, "FAILED_PAYMENTS"),
+    ).toBe("WARNING");
+    expect(
+      severityOf({ failedPayments: FAILED_PAYMENTS_CRITICAL_THRESHOLD }, "FAILED_PAYMENTS"),
+    ).toBe("CRITICAL");
   });
 
   it("abonnements expirés : avertissement puis critique ; grâce : avertissement ; échéance proche : information", () => {
-    expect(severityOf({ subscriptionsExpiredRecently: 1 }, "SUBSCRIPTIONS_EXPIRED")).toBe("WARNING");
+    expect(severityOf({ subscriptionsExpiredRecently: 1 }, "SUBSCRIPTIONS_EXPIRED")).toBe(
+      "WARNING",
+    );
     expect(
-      severityOf({ subscriptionsExpiredRecently: SUBSCRIPTIONS_EXPIRED_CRITICAL_THRESHOLD }, "SUBSCRIPTIONS_EXPIRED"),
+      severityOf(
+        { subscriptionsExpiredRecently: SUBSCRIPTIONS_EXPIRED_CRITICAL_THRESHOLD },
+        "SUBSCRIPTIONS_EXPIRED",
+      ),
     ).toBe("CRITICAL");
     expect(severityOf({ subscriptionsInGrace: 3 }, "SUBSCRIPTIONS_GRACE")).toBe("WARNING");
     expect(severityOf({ subscriptionsExpiringSoon: 3 }, "SUBSCRIPTIONS_EXPIRING")).toBe("INFO");
@@ -60,23 +70,68 @@ describe("buildAdminAlerts", () => {
 
   it("remboursements à traiter : même logique d'ancienneté", () => {
     expect(
-      severityOf({ pendingRefunds: { count: 1, oldestAt: daysAgo(PENDING_REFUND_CRITICAL_AGE_DAYS - 1) } }, "REFUNDS_PENDING"),
+      severityOf(
+        { pendingRefunds: { count: 1, oldestAt: daysAgo(PENDING_REFUND_CRITICAL_AGE_DAYS - 1) } },
+        "REFUNDS_PENDING",
+      ),
     ).toBe("WARNING");
     expect(
-      severityOf({ pendingRefunds: { count: 1, oldestAt: daysAgo(PENDING_REFUND_CRITICAL_AGE_DAYS + 2) } }, "REFUNDS_PENDING"),
+      severityOf(
+        { pendingRefunds: { count: 1, oldestAt: daysAgo(PENDING_REFUND_CRITICAL_AGE_DAYS + 2) } },
+        "REFUNDS_PENDING",
+      ),
     ).toBe("CRITICAL");
   });
 
   it("entreprises suspendues : information avec lien vers les entreprises", () => {
     const alert = buildAdminAlerts({ ...none(), suspendedTenants: 2 }, NOW)[0];
-    expect(alert).toMatchObject({ type: "TENANTS_SUSPENDED", severity: "INFO", count: 2, href: "/tenants" });
+    expect(alert).toMatchObject({
+      type: "TENANTS_SUSPENDED",
+      severity: "INFO",
+      count: 2,
+      href: "/tenants",
+    });
   });
 
   it("webhooks en échec et médias en échec : seuils critiques", () => {
-    expect(severityOf({ webhookFailures: WEBHOOK_FAILURES_CRITICAL_THRESHOLD - 1 }, "WEBHOOK_FAILURES")).toBe("WARNING");
-    expect(severityOf({ webhookFailures: WEBHOOK_FAILURES_CRITICAL_THRESHOLD }, "WEBHOOK_FAILURES")).toBe("CRITICAL");
-    expect(severityOf({ mediaAnalysisFailed: MEDIA_FAILED_CRITICAL_THRESHOLD - 1 }, "MEDIA_ANALYSIS_FAILED")).toBe("WARNING");
-    expect(severityOf({ mediaAnalysisFailed: MEDIA_FAILED_CRITICAL_THRESHOLD }, "MEDIA_ANALYSIS_FAILED")).toBe("CRITICAL");
+    expect(
+      severityOf({ webhookFailures: WEBHOOK_FAILURES_CRITICAL_THRESHOLD - 1 }, "WEBHOOK_FAILURES"),
+    ).toBe("WARNING");
+    expect(
+      severityOf({ webhookFailures: WEBHOOK_FAILURES_CRITICAL_THRESHOLD }, "WEBHOOK_FAILURES"),
+    ).toBe("CRITICAL");
+    expect(
+      severityOf(
+        { mediaAnalysisFailed: MEDIA_FAILED_CRITICAL_THRESHOLD - 1 },
+        "MEDIA_ANALYSIS_FAILED",
+      ),
+    ).toBe("WARNING");
+    expect(
+      severityOf({ mediaAnalysisFailed: MEDIA_FAILED_CRITICAL_THRESHOLD }, "MEDIA_ANALYSIS_FAILED"),
+    ).toBe("CRITICAL");
+  });
+
+  it("factures électroniques rejetées : alerte vers /compliance, critique au seuil, absente à zéro", () => {
+    expect(buildAdminAlerts({ ...none() }, NOW).some((a) => a.type === "EINVOICES_REJECTED")).toBe(
+      false,
+    );
+    expect(buildAdminAlerts({ ...none(), einvoicesRejected: 0 }, NOW)).toEqual([]);
+    const [warn] = buildAdminAlerts(
+      { ...none(), einvoicesRejected: EINVOICES_REJECTED_CRITICAL_THRESHOLD - 1 },
+      NOW,
+    );
+    expect(warn).toMatchObject({
+      type: "EINVOICES_REJECTED",
+      severity: "WARNING",
+      href: "/compliance",
+    });
+    const [critical] = buildAdminAlerts(
+      { ...none(), einvoicesRejected: EINVOICES_REJECTED_CRITICAL_THRESHOLD },
+      NOW,
+    );
+    expect(critical?.severity).toBe("CRITICAL");
+    const [one] = buildAdminAlerts({ ...none(), einvoicesRejected: 1 }, NOW);
+    expect(one?.detail).toContain("1 document a été rejeté");
   });
 
   it("accorde le singulier et le pluriel dans le détail", () => {
@@ -116,7 +171,14 @@ describe("buildAdminAlerts", () => {
         pendingRefunds: { count: 1, oldestAt: daysAgo(0) },
         suspendedTenants: 1,
         webhookFailures: 1,
-        aiUsage: [{ tenantId: "t", tenantName: "Acme", recentCredits: AI_ANOMALY_MIN_CREDITS, baselineCredits: 0 }],
+        aiUsage: [
+          {
+            tenantId: "t",
+            tenantName: "Acme",
+            recentCredits: AI_ANOMALY_MIN_CREDITS,
+            baselineCredits: 0,
+          },
+        ],
         mediaAnalysisFailed: 1,
       },
       NOW,
@@ -132,7 +194,11 @@ describe("buildAdminAlerts", () => {
 });
 
 describe("detectAiAnomalies", () => {
-  const usage = (recentCredits: number, baselineCredits: number, tenantName = "Acme"): RawAiTenantUsage => ({
+  const usage = (
+    recentCredits: number,
+    baselineCredits: number,
+    tenantName = "Acme",
+  ): RawAiTenantUsage => ({
     tenantId: tenantName,
     tenantName,
     recentCredits,
@@ -155,7 +221,9 @@ describe("detectAiAnomalies", () => {
   });
 
   it("classe les plus fortes consommations d'abord et nomme au plus trois entreprises dans l'alerte", () => {
-    const rows = ["A", "B", "C", "D"].map((name, index) => usage(AI_ANOMALY_MIN_CREDITS * (index + 1), 0, name));
+    const rows = ["A", "B", "C", "D"].map((name, index) =>
+      usage(AI_ANOMALY_MIN_CREDITS * (index + 1), 0, name),
+    );
     expect(detectAiAnomalies(rows).map((row) => row.tenantName)).toEqual(["D", "C", "B", "A"]);
 
     const [alert] = buildAdminAlerts({ ...none(), aiUsage: rows }, NOW);
