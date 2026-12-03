@@ -104,7 +104,7 @@ jobs:
       - name: Upload deploy files
         run: |
           ssh prod "mkdir -p $DEPLOY_DIR/deploy"
-          tar -c deploy/docker-compose.yml deploy/docker-compose.traefik.yml deploy/backup deploy/traefik \
+          tar -c deploy/docker-compose.yml deploy/docker-compose.traefik.yml deploy/docker-compose.jitsi.yml deploy/docker-compose.jitsi.traefik.yml deploy/jitsi deploy/backup deploy/traefik \
             | ssh prod "tar -x -C $DEPLOY_DIR"
 
       - name: Pull images and restart
@@ -116,7 +116,7 @@ jobs:
           printf '%s' "$GHCR_TOKEN" | ssh prod "docker login ghcr.io -u '${{ github.actor }}' --password-stdin"
           ssh prod "cd $DEPLOY_DIR && test -f deploy/.env.prod && \
             export IMAGE_PREFIX=ghcr.io/${repo} IMAGE_TAG=${sha::12} && \
-            C='docker compose --env-file deploy/.env.prod -f deploy/docker-compose.yml -f deploy/docker-compose.traefik.yml' && \
+            C='docker compose --env-file deploy/.env.prod -f deploy/docker-compose.yml -f deploy/docker-compose.traefik.yml -f deploy/docker-compose.jitsi.yml -f deploy/docker-compose.jitsi.traefik.yml' && \
             \$C pull && \
             { \$C up -d postgres redis && \$C run --rm --no-deps migrate || { \
               echo 'Échec de la synchronisation du schéma (prisma db push). Rien n a été redémarré, l ancienne version continue de tourner. Voir deploy/README.md, section Schéma de base de données.' >&2; \
@@ -133,7 +133,7 @@ jobs:
             echo "Attente ($i/30)…"; sleep 20
           done
           echo "L'API ne répond pas après le déploiement" >&2
-          ssh prod "cd $DEPLOY_DIR && docker compose --env-file deploy/.env.prod -f deploy/docker-compose.yml -f deploy/docker-compose.traefik.yml ps; docker logs --tail 60 saas-lms-prod-backend-1" || true
+          ssh prod "cd $DEPLOY_DIR && docker compose --env-file deploy/.env.prod -f deploy/docker-compose.yml -f deploy/docker-compose.traefik.yml -f deploy/docker-compose.jitsi.yml -f deploy/docker-compose.jitsi.traefik.yml ps; docker logs --tail 60 saas-lms-prod-backend-1" || true
           exit 1
 
       - name: Smoke test (API, entreprise de démo, trois fronts)

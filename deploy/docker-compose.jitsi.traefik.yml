@@ -1,0 +1,23 @@
+# Jitsi derrière le Traefik du serveur de production (à ajouter à docker-compose.traefik.yml) :
+#   docker compose --env-file deploy/.env.prod \
+#     -f deploy/docker-compose.yml -f deploy/docker-compose.traefik.yml \
+#     -f deploy/docker-compose.jitsi.yml -f deploy/docker-compose.jitsi.traefik.yml up -d
+# Certificat Let's Encrypt (HTTP-01) émis pour visio.<APP_BASE_DOMAIN> ; le DNS joker pointe déjà sur le serveur.
+name: saas-lms-prod
+
+services:
+  jitsi-web:
+    networks: [jitsi, proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.lms-visio.rule: Host(`visio.${APP_BASE_DOMAIN}`)
+      traefik.http.routers.lms-visio.entrypoints: websecure
+      traefik.http.routers.lms-visio.tls.certresolver: letsencrypt
+      traefik.http.routers.lms-visio.priority: "200" # avant la vitrine (HostRegexp, priorité 1)
+      traefik.http.services.lms-visio.loadbalancer.server.port: "80"
+
+networks:
+  proxy:
+    name: dokploy-network
+    external: true

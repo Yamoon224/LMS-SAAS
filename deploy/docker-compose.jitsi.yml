@@ -39,14 +39,16 @@ services:
   jitsi-web:
     <<: *jitsi-common
     image: jitsi/web:stable
-    networks: [edge, jitsi]
+    networks: [jitsi] # + edge (Caddy) ou proxy (Traefik, docker-compose.jitsi.traefik.yml)
     environment:
       <<: *jitsi-env
       PUBLIC_URL: https://visio.${APP_BASE_DOMAIN}
-      DISABLE_HTTPS: "1" # TLS terminé par Caddy
+      DISABLE_HTTPS: "1" # TLS terminé par Caddy ou Traefik
       ENABLE_HTTP_REDIRECT: "0"
       ENABLE_LOBBY: "1"
       ENABLE_PREJOIN_PAGE: "1"
+      # nginx relaie /xmpp-websocket vers cette adresse (par défaut le nom codé en dur xmpp.meet.jitsi)
+      XMPP_BOSH_URL_BASE: http://jitsi-prosody:5280
     volumes:
       # Habillage « LMS SAAS » (nom de l'application, titre de l'onglet, sans logo Jitsi).
       - ./jitsi/custom-interface_config.js:/config/custom-interface_config.js:ro
@@ -59,9 +61,7 @@ services:
   jitsi-prosody:
     <<: *jitsi-common
     image: jitsi/prosody:stable
-    networks:
-      jitsi:
-        aliases: [jitsi-prosody, xmpp.visio.${APP_BASE_DOMAIN}] # nginx (jitsi-web) relaie le WebSocket vers xmpp.<XMPP_DOMAIN>
+    networks: [jitsi]
     environment:
       <<: *jitsi-env
       XMPP_MUC_MODULES: token_affiliation # rôle modérateur/participant selon le jeton, quel que soit l'ordre d'arrivée
@@ -81,7 +81,9 @@ services:
   jitsi-jvb:
     <<: *jitsi-common
     image: jitsi/jvb:stable
-    networks: [edge, jitsi]
+    networks:
+      jitsi:
+        aliases: [jvb] # jitsi-web route le WebSocket des médias vers le service nommé « jvb »
     ports:
       - "10000:10000/udp"
     environment:
@@ -91,8 +93,7 @@ services:
     depends_on: [jitsi-prosody]
 
 networks:
-  jitsi:
-    internal: true # XMPP interne : jamais exposé
+  jitsi: # XMPP interne : aucun port publié sauf l'UDP 10000 du pont vidéo (un réseau « internal » interdirait de le publier)
 
 volumes:
   jitsi_prosody:

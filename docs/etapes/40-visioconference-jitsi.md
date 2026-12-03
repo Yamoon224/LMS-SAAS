@@ -54,6 +54,20 @@ logo ni nom Jitsi. Restent invisibles pour l'utilisateur : noms de fichiers tech
 `jitsi` du jeton (audience exigée par le serveur). Pour changer de logo : remplacer les deux fichiers de `brand/`.
 Le nom de salle affiché est le titre de la séance + un suffixe aléatoire.
 
+## Production (Traefik, 3 décembre 2026)
+Déployé sur le serveur de production derrière Traefik : `deploy/docker-compose.jitsi.traefik.yml` (routeur
+`visio.<domaine>`, certificat HTTP-01) s'ajoute à `docker-compose.jitsi.yml`. Le workflow `deploy.yml` envoie ces fichiers
+et les inclut dans ses quatre appels `docker compose` : sans cela, `--remove-orphans` retirerait les conteneurs Jitsi.
+Variables ajoutées à `deploy/.env.prod` (secrets générés sur le serveur, jamais dans git) : `VIDEO_CONFERENCE_PROVIDER=jitsi`,
+`JITSI_BASE_URL`, `JITSI_APP_ID`, `JITSI_APP_SECRET`, `JITSI_PUBLIC_IP`, `JITSI_JICOFO_AUTH_PASSWORD`,
+`JITSI_JICOFO_COMPONENT_SECRET`, `JITSI_JVB_AUTH_PASSWORD`. Le déploiement échoue volontairement si l'une manque.
+Réglages propres à un domaine XMPP autre que `meet.jitsi` (invisibles en local) :
+- `XMPP_BOSH_URL_BASE=http://jitsi-prosody:5280` : sinon nginx relaie vers le nom codé en dur `xmpp.meet.jitsi` (502) ;
+- le service du pont vidéo porte l'alias `jvb` (routage des WebSockets médias) et le réseau `jitsi` n'est pas `internal`
+  (un réseau interne interdit de publier l'UDP 10000).
+Vérifié en production avec des jetons de test : apprenant participant, formateur modérateur, lien sans jeton et jeton
+falsifié refusés. Les flux audio/vidéo réels dépendent de l'ouverture de l'UDP 10000 chez l'hébergeur (non vérifié).
+
 ## Limites connues
 - Le fournisseur est global (variable d'environnement), pas encore par entreprise.
 - Pas de présence automatique par webhook : elle reste déclenchée par le clic « Rejoindre » (`/join`) et corrigeable à
