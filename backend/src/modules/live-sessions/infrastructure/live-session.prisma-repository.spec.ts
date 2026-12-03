@@ -47,6 +47,8 @@ describe("LiveSessionPrismaRepository", () => {
       where: { courseId: "c1" },
       orderBy: { startAt: "asc" },
     });
+    expect(await repo.listByTenant("t1")).toHaveLength(1);
+    expect(delegate.findMany).toHaveBeenLastCalledWith({ where: { tenantId: "t1" }, orderBy: { startAt: "desc" } });
     expect(await repo.listByModule("m1")).toHaveLength(1);
     expect(delegate.findMany).toHaveBeenLastCalledWith({
       where: { moduleId: "m1" },

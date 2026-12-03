@@ -18,6 +18,7 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/ui/page-header";
 import { RowActions } from "@/components/ui/row-actions";
+import { toast } from "@/components/ui/toast";
 import { CourseSelect } from "@/features/courses/components/CourseSelect";
 import { fetchModeratorJoinUrl } from "@/features/live-sessions/api/live-sessions.api";
 import {
@@ -41,7 +42,9 @@ const STATUS_VARIANTS: Record<LiveSessionStatus, BadgeProps["variant"]> = {
   CANCELED: "danger",
 };
 
+/** Tableau des sessions : celles d'une formation, ou (courseId vide) toutes celles du tenant. */
 function CourseSessions({ courseId }: { courseId: string }) {
+  const allCourses = courseId === "";
   const { data: sessions, isLoading, isError, error, refetch } = useLiveSessions(courseId);
   const { schedule, cancel, setReplay } = useLiveSessionActions(courseId);
   const [cancelTarget, setCancelTarget] = useState<{ id: string; title: string } | null>(null);
@@ -54,15 +57,17 @@ function CourseSessions({ courseId }: { courseId: string }) {
 
   type Session = LiveSessionItem;
 
-  /** Ouvre la salle avec le jeton modérateur ; si la session n'est pas rejoignable (T-15 min), retombe sur le lien brut. */
+  /** Ouvre la salle avec le jeton modérateur. Hors fenêtre (avant T-15 min ou session terminée) : aucun accès. */
   async function openAsModerator(session: Session) {
     const tab = window.open("about:blank", "_blank");
     if (tab) tab.opener = null;
-    let target = session.meetLink ?? "";
+    let target = "";
     try {
-      target = (await fetchModeratorJoinUrl(session.id)) ?? target;
-    } catch {
-      // Hors fenêtre ou erreur : lien d'origine.
+      target = (await fetchModeratorJoinUrl(session.id)) ?? "";
+    } catch (error) {
+      tab?.close();
+      toast.error(error, "Cette session n’est pas rejoignable (ouverture 15 minutes avant le début, fermeture à la fin).");
+      return;
     }
     if (!/^https?:\/\//.test(target)) return tab?.close();
     if (tab) tab.location.href = target;
@@ -145,6 +150,18 @@ function CourseSessions({ courseId }: { courseId: string }) {
       hideable: false,
       mobile: "primary",
     },
+    ...(allCourses
+      ? [
+          {
+            id: "course",
+            header: "Formation",
+            accessor: (session: Session) => session.courseTitle ?? "",
+            cell: (session: Session) => (
+              <span className="text-muted-foreground">{session.courseTitle ?? "-"}</span>
+            ),
+          } satisfies DataTableColumn<Session>,
+        ]
+      : []),
     {
       id: "startAt",
       header: "Début",
@@ -207,12 +224,23 @@ function CourseSessions({ courseId }: { courseId: string }) {
         initialSort={{ columnId: "startAt", direction: "desc" }}
         rowActions={(session) => renderActions(session)}
         toolbarActions={
-          <ScheduleLiveSessionDialog
-            courseId={courseId}
-            onSchedule={(values) => schedule.mutateAsync(values)}
+          allCourses ? undefined : (
+            <ScheduleLiveSessionDialog
+              courseId={courseId}
+              onSchedule={(values) => schedule.mutateAsync(values)}
+            />
+          )
+        }
+        emptyState={
+          <EmptyState
+            icon={Radio}
+            message={
+              allCourses
+                ? "Aucune session live planifiée. Choisissez une formation pour en planifier une."
+                : "Aucune session live pour cette formation."
+            }
           />
         }
-        emptyState={<EmptyState icon={Radio} message="Aucune session live pour cette formation." />}
       />
 
       <ConfirmDialog
@@ -262,17 +290,15 @@ export function LiveSessionsPage() {
 
       <div className="flex flex-col gap-1.5 sm:max-w-sm">
         <Label htmlFor="live-course">Formation</Label>
-        <CourseSelect id="live-course" value={courseId} onChange={setCourseId} />
+        <CourseSelect
+          id="live-course"
+          value={courseId}
+          onChange={setCourseId}
+          allLabel="Toutes les formations"
+        />
       </div>
 
-      {courseId ? (
-        <CourseSessions key={courseId} courseId={courseId} />
-      ) : (
-        <EmptyState
-          icon={Radio}
-          message="Choisissez une formation pour voir et planifier ses sessions live."
-        />
-      )}
+      <CourseSessions key={courseId} courseId={courseId} />
     </div>
   );
 }

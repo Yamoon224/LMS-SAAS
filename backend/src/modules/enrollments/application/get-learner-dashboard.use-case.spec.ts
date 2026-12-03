@@ -35,6 +35,7 @@ function build(enrollments: Enrollment[]) {
     listLessons: jest.fn().mockResolvedValue([lesson("l1", true), lesson("l2", false), lesson("l3", false), lesson("l4", false)]),
   } as unknown as CourseContentFacade;
   const live = {
+    meetLinkOf: jest.fn((session: { meetLink: string | null }) => session.meetLink),
     listUpcomingForCourses: jest.fn().mockResolvedValue([
       { id: "s2", courseId: "c2", title: "Live 2", startAt: new Date("2026-12-02T10:00:00Z"), durationMinutes: 30, status: "SCHEDULED", meetLink: "https://m/2" },
       { id: "s1", courseId: "c1", title: "Live 1", startAt: new Date("2026-12-01T10:00:00Z"), durationMinutes: 60, status: "SCHEDULED", meetLink: null },

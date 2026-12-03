@@ -2,6 +2,7 @@ import {
   assertCanJoinLiveSession,
   canJoinLiveSession,
   joinWindow,
+  visibleMeetLink,
   LiveSessionNotJoinableError,
 } from "./live-session-join-window";
 
@@ -54,5 +55,20 @@ describe("assertCanJoinLiveSession", () => {
 
   it("ne lève rien dans la fenêtre", () => {
     expect(() => assertCanJoinLiveSession(session, at("2026-12-01T10:05:00.000Z"))).not.toThrow();
+  });
+});
+
+describe("visibleMeetLink", () => {
+  const s = { ...session, meetLink: "https://visio.example/room" };
+  it("expose le lien avant et pendant la session", () => {
+    expect(visibleMeetLink(s, at("2026-12-01T09:00:00.000Z"))).toBe(s.meetLink);
+    expect(visibleMeetLink(s, at("2026-12-01T10:30:00.000Z"))).toBe(s.meetLink);
+  });
+  it("masque le lien une fois la fin passée, même si le statut n'a pas encore changé", () => {
+    expect(visibleMeetLink(s, at("2026-12-01T11:00:00.000Z"))).toBeNull();
+  });
+  it("masque le lien d'une session terminée ou annulée", () => {
+    expect(visibleMeetLink({ ...s, status: "COMPLETED" }, at("2026-12-01T10:30:00.000Z"))).toBeNull();
+    expect(visibleMeetLink({ ...s, status: "CANCELED" }, at("2026-12-01T09:00:00.000Z"))).toBeNull();
   });
 });

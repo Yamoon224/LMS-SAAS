@@ -19,6 +19,7 @@ describe("ListLiveSessionsUseCase", () => {
     const repo = {
       listByCourse: jest.fn().mockResolvedValue(s),
       listByModule: jest.fn().mockResolvedValue(s),
+      listByTenant: jest.fn().mockResolvedValue(s),
       listUpcomingByCourses: jest.fn().mockResolvedValue(s),
     } as unknown as LiveSessionRepositoryPort;
     const useCase = new ListLiveSessionsUseCase(repo);
@@ -26,6 +27,8 @@ describe("ListLiveSessionsUseCase", () => {
 
     await expect(useCase.listForCourse("c1")).resolves.toBe(s);
     await expect(useCase.listForModule("m1")).resolves.toBe(s);
+    await expect(useCase.listForTenant("t1")).resolves.toBe(s);
+    expect(repo.listByTenant).toHaveBeenCalledWith("t1");
     await expect(useCase.listUpcomingForCourses(["c1"], from, 3)).resolves.toBe(s);
     expect(repo.listByCourse).toHaveBeenCalledWith("c1");
     expect(repo.listByModule).toHaveBeenCalledWith("m1");

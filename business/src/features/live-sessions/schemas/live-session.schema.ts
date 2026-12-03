@@ -15,6 +15,8 @@ export const LIVE_SESSION_STATUS_LABELS: Record<LiveSessionStatus, string> = {
 export const liveSessionItemSchema = z.object({
   id: z.string(),
   title: z.string(),
+  courseId: z.string().nullish(),
+  courseTitle: z.string().nullish(),
   moduleId: z.string().nullish(),
   startAt: z.coerce.date(),
   durationMinutes: z.number(),

@@ -7,6 +7,7 @@ import type { AuthenticatedUser } from "@shared/decorators/current-user.decorato
 import { NotFoundDomainError } from "@shared/errors";
 import type { Response } from "express";
 
+import { visibleMeetLink } from "../domain/live-session-join-window";
 import { CancelLiveSessionUseCase } from "../application/cancel-live-session.use-case";
 import { GetLiveSessionCalendarUseCase } from "../application/get-live-session-calendar.use-case";
 import { GetLiveSessionJoinUrlUseCase } from "../application/get-live-session-join-url.use-case";
@@ -67,6 +68,29 @@ export class BusinessLiveSessionsController {
     return { id: session.id, meetLink: session.meetLink, status: session.status };
   }
 
+  @Get()
+  @RequirePermissions("live-sessions.manage")
+  @ApiOperation({ summary: "Toutes les sessions live du tenant (toutes formations confondues)" })
+  async listAll(@CurrentTenant() tenantId: string) {
+    const sessions = await this.listLiveSessionsUseCase.listForTenant(tenantId);
+    const courseIds = [...new Set(sessions.map((session) => session.courseId))];
+    const courses = courseIds.length > 0 ? await this.coursesFacade.findManyInTenant(courseIds, tenantId) : [];
+    const titles = new Map(courses.map((course) => [course.id, course.title]));
+    return sessions.map((session) => ({
+      id: session.id,
+      title: session.title,
+      courseId: session.courseId,
+      courseTitle: titles.get(session.courseId) ?? null,
+      moduleId: session.moduleId,
+      startAt: session.startAt,
+      durationMinutes: session.durationMinutes,
+      capacity: session.capacity,
+      status: session.status,
+      meetLink: visibleMeetLink(session),
+      replayUrl: session.replayUrl,
+    }));
+  }
+
   @Get("courses/:courseId")
   @RequirePermissions("live-sessions.manage")
   @ApiOperation({ summary: "Calendrier des sessions live d'une formation" })
@@ -88,7 +112,7 @@ export class BusinessLiveSessionsController {
       durationMinutes: session.durationMinutes,
       capacity: session.capacity,
       status: session.status,
-      meetLink: session.meetLink,
+      meetLink: visibleMeetLink(session),
       replayUrl: session.replayUrl,
     }));
   }

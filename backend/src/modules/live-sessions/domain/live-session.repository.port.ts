@@ -24,6 +24,8 @@ export interface LiveSessionRepositoryPort {
   findById(id: string): Promise<LiveSession | null>;
   listByCourse(courseId: string): Promise<LiveSession[]>;
   listByModule(moduleId: string): Promise<LiveSession[]>;
+  /** Toutes les sessions d'un tenant (vue d'ensemble du back-office), les plus récentes d'abord. */
+  listByTenant(tenantId: string): Promise<LiveSession[]>;
   /** PUB-05 : prochaines sessions (planifiées ou en cours, non terminées avant `from`) de plusieurs formations. */
   listUpcomingByCourses(courseIds: string[], from: Date, limit: number): Promise<LiveSession[]>;
   /** BE: sessions planifiées dont l'heure de début est dépassée, pour le passage automatique en IN_PROGRESS/COMPLETED. */

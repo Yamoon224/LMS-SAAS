@@ -12,10 +12,10 @@ describe("BusinessLiveSessionsController", () => {
   const schedule = { execute: jest.fn() };
   const cancel = { execute: jest.fn() };
   const setReplay = { execute: jest.fn() };
-  const list = { listForCourse: jest.fn(), listForModule: jest.fn() };
+  const list = { listForCourse: jest.fn(), listForModule: jest.fn(), listForTenant: jest.fn() };
   const attendance = { list: jest.fn(), mark: jest.fn() };
   const calendar = { executeForTenant: jest.fn() };
-  const courses = { assertCourseInTenant: jest.fn() };
+  const courses = { assertCourseInTenant: jest.fn(), findManyInTenant: jest.fn() };
   const content = { assertModuleInTenant: jest.fn() };
   const joinUrl = { execute: jest.fn() };
   const controller = new BusinessLiveSessionsController(
@@ -33,7 +33,7 @@ describe("BusinessLiveSessionsController", () => {
     id: "s1",
     title: "T",
     moduleId: "m1",
-    startAt: new Date("2026-06-01T10:00:00Z"),
+    startAt: new Date("2999-06-01T10:00:00Z"),
     durationMinutes: 60,
     capacity: 5,
     status: "SCHEDULED",
@@ -106,6 +106,22 @@ describe("BusinessLiveSessionsController", () => {
     });
   });
 
+  describe("listAll", () => {
+    it("liste toutes les sessions du tenant avec le titre de leur formation", async () => {
+      list.listForTenant.mockResolvedValue([{ ...sessionRow, courseId: "c1" }, { ...sessionRow, id: "s2", courseId: "c9" }]);
+      courses.findManyInTenant.mockResolvedValue([{ id: "c1", title: "Formation 1" }]);
+      const res = await controller.listAll("t1");
+      expect(courses.findManyInTenant).toHaveBeenCalledWith(["c1", "c9"], "t1");
+      expect(res.map((r) => [r.id, r.courseTitle])).toEqual([["s1", "Formation 1"], ["s2", null]]);
+    });
+
+    it("tenant sans session : aucune requête de formations", async () => {
+      list.listForTenant.mockResolvedValue([]);
+      expect(await controller.listAll("t1")).toEqual([]);
+      expect(courses.findManyInTenant).not.toHaveBeenCalled();
+    });
+  });
+
   describe("listForCourse", () => {
     it("liste par cours et projette les champs publics", async () => {
       list.listForCourse.mockResolvedValue([sessionRow]);
@@ -125,6 +141,15 @@ describe("BusinessLiveSessionsController", () => {
           replayUrl: null,
         },
       ]);
+    });
+
+    it("n'expose plus le lien d'une session terminée", async () => {
+      list.listForCourse.mockResolvedValue([
+        { ...sessionRow, status: "COMPLETED" },
+        { ...sessionRow, id: "s2", startAt: new Date("2000-01-01T10:00:00Z") },
+      ]);
+      const res = await controller.listForCourse("t1", "c1");
+      expect(res.map((r) => r.meetLink)).toEqual([null, null]);
     });
 
     it("liste par module quand moduleId est fourni (après contrôle de portée)", async () => {
@@ -233,12 +258,12 @@ describe("PublicLiveSessionsController", () => {
 
   it("listForCourse : contrôle d'accès à la formation puis projection sans champs internes", async () => {
     list.listForCourse.mockResolvedValue([
-      { id: "s1", title: "T", startAt: new Date(0), durationMinutes: 30, status: "SCHEDULED", meetLink: "m", replayUrl: null, capacity: 9, tenantId: "t1" },
+      { id: "s1", title: "T", startAt: new Date("2999-01-01T00:00:00Z"), durationMinutes: 30, status: "SCHEDULED", meetLink: "m", replayUrl: null, capacity: 9, tenantId: "t1" },
     ]);
     const res = await controller.listForCourse(user, "t1", "c1");
     expect(authorize.assertCourseAccess).toHaveBeenCalledWith("c1", "u1", "t1");
     expect(res).toEqual([
-      { id: "s1", title: "T", startAt: new Date(0), durationMinutes: 30, status: "SCHEDULED", meetLink: "m", replayUrl: null },
+      { id: "s1", title: "T", startAt: new Date("2999-01-01T00:00:00Z"), durationMinutes: 30, status: "SCHEDULED", meetLink: "m", replayUrl: null },
     ]);
   });
 

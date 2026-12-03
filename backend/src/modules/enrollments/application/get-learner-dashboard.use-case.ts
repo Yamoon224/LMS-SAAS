@@ -115,7 +115,7 @@ export class GetLearnerDashboardUseCase {
             startAt: session.startAt,
             durationMinutes: session.durationMinutes,
             status: session.status,
-            meetLink: session.meetLink,
+            meetLink: this.liveSessionsFacade.meetLinkOf(session, now),
             enrollmentId: enrollment.id,
             courseId: session.courseId,
             courseTitle: courseById.get(session.courseId)?.title ?? null,

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   cancelLiveSession,
+  fetchAllLiveSessions,
   fetchLiveSessions,
   fetchSessionAttendance,
   markSessionAttendance,
@@ -14,19 +15,18 @@ export function liveSessionsQueryKey(courseId: string) {
   return ["live-sessions", courseId] as const;
 }
 
-/** Calendrier des sessions live d'une formation (ENT-52/ENT-58). */
+/** Sessions live d'une formation (ENT-52/ENT-58) ; sans formation (`""`), toutes celles du tenant. */
 export function useLiveSessions(courseId: string) {
   return useQuery({
     queryKey: liveSessionsQueryKey(courseId),
-    queryFn: () => fetchLiveSessions(courseId),
-    enabled: Boolean(courseId),
+    queryFn: () => (courseId ? fetchLiveSessions(courseId) : fetchAllLiveSessions()),
   });
 }
 
 /** Planifier / annuler / déposer le replay (ENT-52, ENT-56, ENT-57) + invalidation du calendrier de la formation. */
 export function useLiveSessionActions(courseId: string) {
   const queryClient = useQueryClient();
-  const invalidate = () => void queryClient.invalidateQueries({ queryKey: liveSessionsQueryKey(courseId) });
+  const invalidate = () => void queryClient.invalidateQueries({ queryKey: ["live-sessions"] });
 
   const schedule = useMutation({
     meta: { successMessage: "Session planifiée." },

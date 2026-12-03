@@ -42,3 +42,13 @@ export function assertCanJoinLiveSession(session: JoinWindowSession, now: Date):
     );
   }
 }
+
+/**
+ * Lien de visioconférence à exposer : `null` dès que la session est terminée, annulée ou que son heure de fin
+ * est passée (le job de statut ne tourne que toutes les ~5 min, on ne s'y fie donc pas seul).
+ */
+export function visibleMeetLink(session: JoinWindowSession & { meetLink: string | null }, now: Date = new Date()): string | null {
+  if (session.status !== "SCHEDULED" && session.status !== "IN_PROGRESS") return null;
+  if (Number.isNaN(session.startAt.getTime())) return null;
+  return now.getTime() < joinWindow(session).closesAt.getTime() ? session.meetLink : null;
+}

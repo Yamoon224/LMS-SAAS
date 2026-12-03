@@ -28,6 +28,14 @@ export class LiveSessionPrismaRepository implements LiveSessionRepositoryPort {
     return records.map((record) => this.toDomain(record));
   }
 
+  async listByTenant(tenantId: string): Promise<LiveSession[]> {
+    const records = await this.prisma.liveSession.findMany({
+      where: { tenantId },
+      orderBy: { startAt: "desc" },
+    });
+    return records.map((record) => this.toDomain(record));
+  }
+
   async listByModule(moduleId: string): Promise<LiveSession[]> {
     const records = await this.prisma.liveSession.findMany({
       where: { moduleId },

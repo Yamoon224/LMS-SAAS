@@ -19,6 +19,10 @@ export class ListLiveSessionsUseCase {
     return this.liveSessionRepository.listUpcomingByCourses(courseIds, from, limit);
   }
 
+  async listForTenant(tenantId: string): Promise<LiveSession[]> {
+    return this.liveSessionRepository.listByTenant(tenantId);
+  }
+
   async listForModule(moduleId: string): Promise<LiveSession[]> {
     return this.liveSessionRepository.listByModule(moduleId);
   }

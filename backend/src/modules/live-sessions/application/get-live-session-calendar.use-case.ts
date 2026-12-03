@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { visibleMeetLink } from "../domain/live-session-join-window";
 import { NotFoundDomainError } from "@shared/errors";
 
 import { buildIcsCalendar } from "../domain/ics-calendar";
@@ -46,7 +47,7 @@ export class GetLiveSessionCalendarUseCase {
       title: session.title,
       startAt: session.startAt,
       durationMinutes: session.durationMinutes,
-      url: session.meetLink,
+      url: visibleMeetLink(session, now),
       timezone: session.timezone,
       now,
     });

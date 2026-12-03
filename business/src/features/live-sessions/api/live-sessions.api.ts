@@ -15,6 +15,12 @@ export async function fetchLiveSessions(courseId: string): Promise<LiveSessionIt
   return liveSessionItemSchema.array().parse(data);
 }
 
+/** GET /business/live-sessions - toutes les sessions du tenant, toutes formations confondues. */
+export async function fetchAllLiveSessions(): Promise<LiveSessionItem[]> {
+  const data = await apiClient.get<unknown[]>("/business/live-sessions");
+  return liveSessionItemSchema.array().parse(data);
+}
+
 export interface ScheduleLiveSessionResponse {
   id: string;
   meetLink: string | null;

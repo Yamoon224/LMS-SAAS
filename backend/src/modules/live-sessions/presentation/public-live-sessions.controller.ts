@@ -4,6 +4,7 @@ import { CurrentTenant, CurrentUser, RequirePermissions } from "@shared/decorato
 import type { AuthenticatedUser } from "@shared/decorators/current-user.decorator";
 import type { Response } from "express";
 
+import { visibleMeetLink } from "../domain/live-session-join-window";
 import { AuthorizeLearnerLiveSessionUseCase } from "../application/authorize-learner-live-session.use-case";
 import { GetLiveSessionCalendarUseCase } from "../application/get-live-session-calendar.use-case";
 import { GetLiveSessionJoinUrlUseCase } from "../application/get-live-session-join-url.use-case";
@@ -40,7 +41,7 @@ export class PublicLiveSessionsController {
       startAt: session.startAt,
       durationMinutes: session.durationMinutes,
       status: session.status,
-      meetLink: session.meetLink,
+      meetLink: visibleMeetLink(session),
       replayUrl: session.replayUrl,
     }));
   }
