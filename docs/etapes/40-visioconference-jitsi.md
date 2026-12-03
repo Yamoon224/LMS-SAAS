@@ -17,7 +17,7 @@ Jitsi Meet (Apache-2.0) : open source, auto-hébergeable, sans abonnement, authe
 - API : `POST /public/live-sessions/:id/join` renvoie désormais `{ liveSessionId, joinUrl }` (apprenant, participant) ;
   `GET /business/live-sessions/:id/join-url` renvoie le lien modérateur (permission `live-sessions.manage`, session du tenant).
 - Fronts : l'apprenant ouvre `joinUrl` (repli sur le lien de session) ; l'entreprise a « Rejoindre (animateur) ».
-- Déploiement : `deploy/docker-compose.jitsi.yml` (web, prosody, jicofo, jvb ; JWT obligatoire, invités interdits,
+- Déploiement : `deploy/docker-compose.jitsi.yml` (web, prosody, jicofo, jvb ; JWT facultatif (invités autorisés),
   salle d'attente), route Caddy `visio.{APP_BASE_DOMAIN}` ; `visio` ajouté aux slugs réservés.
 
 ## Mise en service
@@ -67,6 +67,16 @@ Réglages propres à un domaine XMPP autre que `meet.jitsi` (invisibles en local
   (un réseau interne interdit de publier l'UDP 10000).
 Vérifié en production avec des jetons de test : apprenant participant, formateur modérateur, lien sans jeton et jeton
 falsifié refusés. Les flux audio/vidéo réels dépendent de l'ouverture de l'UDP 10000 chez l'hébergeur (non vérifié).
+
+## Invités autorisés (pas d'authentification supplémentaire)
+Avec `ENABLE_GUESTS=0`, tout lien sans jeton (lien nu d'un e-mail, du calendrier .ics, du tableau de bord, ou lien signé
+indisponible hors fenêtre horaire) affichait « Authentification requise » (identifiant + mot de passe). `ENABLE_GUESTS=1` :
+un lien sans jeton entre en simple participant, sans demande d'identifiant ; le jeton ne sert plus qu'à l'identité et au
+rôle de modérateur. Vérifié en local et en production : invité arrivé en premier = participant, formateur avec jeton =
+modérateur, jeton falsifié toujours refusé.
+Compromis assumé : l'accès à la salle ne dépend plus que de l'adresse (nom de salle aléatoire de 16 caractères
+hexadécimaux, non devinable) ; quiconque reçoit le lien peut entrer en participant, la vérification d'inscription et de
+fenêtre horaire ne s'applique qu'au lien signé. Pour la rétablir de façon stricte, remettre `ENABLE_GUESTS` à `0`.
 
 ## Limites connues
 - Le fournisseur est global (variable d'environnement), pas encore par entreprise.

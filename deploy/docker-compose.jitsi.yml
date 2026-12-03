@@ -2,8 +2,8 @@
 # Se superpose à la pile principale (même réseau `edge`, même Caddy) :
 #   docker compose --env-file deploy/.env.prod -f deploy/docker-compose.yml -f deploy/docker-compose.jitsi.yml up -d
 #
-# Authentification JWT obligatoire : seules les personnes munies d'un lien signé par le backend (inscrit à la
-# formation + fenêtre T-15 min → fin de session) peuvent entrer. Le formateur arrive avec le rôle modérateur.
+# Authentification JWT facultative : le lien signé par le backend (inscrit à la formation + fenêtre T-15 min → fin de
+# session) donne l'identité et, pour le formateur, le rôle modérateur. Un lien sans jeton entre en invité, sans identifiant.
 #
 # Variables à ajouter dans deploy/.env.prod :
 #   JITSI_APP_ID, JITSI_APP_SECRET            identiques à celles du backend (JWT HS256)
@@ -27,7 +27,9 @@ x-jitsi-common: &jitsi-common
     JVB_AUTH_PASSWORD: ${JITSI_JVB_AUTH_PASSWORD:?défini dans .env.prod}
     JVB_BREWERY_MUC: jvbbrewery
     ENABLE_AUTH: "1"
-    ENABLE_GUESTS: "0"
+    # Invités autorisés : un lien sans jeton ouvre la salle en simple participant, sans demande d'identifiant. Le jeton ne
+    # sert qu'à donner l'identité et le rôle de modérateur (le rôle ne vient jamais de l'ordre d'arrivée).
+    ENABLE_GUESTS: "1"
     ENABLE_AUTO_OWNER: "false" # le rôle vient du jeton, pas de l'ordre d'arrivée
     AUTH_TYPE: jwt
     JWT_APP_ID: ${JITSI_APP_ID:?défini dans .env.prod}
