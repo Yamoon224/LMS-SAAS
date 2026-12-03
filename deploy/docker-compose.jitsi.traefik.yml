@@ -16,6 +16,36 @@ services:
       traefik.http.routers.lms-visio.tls.certresolver: letsencrypt
       traefik.http.routers.lms-visio.priority: "200" # avant la vitrine (HostRegexp, priorité 1)
       traefik.http.services.lms-visio.loadbalancer.server.port: "80"
+      # La racine « / » (sans nom de salle) affiche la page d'accueil LMS SAAS sans redirection visible.
+      traefik.http.routers.lms-visio-home.rule: Host(`visio.${APP_BASE_DOMAIN}`) && Path(`/`)
+      traefik.http.routers.lms-visio-home.entrypoints: websecure
+      traefik.http.routers.lms-visio-home.tls.certresolver: letsencrypt
+      traefik.http.routers.lms-visio-home.priority: "300"
+      traefik.http.routers.lms-visio-home.middlewares: lms-visio-home
+      traefik.http.routers.lms-visio-home.service: lms-visio
+      traefik.http.middlewares.lms-visio-home.replacepath.path: /static/lms/accueil.html
+      # SEO : robots.txt, sitemap.xml et favicon.ico à la racine.
+      traefik.http.routers.lms-visio-robots.rule: Host(`visio.${APP_BASE_DOMAIN}`) && Path(`/robots.txt`)
+      traefik.http.routers.lms-visio-robots.entrypoints: websecure
+      traefik.http.routers.lms-visio-robots.tls.certresolver: letsencrypt
+      traefik.http.routers.lms-visio-robots.priority: "300"
+      traefik.http.routers.lms-visio-robots.middlewares: lms-visio-robots
+      traefik.http.routers.lms-visio-robots.service: lms-visio
+      traefik.http.middlewares.lms-visio-robots.replacepath.path: /static/lms/robots.txt
+      traefik.http.routers.lms-visio-sitemap.rule: Host(`visio.${APP_BASE_DOMAIN}`) && Path(`/sitemap.xml`)
+      traefik.http.routers.lms-visio-sitemap.entrypoints: websecure
+      traefik.http.routers.lms-visio-sitemap.tls.certresolver: letsencrypt
+      traefik.http.routers.lms-visio-sitemap.priority: "300"
+      traefik.http.routers.lms-visio-sitemap.middlewares: lms-visio-sitemap
+      traefik.http.routers.lms-visio-sitemap.service: lms-visio
+      traefik.http.middlewares.lms-visio-sitemap.replacepath.path: /static/lms/sitemap.xml
+      traefik.http.routers.lms-visio-favicon.rule: Host(`visio.${APP_BASE_DOMAIN}`) && Path(`/favicon.ico`)
+      traefik.http.routers.lms-visio-favicon.entrypoints: websecure
+      traefik.http.routers.lms-visio-favicon.tls.certresolver: letsencrypt
+      traefik.http.routers.lms-visio-favicon.priority: "300"
+      traefik.http.routers.lms-visio-favicon.middlewares: lms-visio-favicon
+      traefik.http.routers.lms-visio-favicon.service: lms-visio
+      traefik.http.middlewares.lms-visio-favicon.replacepath.path: /static/lms/favicon.ico
 
 networks:
   proxy:

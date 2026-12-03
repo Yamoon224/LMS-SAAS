@@ -1,0 +1,26 @@
+{
+  "backgroundColor": "#070d1b",
+  "customTheme": {
+    "palette": {
+      "uiBackground": "#070d1b",
+      "ui01": "#0d1630",
+      "ui02": "#131e3b",
+      "ui03": "#1d2a4a",
+      "ui04": "#2c3b61",
+      "ui05": "#46577e",
+      "field01": "#131e3b",
+      "action01": "#6366f1",
+      "action01Hover": "#4f46e5",
+      "action01Active": "#4338ca",
+      "action02": "#1d2a4a",
+      "action02Hover": "#2c3b61",
+      "action02Active": "#46577e",
+      "focus01": "#818cf8",
+      "link01": "#a5b4fc",
+      "link01Hover": "#c7d2fe",
+      "link01Active": "#e0e7ff"
+    }
+  },
+  "logoClickUrl": "",
+  "logoImageUrl": ""
+}

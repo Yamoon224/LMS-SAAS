@@ -58,6 +58,9 @@ services:
       - ./jitsi/custom-config.js:/config/custom-config.js:ro
       - ./jitsi/brand:/lms-brand:ro
       - ./jitsi/brand.sh:/etc/cont-init.d/99-lms-brand:ro
+      # Page d'accueil, polices et couleurs de la charte (servies sous /static/lms/) et feuille de style de l'interface.
+      - ./jitsi/static:/usr/share/jitsi-meet/static/lms:ro
+      - ./jitsi/plugin.head.html:/usr/share/jitsi-meet/plugin.head.html:ro
     depends_on: [jitsi-prosody]
 
   jitsi-prosody:

@@ -50,6 +50,11 @@
 
 	# Visioconférence Jitsi (deploy/docker-compose.jitsi.yml). « visio » est donc un sous-domaine réservé.
 	handle @visio {
+		# « / » sans nom de salle : page d'accueil LMS SAAS, sans redirection visible.
+		rewrite / /static/lms/accueil.html
+		rewrite /robots.txt /static/lms/robots.txt
+		rewrite /sitemap.xml /static/lms/sitemap.xml
+		rewrite /favicon.ico /static/lms/favicon.ico
 		reverse_proxy jitsi-web:80 {
 			header_up X-Forwarded-Host {host}
 			header_up X-Forwarded-Proto {scheme}

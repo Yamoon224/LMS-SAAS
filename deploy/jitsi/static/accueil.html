@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visioconférence en direct · LMS SAAS</title>
+  <meta name="description" content="Salle de visioconférence LMS SAAS : rejoignez vos sessions de formation en direct depuis votre navigateur, avec audio, vidéo, partage d'écran et discussion, sans rien installer.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#4338ca" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#070d1b" media="(prefers-color-scheme: dark)">
+  <meta name="application-name" content="LMS SAAS">
+  <meta name="apple-mobile-web-app-title" content="LMS SAAS">
+  <link rel="canonical" href="https://visio.lms.voxo.chat/">
+  <link rel="icon" href="/favicon.ico" sizes="32x32 48x48">
+  <link rel="icon" href="/static/lms/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/lms/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/static/lms/icon-180.png">
+  <link rel="manifest" href="/static/lms/site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LMS SAAS">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:url" content="https://visio.lms.voxo.chat/">
+  <meta property="og:title" content="Visioconférence en direct · LMS SAAS">
+  <meta property="og:description" content="Rejoignez vos sessions de formation en direct depuis votre navigateur, sans rien installer.">
+  <meta property="og:image" content="https://visio.lms.voxo.chat/static/lms/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Apprenez et échangez en direct, où que vous soyez — LMS SAAS">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Visioconférence en direct · LMS SAAS">
+  <meta name="twitter:description" content="Rejoignez vos sessions de formation en direct depuis votre navigateur, sans rien installer.">
+  <meta name="twitter:image" content="https://visio.lms.voxo.chat/static/lms/og-image.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"LMS SAAS · Visioconférence","url":"https://visio.lms.voxo.chat/","inLanguage":"fr","description":"Salle de visioconférence des sessions de formation en direct LMS SAAS."}</script>
+  <style>
+    /* Charte du projet (business/src/app/globals.css) : indigo unique, IBM Plex Sans + Space Grotesk, clair et sombre. */
+    @font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url("/static/lms/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-display: swap; src: url("/static/lms/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url("/static/lms/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-weight: 600; font-display: swap; src: url("/static/lms/fonts/space-grotesk-latin-600-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-weight: 700; font-display: swap; src: url("/static/lms/fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+
+    :root {
+      --brand: 67 56 202; --brand-fg: 255 255 255;
+      --fg: 15 23 42; --muted: 82 96 119;
+      --surface: 255 255 255; --surface-muted: 241 245 249; --accent: 238 242 255; --border: 219 226 236;
+      --shadow: 0 1px 2px rgb(16 24 40 / .08), 0 12px 32px -8px rgb(16 24 40 / .18);
+      --gradient: linear-gradient(135deg, rgb(var(--brand)) 0%, color-mix(in oklab, rgb(var(--brand)) 85%, white) 100%);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --brand: 129 140 248; --brand-fg: 15 23 42;
+        --fg: 241 245 249; --muted: 148 163 192;
+        --surface: 13 22 48; --surface-muted: 7 13 27; --accent: 19 30 59; --border: 29 42 74;
+        --shadow: 0 1px 2px rgb(0 0 0 / .5), 0 12px 36px -8px rgb(0 0 0 / .7);
+        --gradient: linear-gradient(135deg, rgb(var(--brand)) 0%, color-mix(in oklab, rgb(var(--brand)) 85%, black) 100%);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: rgb(var(--surface-muted)); color: rgb(var(--fg));
+      -webkit-font-smoothing: antialiased; line-height: 1.55;
+    }
+    h1, h2, .display { font-family: "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif; letter-spacing: -.01em; }
+    svg { display: block; flex: none; }
+
+    .page { min-height: 100dvh; display: grid; grid-template-columns: 1fr; }
+    @media (min-width: 1024px) { .page { grid-template-columns: 7fr 5fr; } }
+
+    /* Panneau d'image (écrans larges) */
+    .hero { position: relative; display: none; overflow: hidden; background: #0f172a; color: #fff; }
+    @media (min-width: 1024px) { .hero { display: block; } }
+    .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgb(2 6 23 / .88), rgb(2 6 23 / .2) 55%, rgb(2 6 23 / .32)); }
+    .hero::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(135deg, rgb(67 56 202 / .38), transparent 55%); mix-blend-mode: multiply; }
+    .hero > * { position: absolute; z-index: 2; }
+    .hero > img { z-index: 0; }
+    .brand { left: 2.5rem; top: 2.5rem; display: flex; align-items: center; gap: .75rem; font-weight: 600; }
+    .brand img { position: static; width: 2.5rem; height: 2.5rem; border-radius: .6rem; box-shadow: 0 2px 8px rgb(0 0 0 / .35); }
+    .pitch { left: 0; right: 0; bottom: 0; max-width: 42rem; padding: 2.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+    .pitch h2 { font-size: clamp(1.9rem, 2.6vw, 2.5rem); line-height: 1.15; font-weight: 700; }
+    .pitch p { color: rgb(255 255 255 / .86); }
+    .pitch ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: .7rem; }
+    .pitch li { display: flex; align-items: center; gap: .75rem; }
+    .pitch li span { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .5rem; background: rgb(255 255 255 / .15); backdrop-filter: blur(6px); }
+
+    /* Carte */
+    .panel { position: relative; display: grid; place-items: center; padding: 2.5rem 1.25rem; overflow: hidden; }
+    .panel::before { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgb(var(--brand) / .15), transparent 60%, rgb(var(--brand) / .06)); pointer-events: none; }
+    .card {
+      position: relative; width: 100%; max-width: 27rem; padding: 2rem; border: 1px solid rgb(var(--border)); border-radius: 1rem;
+      background: rgb(var(--surface)); box-shadow: var(--shadow); border-bottom: 4px solid rgb(var(--brand));
+      animation: rise .5s ease both;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+    .mobile-brand { display: flex; align-items: center; gap: .6rem; margin-bottom: 1.5rem; font-weight: 600; }
+    .mobile-brand img { width: 2rem; height: 2rem; border-radius: .5rem; }
+    @media (min-width: 1024px) { .mobile-brand { display: none; } }
+    .badge { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: .75rem; background: var(--gradient); color: rgb(var(--brand-fg)); margin-bottom: 1.1rem; }
+    h1 { font-size: 1.6rem; line-height: 1.2; font-weight: 700; }
+    .lead { margin-top: .5rem; color: rgb(var(--muted)); }
+    ol { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-direction: column; gap: .9rem; counter-reset: step; }
+    ol li { display: flex; gap: .85rem; align-items: flex-start; counter-increment: step; }
+    ol li::before {
+      content: counter(step); flex: none; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 999px;
+      background: rgb(var(--accent)); color: rgb(var(--brand)); font-weight: 600; font-size: .85rem; border: 1px solid rgb(var(--border));
+    }
+    ol strong { font-weight: 600; }
+    .note { margin-top: 1.5rem; display: flex; gap: .7rem; padding: .85rem 1rem; border-radius: .6rem; background: rgb(var(--accent)); border: 1px solid rgb(var(--border)); font-size: .92rem; }
+    .note svg { color: rgb(var(--brand)); margin-top: .1rem; }
+    .foot { margin-top: 1.5rem; padding-top: 1.1rem; border-top: 1px solid rgb(var(--border)); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: .82rem; color: rgb(var(--muted)); }
+    .foot span { display: inline-flex; align-items: center; gap: .4rem; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <aside class="hero" aria-hidden="true">
+      <img src="/static/lms/hero.webp" alt="" width="1920" height="1280">
+      <div class="brand">
+        <img src="/static/lms/icon.svg" alt="">
+        <span class="display">LMS SAAS · Visioconférence</span>
+      </div>
+      <div class="pitch">
+        <h2>Apprenez et échangez en direct, où que vous soyez</h2>
+        <p>Retrouvez votre formateur et votre groupe dans une salle sécurisée, sans rien installer.</p>
+        <ul>
+          <li><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.2 3.1a.5.5 0 0 0 .8-.4V8.3a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></span>Audio et vidéo dans votre navigateur</li>
+          <li><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>Partage d'écran et discussion écrite</li>
+          <li><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>Connexion chiffrée, animée par votre formateur</li>
+        </ul>
+      </div>
+    </aside>
+
+    <section class="panel">
+      <div class="card">
+        <div class="mobile-brand"><img src="/static/lms/icon.svg" alt=""><span class="display">LMS SAAS</span></div>
+        <div class="badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.2 3.1a.5.5 0 0 0 .8-.4V8.3a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+        </div>
+        <h1>Salle de visioconférence</h1>
+        <p class="lead">Vos sessions en direct s'ouvrent depuis votre espace de formation.</p>
+        <ol>
+          <li><div><strong>Ouvrez votre formation</strong> puis l'onglet des sessions en direct.</div></li>
+          <li><div><strong>Cliquez sur « Rejoindre ».</strong> Le bouton s'active 15 minutes avant le début.</div></li>
+          <li><div><strong>Autorisez la caméra et le micro</strong> quand votre navigateur vous le demande.</div></li>
+        </ol>
+        <div class="note">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <p>Vous avez reçu un lien de session ? Ouvrez-le directement : il vous connecte à la bonne salle.</p>
+        </div>
+        <div class="foot">
+          <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Connexion sécurisée</span>
+          <span>© LMS SAAS</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

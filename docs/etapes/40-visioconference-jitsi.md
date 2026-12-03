@@ -78,9 +78,36 @@ Compromis assumé : l'accès à la salle ne dépend plus que de l'adresse (nom d
 hexadécimaux, non devinable) ; quiconque reçoit le lien peut entrer en participant, la vérification d'inscription et de
 fenêtre horaire ne s'applique qu'au lien signé. Pour la rétablir de façon stricte, remettre `ENABLE_GUESTS` à `0`.
 
+## Page d'accueil et thème (charte du projet)
+La racine `https://visio.<domaine>/` n'est plus l'accueil Jitsi (champ « Démarrer la conférence », photo spatiale, badges
+d'application mobile) : ce formulaire permettrait à n'importe qui de créer une salle sur notre serveur. Elle sert
+(réécriture de `/` par Traefik/Caddy, URL inchangée) : `deploy/jitsi/static/accueil.html`, page statique aux
+couleurs de la charte (indigo `#4338ca`, IBM Plex Sans / Space Grotesk, image des écrans de connexion, thèmes clair et
+sombre, responsive). Mêmes fichiers servis sous `/static/lms/` : polices, `hero.webp`, `icon.svg`.
+- `static/branding.json` (`config.dynamicBrandingUrl`) : couleurs des boutons, liens et focus de l'écran de connexion et de
+  la salle ;
+- `static/lms-theme.css` (chargé par `plugin.head.html`) : polices de la charte.
+Pour modifier le texte ou les couleurs : éditer ces fichiers puis redéployer `jitsi-web` (aucune reconstruction d'image).
+Limite : les images Jitsi sont suivies sur `:stable` ; l'habillage de la salle ne s'appuie que sur la palette officielle et
+des sélecteurs génériques, mais une mise à jour majeure de Jitsi peut demander un contrôle visuel.
+
 ## Limites connues
 - Le fournisseur est global (variable d'environnement), pas encore par entreprise.
 - Pas de présence automatique par webhook : elle reste déclenchée par le clic « Rejoindre » (`/join`) et corrigeable à
   la main. Une présence fondée sur les entrées/sorties réelles demande un module Prosody (événements MUC) à ajouter.
 - Pas d'enregistrement automatique (Jibri) : l'URL de replay reste saisie à la main.
 - Les écrans du front (bouton « Rejoindre » de l'apprenant, « Rejoindre (animateur) » de l'entreprise) n'ont pas été essayés dans un navigateur ; le test local a couvert l'API et le serveur Jitsi. La pile de production (Caddy, domaine `visio.`) n'a pas été essayée.
+
+## Écrans de pré-connexion et de réunion
+`deploy/jitsi/static/branding.json` (palette navy/indigo de la charte, jetons `ui01…ui05`, `action01…`) et
+`deploy/jitsi/static/lms-theme.css` habillent l'écran « Rejoindre la réunion » (panneau navy, champ et bouton indigo,
+aperçu caméra arrondi) et la réunion (barre d'outils et titre en verre dépoli, vignettes arrondies, anneau indigo sur
+l'intervenant actif). Les fichiers sont montés en volume : après modification, un simple dépôt sur le serveur suffit
+(Ctrl+F5 côté navigateur pour contourner le cache).
+
+## SEO, favicon et partage
+- La page d'accueil (`static/accueil.html`) porte titre, description, canonical, Open Graph / Twitter Card
+  (`og-image.jpg`, 1200×630), `theme-color` clair/sombre, données structurées `WebSite`, favicon (`.ico`, SVG, PNG 192,
+  `apple-touch-icon`) et `site.webmanifest`.
+- `/robots.txt`, `/sitemap.xml` et `/favicon.ico` sont réécrits vers `static/lms/` par Traefik (et Caddy).
+- Les salles de réunion ne doivent jamais être indexées : `title.html` ajoute `noindex, nofollow` aux pages Jitsi.

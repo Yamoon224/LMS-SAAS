@@ -1,0 +1,56 @@
+/* Habillage LMS SAAS de l'interface Jitsi : polices et finitions de la charte du projet. */
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url("/static/lms/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-display: swap; src: url("/static/lms/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url("/static/lms/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; font-display: swap; src: url("/static/lms/fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+
+html body, html body button, html body input, html body textarea, html body select {
+  font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+}
+html body { -webkit-font-smoothing: antialiased; }
+
+/* ───────── Charte LMS SAAS : indigo, navy sombre, coins arrondis ───────── */
+:root {
+  --lms-brand: #6366f1; --lms-brand-strong: #4338ca; --lms-bg: #070d1b; --lms-surface: #0d1630;
+  --lms-surface-2: #131e3b; --lms-border: #1d2a4a; --lms-muted: #94a3c0;
+  --lms-glass: rgb(13 22 48 / .78);
+}
+html body { background: var(--lms-bg); }
+h1, h2, h3, [class$="-title"], .subject-text { font-family: "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif !important; }
+
+/* Écran de pré-connexion : panneau en carte à gauche, aperçu caméra arrondi à droite */
+.premeeting-screen { background: radial-gradient(1200px 600px at 0% 0%, rgb(99 102 241 / .18), transparent 60%), var(--lms-bg) !important; }
+.premeeting-screen > [class$="-content"] { background: var(--lms-surface) !important; border-right: 1px solid var(--lms-border); box-shadow: 12px 0 40px -12px rgb(0 0 0 / .6); position: relative; }
+.premeeting-screen > [class$="-content"]::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #6366f1, #818cf8); }
+.premeeting-screen input[type="text"], .premeeting-screen input:not([type]) {
+  border-radius: .6rem !important; background: var(--lms-surface-2) !important; border: 1px solid var(--lms-border) !important; color: #f1f5f9 !important;
+}
+.premeeting-screen input:focus { border-color: var(--lms-brand) !important; box-shadow: 0 0 0 3px rgb(99 102 241 / .35) !important; outline: none !important; }
+.premeeting-screen [data-testid="prejoin.joinMeeting"] { border-radius: .6rem !important; }
+.premeeting-screen [data-testid="prejoin.joinMeeting"] { background: linear-gradient(135deg, #6366f1, #4338ca) !important; box-shadow: 0 6px 18px -6px rgb(99 102 241 / .7); }
+.premeeting-screen video, .premeeting-screen .video-preview, .premeeting-screen [class$="-previewBackground"] { border-radius: 1rem; }
+@media (min-width: 720px) { .premeeting-screen > div:last-child, .premeeting-screen [class$="-preview"] { padding: 1.5rem; } }
+
+/* Réunion : barre d'outils et titre en verre dépoli, vignettes arrondies, panneaux latéraux navy */
+.new-toolbox .toolbox-content-items {
+  background: var(--lms-glass) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--lms-border); border-radius: 1rem !important; box-shadow: 0 12px 36px -8px rgb(0 0 0 / .7) !important; padding: .35rem .5rem;
+}
+.subject-info-container, .subject-timer, [class$="-timer"] { border-radius: .6rem; }
+.subject.visible .subject-info-container { background: var(--lms-glass) !important; backdrop-filter: blur(12px); border: 1px solid var(--lms-border); border-radius: .75rem !important; }
+.videocontainer, .filmstrip .videocontainer, .tile-view .videocontainer { border-radius: .85rem !important; overflow: hidden; }
+.videocontainer.active-speaker, .videocontainer.displayedvideo:hover { box-shadow: 0 0 0 2px var(--lms-brand) !important; }
+.vertical-filmstrip, .filmstrip { --lms-gap: .5rem; }
+#sideToolbarContainer, [class*="sideToolbarContainer"], [class*="chat-panel"], [class*="participants_pane"] {
+  background: var(--lms-surface) !important; border-left: 1px solid var(--lms-border);
+}
+/* Fenêtres modales (paramètres, partage d'écran…) */
+[class*="modal-dialog"], [class*="-modal"] [role="dialog"] { border-radius: 1rem !important; background: var(--lms-surface) !important; border: 1px solid var(--lms-border); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Pré-connexion : la rangée d'icônes reste sobre (pas de capsule de réunion) */
+.premeeting-screen .new-toolbox .toolbox-content-items, .premeeting-screen .toolbox-content-items {
+  background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.premeeting-screen .toolbox-content-items { align-items: center !important; padding: 0 !important; }
+.premeeting-screen .toolbox-content-items > * { align-self: center !important; height: auto !important; }
