@@ -51,8 +51,20 @@ docker compose --env-file deploy/.env.prod -f deploy/docker-compose.yml up -d
 docker compose --env-file deploy/.env.prod -f deploy/docker-compose.yml ps   # tous "healthy"
 ```
 
-Ordre : postgres, redis → `migrate` (prisma migrate deploy, one-shot) → backend → fronts → caddy. Première installation : exécuter la graine si besoin (`pnpm --filter backend db:seed` depuis un poste ayant accès à la base, ou un conteneur ad hoc avec le dépôt).
-Mise à jour : `git pull`, `build`, `up -d` (les migrations rejouent automatiquement). Réseau `data` interne : postgres, redis, minio, clamav ne sont jamais publiés.
+Ordre : postgres, redis → `migrate` (`prisma db push`, one-shot) → backend → fronts → caddy. Première installation : exécuter la graine si besoin (`pnpm --filter backend db:seed` depuis un poste ayant accès à la base, ou un conteneur ad hoc avec le dépôt).
+Mise à jour : `git pull`, `build`, `up -d` (le schéma est resynchronisé automatiquement). Réseau `data` interne : postgres, redis, minio, clamav ne sont jamais publiés.
+
+### Schéma de base de données (`migrate`)
+
+Le dépôt n'a pas de dossier de migrations Prisma : le service `migrate` exécute `prisma db push --skip-generate` à chaque déploiement, **sans** `--accept-data-loss`.
+
+- Les ajouts (tables, colonnes nullables ou avec défaut, index, valeurs d'enum) s'appliquent seuls.
+- Un changement destructif (suppression de table ou de colonne, rétrécissement d'un type, contrainte unique sur des données en double) fait **échouer** `migrate`. Le backend ne démarre alors pas (`depends_on: service_completed_successfully`) et le workflow de déploiement s'arrête avec le message « Échec de la synchronisation du schéma ». La base n'a pas été modifiée par l'étape refusée, et l'ancien backend continue de tourner.
+- En cas d'échec : lire la sortie (dans le journal du job GitHub, ou `docker compose ... logs migrate`), puis
+  1. voir le SQL en jeu : `docker compose --env-file deploy/.env.prod -f deploy/docker-compose.yml run --rm --no-deps --entrypoint node migrate node_modules/prisma/build/index.js migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --script` ;
+  2. sauvegarder la base (`deploy/backup/backup.sh`) ;
+  3. si la perte est voulue, appliquer à la main avec `db push --accept-data-loss` (jamais depuis le workflow), sinon corriger le schéma pour qu'il soit additif et redéployer.
+- Pour passer à de vraies migrations versionnées : `docs/migrations-prisma.md`.
 
 ## 6. Sauvegarde et restauration
 

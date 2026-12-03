@@ -56,7 +56,8 @@ services:
     read_only: true
     tmpfs: [/tmp]
 
-  # Migrations Prisma, exécutées à chaque démarrage avant le backend (idempotent).
+  # Synchronisation du schéma Prisma (`prisma db push`, sans perte de données autorisée), exécutée à chaque
+  # démarrage avant le backend (idempotent). Si elle échoue, le backend ne démarre pas : voir deploy/README.md.
   migrate:
     build:
       context: ..

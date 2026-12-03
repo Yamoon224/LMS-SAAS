@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Backend NestJS - image multi-étapes, utilisateur non-root.
 # Contexte de build : racine du dépôt.  docker build -f deploy/docker/Dockerfile.backend -t saas-lms-backend .
-# Cibles : "runtime" (défaut, dépendances de production) et "migrate" (CLI Prisma, pour `prisma migrate deploy`).
+# Cibles : "runtime" (défaut, dépendances de production) et "migrate" (CLI Prisma, pour `prisma db push`).
 
 ARG NODE_VERSION=20
 ARG PNPM_VERSION=9.15.0
@@ -37,7 +37,10 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build --chown=node:node /out /app
 USER node
-CMD ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
+# Pas de dossier de migrations : le schéma est synchronisé par `db push`, sans `--accept-data-loss`.
+# Un changement destructif (suppression de colonne, de table, rétrécissement de type) fait donc échouer l'étape
+# et bloque le déploiement au lieu de perdre des données. Voir deploy/README.md et docs/migrations-prisma.md.
+CMD ["node", "node_modules/prisma/build/index.js", "db", "push", "--skip-generate"]
 
 # Étape one-shot de données initiales (comptes admin / entreprise de démo) : ts-node + dépendances de dev.
 # Jamais démarrée par défaut : docker compose --profile tools run --rm seed

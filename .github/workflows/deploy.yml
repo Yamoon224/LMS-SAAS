@@ -4,7 +4,8 @@ name: Deploy
 #   1. build des 5 images (backend, migrate, admin, business, learning) dans GitHub Actions, push sur GHCR ;
 #   2. déploiement SSH : le serveur ne fait que `docker compose pull` + `up -d` (aucun build sur le serveur,
 #      aucun identifiant GitHub persistant : login GHCR avec le GITHUB_TOKEN du job, valable le temps du job).
-# Les migrations Prisma rejouent via le service "migrate".
+# Le schéma est synchronisé avant le redémarrage par le service "migrate" (`prisma db push`, sans perte de données
+# autorisée) : s'il échoue, le déploiement s'arrête et l'ancienne version continue de tourner.
 on:
   push:
     branches: [main]
@@ -117,6 +118,9 @@ jobs:
             export IMAGE_PREFIX=ghcr.io/${repo} IMAGE_TAG=${sha::12} && \
             C='docker compose --env-file deploy/.env.prod -f deploy/docker-compose.yml -f deploy/docker-compose.traefik.yml' && \
             \$C pull && \
+            { \$C up -d postgres redis && \$C run --rm --no-deps migrate || { \
+              echo 'Échec de la synchronisation du schéma (prisma db push). Rien n a été redémarré, l ancienne version continue de tourner. Voir deploy/README.md, section Schéma de base de données.' >&2; \
+              docker logout ghcr.io; exit 1; }; } && \
             \$C up -d --no-build --remove-orphans && \
             docker logout ghcr.io && docker image prune -f --filter 'until=168h'"
 
@@ -131,3 +135,8 @@ jobs:
           echo "L'API ne répond pas après le déploiement" >&2
           ssh prod "cd $DEPLOY_DIR && docker compose --env-file deploy/.env.prod -f deploy/docker-compose.yml -f deploy/docker-compose.traefik.yml ps; docker logs --tail 60 saas-lms-prod-backend-1" || true
           exit 1
+
+      - name: Smoke test (API, entreprise de démo, trois fronts)
+        env:
+          SMOKE_TENANT_SLUG: ${{ vars.SMOKE_TENANT_SLUG || 'demo' }}
+        run: bash deploy/smoke-test.sh
