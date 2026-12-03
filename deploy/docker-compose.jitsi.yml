@@ -1,0 +1,98 @@
+# Visioconférence Jitsi Meet auto-hébergée (open source, sans abonnement) pour les sessions live.
+# Se superpose à la pile principale (même réseau `edge`, même Caddy) :
+#   docker compose --env-file deploy/.env.prod -f deploy/docker-compose.yml -f deploy/docker-compose.jitsi.yml up -d
+#
+# Authentification JWT obligatoire : seules les personnes munies d'un lien signé par le backend (inscrit à la
+# formation + fenêtre T-15 min → fin de session) peuvent entrer. Le formateur arrive avec le rôle modérateur.
+#
+# Variables à ajouter dans deploy/.env.prod :
+#   JITSI_APP_ID, JITSI_APP_SECRET            identiques à celles du backend (JWT HS256)
+#   JITSI_PUBLIC_IP                           IP publique du serveur (annoncée aux navigateurs pour le flux média)
+#   JITSI_JICOFO_AUTH_PASSWORD, JITSI_JICOFO_COMPONENT_SECRET, JITSI_JVB_AUTH_PASSWORD   secrets internes (openssl rand -hex 24)
+# Côté backend : VIDEO_CONFERENCE_PROVIDER=jitsi, JITSI_BASE_URL=https://visio.${APP_BASE_DOMAIN}
+# Pare-feu : ouvrir UDP 10000 (flux média) ; le TCP 4443 n'est qu'un repli et reste facultatif.
+x-jitsi-common: &jitsi-common
+  restart: unless-stopped
+  environment: &jitsi-env
+    TZ: ${TZ:-UTC}
+    XMPP_DOMAIN: visio.${APP_BASE_DOMAIN}
+    XMPP_AUTH_DOMAIN: auth.visio.${APP_BASE_DOMAIN}
+    XMPP_MUC_DOMAIN: muc.visio.${APP_BASE_DOMAIN}
+    XMPP_INTERNAL_MUC_DOMAIN: internal-muc.visio.${APP_BASE_DOMAIN}
+    XMPP_SERVER: jitsi-prosody
+    JICOFO_AUTH_USER: focus
+    JICOFO_AUTH_PASSWORD: ${JITSI_JICOFO_AUTH_PASSWORD:?défini dans .env.prod}
+    JICOFO_COMPONENT_SECRET: ${JITSI_JICOFO_COMPONENT_SECRET:?défini dans .env.prod}
+    JVB_AUTH_USER: jvb
+    JVB_AUTH_PASSWORD: ${JITSI_JVB_AUTH_PASSWORD:?défini dans .env.prod}
+    JVB_BREWERY_MUC: jvbbrewery
+    ENABLE_AUTH: "1"
+    ENABLE_GUESTS: "0"
+    ENABLE_AUTO_OWNER: "false" # le rôle vient du jeton, pas de l'ordre d'arrivée
+    AUTH_TYPE: jwt
+    JWT_APP_ID: ${JITSI_APP_ID:?défini dans .env.prod}
+    JWT_APP_SECRET: ${JITSI_APP_SECRET:?défini dans .env.prod}
+    JWT_ACCEPTED_ISSUERS: ${JITSI_APP_ID}
+    JWT_ACCEPTED_AUDIENCES: jitsi
+
+services:
+  jitsi-web:
+    <<: *jitsi-common
+    image: jitsi/web:stable
+    networks: [edge, jitsi]
+    environment:
+      <<: *jitsi-env
+      PUBLIC_URL: https://visio.${APP_BASE_DOMAIN}
+      DISABLE_HTTPS: "1" # TLS terminé par Caddy
+      ENABLE_HTTP_REDIRECT: "0"
+      ENABLE_LOBBY: "1"
+      ENABLE_PREJOIN_PAGE: "1"
+    volumes:
+      # Habillage « LMS SAAS » (nom de l'application, titre de l'onglet, sans logo Jitsi).
+      - ./jitsi/custom-interface_config.js:/config/custom-interface_config.js:ro
+      - ./jitsi/title.html:/usr/share/jitsi-meet/title.html:ro
+      - ./jitsi/custom-config.js:/config/custom-config.js:ro
+      - ./jitsi/brand:/lms-brand:ro
+      - ./jitsi/brand.sh:/etc/cont-init.d/99-lms-brand:ro
+    depends_on: [jitsi-prosody]
+
+  jitsi-prosody:
+    <<: *jitsi-common
+    image: jitsi/prosody:stable
+    networks:
+      jitsi:
+        aliases: [jitsi-prosody, xmpp.visio.${APP_BASE_DOMAIN}] # nginx (jitsi-web) relaie le WebSocket vers xmpp.<XMPP_DOMAIN>
+    environment:
+      <<: *jitsi-env
+      XMPP_MUC_MODULES: token_affiliation # rôle modérateur/participant selon le jeton, quel que soit l'ordre d'arrivée
+    volumes:
+      - jitsi_prosody:/config
+
+  jitsi-jicofo:
+    <<: *jitsi-common
+    image: jitsi/jicofo:stable
+    networks: [jitsi]
+    environment:
+      <<: *jitsi-env
+      # Sans cela Jicofo promeut tout utilisateur authentifié en modérateur ; Prosody vérifie déjà le JWT à la connexion.
+      JICOFO_ENABLE_AUTH: "0"
+    depends_on: [jitsi-prosody]
+
+  jitsi-jvb:
+    <<: *jitsi-common
+    image: jitsi/jvb:stable
+    networks: [edge, jitsi]
+    ports:
+      - "10000:10000/udp"
+    environment:
+      <<: *jitsi-env
+      JVB_PORT: "10000"
+      JVB_ADVERTISE_IPS: ${JITSI_PUBLIC_IP:?défini dans .env.prod}
+    depends_on: [jitsi-prosody]
+
+networks:
+  jitsi:
+    internal: true # XMPP interne : jamais exposé
+
+volumes:
+  jitsi_prosody:

@@ -26,6 +26,7 @@
 
 	@api host api.{$APP_BASE_DOMAIN}
 	@admin host admin.{$APP_BASE_DOMAIN}
+	@visio host visio.{$APP_BASE_DOMAIN}
 	@backoffice expression {http.request.host}.endsWith("-backoffice.{$APP_BASE_DOMAIN}")
 
 	# Caddy conserve Host et ajoute X-Forwarded-For/Proto/Host ; on les rend explicites (le backend résout le tenant
@@ -42,6 +43,14 @@
 
 	handle @admin {
 		reverse_proxy admin:3000 {
+			header_up X-Forwarded-Host {host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	# Visioconférence Jitsi (deploy/docker-compose.jitsi.yml). « visio » est donc un sous-domaine réservé.
+	handle @visio {
+		reverse_proxy jitsi-web:80 {
 			header_up X-Forwarded-Host {host}
 			header_up X-Forwarded-Proto {scheme}
 		}
