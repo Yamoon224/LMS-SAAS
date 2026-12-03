@@ -1,15 +1,17 @@
+import { commonCopy } from "../sections/common";
+import { dashboardCopy } from "../sections/dashboard";
+import { financeCopy } from "../sections/finance";
+import { layoutCopy } from "../sections/layout";
+import { tableCopy } from "../sections/table";
+
 import type { Dictionary } from "./fr";
 
 export const tr: Dictionary = {
-  common: {
-    loading: "Yükleniyor…",
-    error: "Bir hata oluştu",
-  },
-  dashboard: {
-    title: "Genel gösterge paneli",
-    tenantsSectionTitle: "Şirketler",
-    shortcuts: "Hızlı erişim",
-  },
+  common: commonCopy.tr,
+  dashboard: dashboardCopy.tr,
+  layout: layoutCopy.tr,
+  table: tableCopy.tr,
+  finance: financeCopy.tr,
   language: {
     label: "Dil",
   },
@@ -38,12 +40,14 @@ export const tr: Dictionary = {
       "offline-sales": "Platform dışı satışlar",
       "finance-settings": "Finans ayarları",
       reconciliation: "Mutabakat",
+      compliance: "Uyumluluk",
       courses: "Eğitimler",
       learners: "Öğrenenler",
       certificates: "Sertifikalar",
       transactions: "İşlemler",
       analytics: "Analitik",
       "ai-consumption": "Yapay zekâ kullanımı",
+      "ai-settings": "Yapay zekâ üretimi",
       health: "Teknik durum",
       "audit-log": "Denetim günlüğü",
     },

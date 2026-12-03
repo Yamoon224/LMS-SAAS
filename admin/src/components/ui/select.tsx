@@ -154,7 +154,7 @@ export const SelectTrigger = React.forwardRef<HTMLButtonElement, React.ButtonHTM
           }
         }}
         className={cn(
-          "group flex h-11 w-full items-center justify-between gap-2 rounded-md border border-border bg-surface px-3 py-1 text-left text-base shadow-sm transition-colors hover:border-muted-foreground/40 focus:outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 data-[state=open]:border-ring data-[state=open]:ring-2 data-[state=open]:ring-ring/30 aria-[invalid=true]:border-danger sm:h-9 sm:text-sm [&>span]:truncate disabled:cursor-not-allowed disabled:opacity-50",
+          "group flex h-11 w-full items-center justify-between gap-2 rounded-md border border-border bg-surface px-3 py-1 text-start text-base shadow-sm transition-colors hover:border-muted-foreground/40 focus:outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 data-[state=open]:border-ring data-[state=open]:ring-2 data-[state=open]:ring-ring/30 aria-[invalid=true]:border-danger sm:h-9 sm:text-sm [&>span]:truncate disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
         {...props}
@@ -330,14 +330,14 @@ export const SelectItem = React.forwardRef<HTMLDivElement, { value: string; disa
           if (!disabled && (event.key === "Enter" || event.key === " ")) select(value);
         }}
         className={cn(
-          "relative flex min-h-10 w-full cursor-pointer select-none items-center rounded-md py-2 pl-8 pr-2 text-sm outline-none transition-colors sm:min-h-8",
+          "relative flex min-h-10 w-full cursor-pointer select-none items-center rounded-md py-2 ps-8 pe-2 text-sm outline-none transition-colors sm:min-h-8",
           isActive && "bg-accent",
           isSelected && "font-medium",
           disabled && "pointer-events-none opacity-50",
           className,
         )}
       >
-        <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">{isSelected && <Check className="h-4 w-4 text-brand" aria-hidden="true" />}</span>
+        <span className="absolute start-2 flex h-3.5 w-3.5 items-center justify-center">{isSelected && <Check className="h-4 w-4 text-brand" aria-hidden="true" />}</span>
         {children}
       </div>
     );

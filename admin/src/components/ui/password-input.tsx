@@ -23,7 +23,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
         <Input
           ref={ref}
           type={visible ? "text" : "password"}
-          className={cn("pr-11 [&::-ms-clear]:hidden [&::-ms-reveal]:hidden", className)}
+          className={cn("pe-11 [&::-ms-clear]:hidden [&::-ms-reveal]:hidden", className)}
           {...props}
         />
         <button
@@ -31,7 +31,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
           onClick={() => setVisible((current) => !current)}
           aria-label={visible ? hideLabel : showLabel}
           aria-pressed={visible}
-          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="absolute inset-y-0 end-0 flex w-11 items-center justify-center rounded-e-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           <Icon className="h-4 w-4" aria-hidden="true" />
         </button>

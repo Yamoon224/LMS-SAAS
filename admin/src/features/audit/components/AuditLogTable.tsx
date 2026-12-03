@@ -141,7 +141,7 @@ export function AuditLogTable() {
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             Filtres
-            {count > 0 && <Badge className="ml-1 px-1.5">{count}</Badge>}
+            {count > 0 && <Badge className="ms-1 px-1.5">{count}</Badge>}
           </Button>
         }
         emptyState={<EmptyState icon={FileClock} message="Aucune entrée pour ces filtres." />}

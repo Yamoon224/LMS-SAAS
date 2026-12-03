@@ -130,7 +130,7 @@ export function TenantUsersTab({ tenantId, active }: { tenantId: string; active:
                         <TableCell className="whitespace-nowrap">{formatDateTime(user.lastLoginAt)}</TableCell>
                         <TableCell className="whitespace-nowrap">{formatDate(user.createdAt)}</TableCell>
                         {canManage && (
-                          <TableCell className="text-right">
+                          <TableCell className="text-end">
                             <UserActionsMenu user={user} onSelect={(kind) => setPending({ kind, user })} />
                           </TableCell>
                         )}

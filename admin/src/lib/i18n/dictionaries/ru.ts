@@ -1,15 +1,17 @@
+import { commonCopy } from "../sections/common";
+import { dashboardCopy } from "../sections/dashboard";
+import { financeCopy } from "../sections/finance";
+import { layoutCopy } from "../sections/layout";
+import { tableCopy } from "../sections/table";
+
 import type { Dictionary } from "./fr";
 
 export const ru: Dictionary = {
-  common: {
-    loading: "Загрузка…",
-    error: "Произошла ошибка",
-  },
-  dashboard: {
-    title: "Общая панель управления",
-    tenantsSectionTitle: "Компании",
-    shortcuts: "Быстрый доступ",
-  },
+  common: commonCopy.ru,
+  dashboard: dashboardCopy.ru,
+  layout: layoutCopy.ru,
+  table: tableCopy.ru,
+  finance: financeCopy.ru,
   language: {
     label: "Язык",
   },
@@ -38,12 +40,14 @@ export const ru: Dictionary = {
       "offline-sales": "Продажи вне платформы",
       "finance-settings": "Финансовые настройки",
       reconciliation: "Сверка",
+      compliance: "Соответствие требованиям",
       courses: "Курсы",
       learners: "Слушатели",
       certificates: "Сертификаты",
       transactions: "Транзакции",
       analytics: "Аналитика",
       "ai-consumption": "Использование ИИ",
+      "ai-settings": "Генерация ИИ",
       health: "Техническое состояние",
       "audit-log": "Журнал аудита",
     },

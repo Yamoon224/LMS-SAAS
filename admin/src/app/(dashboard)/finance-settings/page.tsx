@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { RequirePermission } from "@/components/feedback/RequirePermission";
-import { PageHeader } from "@/components/ui/page-header";
+import { FinancePageHeader } from "@/components/ui/finance-page-header";
 import { FinanceSettingsPage } from "@/features/finance-settings/components/FinanceSettingsPage";
 
 export const metadata: Metadata = {
@@ -11,10 +11,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Paramètres financiers"
-        description="Délai de rétention, seuil et fréquence de reversement, frais de transaction."
-      />
+      <FinancePageHeader page="settings" />
       <RequirePermission permission="finance-settings.manage">
         <FinanceSettingsPage />
       </RequirePermission>

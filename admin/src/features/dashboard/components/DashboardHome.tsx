@@ -9,20 +9,19 @@ import { AdminAlertsWidget } from "@/features/analytics/components/AdminAlertsWi
 import { DashboardKpis } from "@/features/analytics/components/DashboardKpis";
 import { PlatformTrendsSection } from "@/features/analytics/components/PlatformTrendsSection";
 import { usePermissions } from "@/features/session/hooks/useSession";
+import { navItemLabel, useCopy } from "@/lib/i18n/client";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 
-const DESCRIPTIONS: Record<string, string> = {
-  "/tenants": "Création, activation, suspension et fiche de chaque entreprise cliente.",
-  "/plans": "Plans, quotas, règles de commission et packs de crédits IA.",
-  "/admin-users": "Comptes plateforme, invitations et rôles.",
-  "/payments": "Fournisseurs de paiement et remboursements.",
-  "/wallets": "Soldes des entreprises et double validation des reversements.",
-  "/analytics": "MRR, churn, entreprises actives, commissions.",
-  "/audit-log": "Trace de toutes les actions sensibles, tous tenants confondus.",
-};
+/** Description d'un raccourci : texte traduit, absent si la page n'en a pas. */
+function shortcutText(dashboard: Dictionary["dashboard"], href: string): string | undefined {
+  return (dashboard.shortcutText as Record<string, string>)[href.slice(1)];
+}
 
 /** Accueil : KPI du mois (si analytics.view) et raccourcis vers les sections autorisées. */
 export function DashboardHome() {
   const { can, isLoading: isLoadingSession } = usePermissions();
+  const copy = useCopy();
+  const { dashboard } = copy;
   const canViewAnalytics = can("analytics.view");
 
   const shortcuts = NAV_GROUPS.flatMap((group) => group.items).filter(
@@ -39,11 +38,11 @@ export function DashboardHome() {
 
       <section aria-labelledby="shortcuts-title" className="flex flex-col gap-3">
         <h2 id="shortcuts-title" className="text-lg font-semibold">
-          Accès rapides
+          {dashboard.shortcuts}
         </h2>
         {!isLoadingSession && shortcuts.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Aucune section n’est disponible avec votre rôle actuel. Contactez un super administrateur.
+            {dashboard.noSection}
           </p>
         ) : (
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -59,13 +58,13 @@ export function DashboardHome() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="flex items-center gap-1 text-sm font-medium">
-                        {item.label}
+                        {navItemLabel(copy, item.href, item.label)}
                         <ArrowRight
-                          className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                          className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
                           aria-hidden="true"
                         />
                       </p>
-                      <p className="mt-1 text-xs text-muted-foreground">{DESCRIPTIONS[item.href]}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{shortcutText(dashboard, item.href)}</p>
                     </div>
                   </Card>
                 </Link>

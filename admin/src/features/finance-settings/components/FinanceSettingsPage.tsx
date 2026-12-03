@@ -7,9 +7,7 @@ import { Controller, useForm } from "react-hook-form";
 import { useFinanceSettings, useUpdateFinanceSettings } from "../hooks/useFinanceSettings";
 import {
   buildSettingsPatch,
-  FEE_BEARER_LABELS,
   financeSettingsFormSchema,
-  PAYOUT_FREQUENCY_LABELS,
   toFormValues,
 } from "../schemas/finance-settings.schema";
 import type {
@@ -31,6 +29,8 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { useCopy } from "@/lib/i18n/client";
+import { fmt } from "@/lib/i18n/format";
 
 function SettingsForm({
   settings,
@@ -40,6 +40,9 @@ function SettingsForm({
   defaults: FinanceSettings;
 }) {
   const update = useUpdateFinanceSettings();
+  const { finance, common } = useCopy();
+  const t = finance.settings;
+  const [noticeBefore, noticeAfter] = t.notice.split("{strong}");
   const {
     register,
     control,
@@ -67,22 +70,22 @@ function SettingsForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6" noValidate>
       <p className="border-border bg-muted/40 text-muted-foreground rounded-lg border p-3 text-sm">
-        Les modifications ne s’appliquent qu’aux <strong>ventes futures</strong> : une vente déjà
-        comptabilisée garde sa date de disponibilité et son net. Chaque changement est inscrit au
-        journal d’audit.
+        {noticeBefore}
+        <strong>{t.noticeStrong}</strong>
+        {noticeAfter}
       </p>
 
       <Card>
         <CardHeader>
-          <CardTitle>Reversements aux entreprises</CardTitle>
+          <CardTitle>{t.payoutsTitle}</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
             id="retentionDays"
-            label="Délai de rétention (jours)"
+            label={t.retentionLabel}
             required
             error={errors.retentionDays?.message}
-            hint={`Entre 0 et 90 jours. Par défaut : ${defaults.retentionDays}.`}
+            hint={fmt(t.retentionHint, { value: defaults.retentionDays })}
           >
             <Input
               id="retentionDays"
@@ -94,10 +97,10 @@ function SettingsForm({
           </Field>
           <Field
             id="minimumPayoutThreshold"
-            label="Seuil minimal de reversement"
+            label={t.thresholdLabel}
             required
             error={errors.minimumPayoutThreshold?.message}
-            hint={`Montant entier, sans décimales. Par défaut : ${defaults.minimumPayoutThreshold}.`}
+            hint={fmt(t.thresholdHint, { value: defaults.minimumPayoutThreshold })}
           >
             <Input
               id="minimumPayoutThreshold"
@@ -110,8 +113,8 @@ function SettingsForm({
           <Field
             id="payoutFrequency"
             required
-            label="Fréquence de reversement"
-            hint="Automatique : une demande est créée pour chaque entreprise éligible ; la double validation humaine reste obligatoire."
+            label={t.frequencyLabel}
+            hint={t.frequencyHint}
             className="sm:col-span-2"
           >
             <Controller
@@ -123,7 +126,7 @@ function SettingsForm({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {Object.entries(PAYOUT_FREQUENCY_LABELS).map(([value, label]) => (
+                    {Object.entries(t.frequency).map(([value, label]) => (
                       <SelectItem key={value} value={value}>
                         {label}
                       </SelectItem>
@@ -138,13 +141,13 @@ function SettingsForm({
 
       <Card>
         <CardHeader>
-          <CardTitle>Frais de transaction</CardTitle>
+          <CardTitle>{t.feesTitle}</CardTitle>
         </CardHeader>
         <CardContent>
           <Field
             id="transactionFeeBearer"
             required
-            label="Frais du fournisseur de paiement supportés par"
+            label={t.feeBearerLabel}
           >
             <Controller
               control={control}
@@ -155,7 +158,7 @@ function SettingsForm({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {Object.entries(FEE_BEARER_LABELS).map(([value, label]) => (
+                    {Object.entries(t.bearer).map(([value, label]) => (
                       <SelectItem key={value} value={value}>
                         {label}
                       </SelectItem>
@@ -175,11 +178,11 @@ function SettingsForm({
           disabled={!isDirty || update.isPending}
           onClick={() => reset(toFormValues(settings))}
         >
-          Annuler les modifications
+          {t.discard}
         </Button>
         <Button type="submit" disabled={!isDirty || update.isPending}>
           {update.isPending && <Spinner />}
-          Enregistrer
+          {common.save}
         </Button>
       </StickyFormBar>
     </form>
@@ -188,13 +191,14 @@ function SettingsForm({
 
 /** ADM-21 / ADM-23 : paramètres financiers de la plateforme. */
 export function FinanceSettingsPage() {
+  const t = useCopy().finance.settings;
   const { data, isLoading, isError, error, refetch } = useFinanceSettings();
 
   if (isLoading) return <Skeleton className="h-96 w-full" />;
   if (isError || !data)
     return (
       <ErrorBanner
-        title="Impossible de charger les paramètres financiers."
+        title={t.loadError}
         error={error}
         onRetry={() => void refetch()}
       />

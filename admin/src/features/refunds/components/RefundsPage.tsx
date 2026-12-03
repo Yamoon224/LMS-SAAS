@@ -4,11 +4,7 @@ import { Undo2 } from "lucide-react";
 import { useState } from "react";
 
 import { useExecuteRefund, useRefundsByStatus } from "../hooks/useRefunds";
-import {
-  REFUND_RECOMMENDATION_LABELS,
-  REFUND_STATUS_LABELS,
-  REFUND_STATUS_ORDER,
-} from "../schemas/refund.schema";
+import { REFUND_STATUS_ORDER } from "../schemas/refund.schema";
 import type { RefundRequest, RefundStatus } from "../schemas/refund.schema";
 
 import { DataTable } from "@/components/data-table";
@@ -21,6 +17,8 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useSession } from "@/features/session/hooks/useSession";
 import { useTenants } from "@/features/tenants/hooks/useTenants";
 import { formatDate, formatNumber } from "@/lib/format";
+import { useCopy } from "@/lib/i18n/client";
+import { fmt } from "@/lib/i18n/format";
 
 const ADVICE_VARIANTS: Record<
   NonNullable<RefundRequest["advice"]>["recommendation"],
@@ -32,11 +30,12 @@ const ADVICE_VARIANTS: Record<
 };
 
 function AdviceCell({ refund }: { refund: RefundRequest }) {
+  const t = useCopy().finance.refunds;
   if (!refund.advice) return <span className="text-muted-foreground text-xs">-</span>;
   return (
     <div className="flex flex-col items-start gap-1">
       <Badge variant={ADVICE_VARIANTS[refund.advice.recommendation]}>
-        {REFUND_RECOMMENDATION_LABELS[refund.advice.recommendation]}
+        {t.recommendation[refund.advice.recommendation]}
       </Badge>
       {refund.advice.failedReasons.map((reason) => (
         <span key={reason} className="text-muted-foreground text-xs">
@@ -54,8 +53,9 @@ function StatusFilter({
   value: RefundStatus;
   onChange: (status: RefundStatus) => void;
 }) {
+  const t = useCopy().finance.refunds;
   return (
-    <div role="group" aria-label="Statut des demandes" className="inline-flex flex-wrap gap-1">
+    <div role="group" aria-label={t.statusGroup} className="inline-flex flex-wrap gap-1">
       {REFUND_STATUS_ORDER.map((status) => (
         <Button
           key={status}
@@ -65,7 +65,7 @@ function StatusFilter({
           aria-pressed={status === value}
           onClick={() => onChange(status)}
         >
-          {REFUND_STATUS_LABELS[status]}
+          {t.status[status]}
         </Button>
       ))}
     </div>
@@ -74,6 +74,7 @@ function StatusFilter({
 
 /** Suivi des demandes de remboursement et exécution de celles acceptées par l'entreprise (ADM-26). */
 export function RefundsPage() {
+  const t = useCopy().finance.refunds;
   const [status, setStatus] = useState<RefundStatus>("ACCEPTED");
   const [executing, setExecuting] = useState<RefundRequest | null>(null);
   const { data, isLoading, isError, error, refetch } = useRefundsByStatus(status);
@@ -97,7 +98,7 @@ export function RefundsPage() {
   const columns: DataTableColumn<RefundRequest>[] = [
     {
       id: "requestedAt",
-      header: "Demandée le",
+      header: t.requestedOn,
       accessor: (refund) => refund.requestedAt,
       exportValue: (refund) => formatDate(refund.requestedAt),
       cell: (refund) => (
@@ -107,7 +108,7 @@ export function RefundsPage() {
     },
     {
       id: "tenant",
-      header: "Entreprise",
+      header: t.tenant,
       accessor: (refund) => tenantName(refund.tenantId),
       exportValue: (refund) => tenantName(refund.tenantId),
       cell: (refund) => tenantName(refund.tenantId),
@@ -115,7 +116,7 @@ export function RefundsPage() {
     },
     {
       id: "learner",
-      header: "Apprenant / formation",
+      header: t.learnerCourse,
       accessor: (refund) => `${refund.learnerName} ${refund.learnerEmail} ${refund.courseTitle}`,
       exportValue: (refund) => `${refund.learnerName} - ${refund.courseTitle}`,
       cell: (refund) => (
@@ -127,14 +128,14 @@ export function RefundsPage() {
     },
     {
       id: "amount",
-      header: "Montant",
+      header: t.amount,
       accessor: (refund) => refund.amount,
       exportValue: (refund) => refund.amount,
       cell: (refund) => `${formatNumber(refund.amount)} ${refund.currency}`,
     },
     {
       id: "note",
-      header: "Motifs",
+      header: t.reasons,
       accessor: (refund) => `${refund.reason ?? ""} ${refund.decisionNote ?? ""}`.trim(),
       exportValue: (refund) => `${refund.reason ?? ""} | ${refund.decisionNote ?? ""}`,
       cell: (refund) => (
@@ -142,7 +143,7 @@ export function RefundsPage() {
           <span>{refund.reason ?? "-"}</span>
           {refund.decisionNote && (
             <span className="text-muted-foreground text-xs">
-              Entreprise : {refund.decisionNote}
+              {fmt(t.companyNote, { note: refund.decisionNote })}
             </span>
           )}
         </div>
@@ -150,23 +151,23 @@ export function RefundsPage() {
     },
     {
       id: "advice",
-      header: "Recommandation",
+      header: t.recommendationColumn,
       accessor: (refund) =>
-        refund.advice ? REFUND_RECOMMENDATION_LABELS[refund.advice.recommendation] : "",
+        refund.advice ? t.recommendation[refund.advice.recommendation] : "",
       exportValue: (refund) =>
         refund.advice
-          ? `${REFUND_RECOMMENDATION_LABELS[refund.advice.recommendation]} ${refund.advice.failedReasons.join(" ; ")}`.trim()
+          ? `${t.recommendation[refund.advice.recommendation]} ${refund.advice.failedReasons.join(" ; ")}`.trim()
           : "",
       cell: (refund) => <AdviceCell refund={refund} />,
     },
     {
       id: "actions",
-      header: "Actions",
+      header: t.actions,
       accessor: () => "",
       cell: (refund) =>
         canExecute ? (
           <Button size="sm" onClick={() => setExecuting(refund)}>
-            Rembourser
+            {t.refund}
           </Button>
         ) : null,
     },
@@ -182,22 +183,25 @@ export function RefundsPage() {
         isLoading={isLoading}
         error={isError ? error : undefined}
         onRetry={() => void refetch()}
-        title="demandes de remboursement"
+        title={t.tableTitle}
         stateKey={`refunds-${status}`}
-        searchPlaceholder="Rechercher une demande…"
+        searchPlaceholder={t.search}
         initialSort={{ columnId: "requestedAt", direction: "desc" }}
-        emptyState={<EmptyState icon={Undo2} message="Aucune demande dans cette file." />}
+        emptyState={<EmptyState icon={Undo2} message={t.empty} />}
       />
       <ConfirmDialog
         open={executing !== null}
         onOpenChange={(open) => !open && setExecuting(null)}
-        title="Exécuter le remboursement"
+        title={t.confirmTitle}
         description={
           executing
-            ? `Rembourser ${formatNumber(executing.amount)} ${executing.currency} à ${executing.learnerName} via le fournisseur de paiement d’origine. Cette action est irréversible.`
+            ? fmt(t.confirmText, {
+                amount: `${formatNumber(executing.amount)} ${executing.currency}`,
+                learner: executing.learnerName,
+              })
             : ""
         }
-        confirmLabel="Rembourser"
+        confirmLabel={t.refund}
         isPending={execute.isPending}
         onConfirm={() => void confirmExecute()}
       />

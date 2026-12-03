@@ -6,6 +6,8 @@ import { useId } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatNumber } from "@/lib/format";
+import { useCopy } from "@/lib/i18n/client";
+import { fmt } from "@/lib/i18n/format";
 
 interface DataTablePaginationProps {
   /** Page courante, à partir de 1. */
@@ -32,29 +34,33 @@ export function DataTablePagination({
   disabled,
 }: DataTablePaginationProps) {
   const labelId = useId();
+  const t = useCopy().table;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const first = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const last = Math.min(page * pageSize, total);
-  const resultsLabel = total > 1 ? "résultats" : "résultat";
   const wide = "flex-1 sm:flex-none";
 
   return (
-    <nav aria-label="Pagination" className="flex flex-col gap-3 text-sm lg:flex-row lg:items-center lg:justify-between">
+    <nav aria-label={t.paginationLabel} className="flex flex-col gap-3 text-sm lg:flex-row lg:items-center lg:justify-between">
       <p className="text-muted-foreground">
         {total === 0 ? (
-          "Aucun résultat"
+          t.noResult
         ) : (
-          <>
-            Affichage de {formatNumber(first)} à {formatNumber(last)} sur {formatNumber(total)} {resultsLabel}
-          </>
+          fmt(total > 1 ? t.showingMany : t.showingOne, {
+            first: formatNumber(first),
+            last: formatNumber(last),
+            total: formatNumber(total),
+          })
         )}
-        {unfilteredTotal !== undefined && unfilteredTotal !== total && <> (filtrés sur {formatNumber(unfilteredTotal)})</>}
+        {unfilteredTotal !== undefined && unfilteredTotal !== total && (
+          <> {fmt(t.filteredOn, { total: formatNumber(unfilteredTotal) })}</>
+        )}
       </p>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
         <div className="flex items-center gap-2">
           <span id={labelId} className="whitespace-nowrap text-muted-foreground">
-            Lignes par page
+            {t.rowsPerPage}
           </span>
           <Select value={String(pageSize)} onValueChange={(value) => onPageSizeChange(Number(value))} disabled={disabled}>
             <SelectTrigger aria-labelledby={labelId} className="w-24">
@@ -75,21 +81,21 @@ export function DataTablePagination({
             type="button"
             variant="outline"
             size="icon"
-            aria-label="Première page"
+            aria-label={t.firstPage}
             disabled={disabled || page <= 1}
             onClick={() => onPageChange(1)}
           >
-            <ChevronsLeft className="h-4 w-4" aria-hidden="true" />
+            <ChevronsLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
           </Button>
           <Button type="button" variant="outline" disabled={disabled || page <= 1} onClick={() => onPageChange(page - 1)} className={wide}>
-            <ChevronLeft className="hidden h-4 w-4 sm:block" aria-hidden="true" />
-            Précédent
+            <ChevronLeft className="hidden h-4 w-4 rtl:-scale-x-100 sm:block" aria-hidden="true" />
+            {t.previous}
           </Button>
           <span
             className="order-first basis-full whitespace-nowrap text-center tabular-nums sm:order-none sm:min-w-[6.5rem] sm:basis-auto"
             aria-current="page"
           >
-            Page {page} sur {pageCount}
+            {fmt(t.pageOf, { page, count: pageCount })}
           </span>
           <Button
             type="button"
@@ -98,18 +104,18 @@ export function DataTablePagination({
             onClick={() => onPageChange(page + 1)}
             className={wide}
           >
-            Suivant
-            <ChevronRight className="hidden h-4 w-4 sm:block" aria-hidden="true" />
+            {t.next}
+            <ChevronRight className="hidden h-4 w-4 rtl:-scale-x-100 sm:block" aria-hidden="true" />
           </Button>
           <Button
             type="button"
             variant="outline"
             size="icon"
-            aria-label="Dernière page"
+            aria-label={t.lastPage}
             disabled={disabled || page >= pageCount}
             onClick={() => onPageChange(pageCount)}
           >
-            <ChevronsRight className="h-4 w-4" aria-hidden="true" />
+            <ChevronsRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
           </Button>
         </div>
       </div>

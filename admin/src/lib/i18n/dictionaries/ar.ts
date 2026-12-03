@@ -1,15 +1,17 @@
+import { commonCopy } from "../sections/common";
+import { dashboardCopy } from "../sections/dashboard";
+import { financeCopy } from "../sections/finance";
+import { layoutCopy } from "../sections/layout";
+import { tableCopy } from "../sections/table";
+
 import type { Dictionary } from "./fr";
 
 export const ar: Dictionary = {
-  common: {
-    loading: "جارٍ التحميل…",
-    error: "حدث خطأ",
-  },
-  dashboard: {
-    title: "لوحة التحكم العامة",
-    tenantsSectionTitle: "الشركات",
-    shortcuts: "وصول سريع",
-  },
+  common: commonCopy.ar,
+  dashboard: dashboardCopy.ar,
+  layout: layoutCopy.ar,
+  table: tableCopy.ar,
+  finance: financeCopy.ar,
   language: {
     label: "اللغة",
   },
@@ -38,12 +40,14 @@ export const ar: Dictionary = {
       "offline-sales": "المبيعات خارج المنصة",
       "finance-settings": "الإعدادات المالية",
       reconciliation: "التسوية",
+      compliance: "الامتثال",
       courses: "الدورات",
       learners: "المتعلمون",
       certificates: "الشهادات",
       transactions: "المعاملات",
       analytics: "التحليلات",
       "ai-consumption": "استهلاك الذكاء الاصطناعي",
+      "ai-settings": "التوليد بالذكاء الاصطناعي",
       health: "الحالة التقنية",
       "audit-log": "سجل التدقيق",
     },

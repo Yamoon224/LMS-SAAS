@@ -12,6 +12,9 @@ import { UserMenu } from "./UserMenu";
 import { Button } from "@/components/ui/button";
 import { useAdminAlerts } from "@/features/analytics/hooks/useAdminAlerts";
 import { usePermissions, useSession } from "@/features/session/hooks/useSession";
+import { useCopy } from "@/lib/i18n/client";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { fmt } from "@/lib/i18n/format";
 
 interface TopbarProps {
   collapsed: boolean;
@@ -41,9 +44,10 @@ function useTheme() {
 }
 
 /** Libellé accessible de la pastille d'alertes (pur, testable). */
-export function alertsBellLabel(criticalCount: number): string {
-  if (criticalCount <= 0) return "Alertes : aucune alerte critique";
-  return `Alertes : ${criticalCount} alerte${criticalCount > 1 ? "s" : ""} critique${criticalCount > 1 ? "s" : ""}, ouvrir le tableau de bord`;
+export function alertsBellLabel(criticalCount: number, layout: Dictionary["layout"]): string {
+  if (criticalCount <= 0) return layout.alertsNone;
+  if (criticalCount === 1) return layout.alertsOne;
+  return fmt(layout.alertsMany, { count: criticalCount });
 }
 
 /**
@@ -51,6 +55,7 @@ export function alertsBellLabel(criticalCount: number): string {
  * le widget). Discrète à 0 (cloche seule) ; invisible sans la permission `analytics.view` ou en cas d'erreur.
  */
 function AlertsBell() {
+  const { layout } = useCopy();
   const { can } = usePermissions();
   const { data } = useAdminAlerts(can("analytics.view"));
   if (!can("analytics.view") || !data) return null;
@@ -58,12 +63,12 @@ function AlertsBell() {
 
   return (
     <Button asChild variant="ghost" size="icon" className="relative">
-      <Link href="/" aria-label={alertsBellLabel(count)} title={alertsBellLabel(count)}>
+      <Link href="/" aria-label={alertsBellLabel(count, layout)} title={alertsBellLabel(count, layout)}>
         <Bell className={count > 0 ? "h-4 w-4 text-danger" : "h-4 w-4 text-muted-foreground"} />
         {count > 0 && (
           <span
             aria-hidden="true"
-            className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold leading-none text-white"
+            className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold leading-none text-white"
           >
             {count > 99 ? "99+" : count}
           </span>
@@ -78,13 +83,14 @@ function AlertsBell() {
  * (UX seulement : le backend reste la référence). La page courante est signalée.
  */
 function QuickLinks() {
+  const { layout } = useCopy();
   const { can } = usePermissions();
   const pathname = usePathname();
   const items = quickLinkItems().filter((item) => !item.permission || can(item.permission));
   if (items.length === 0) return null;
 
   return (
-    <nav aria-label="Raccourcis" className="ml-1 flex items-center gap-1">
+    <nav aria-label={layout.quickLinks} className="ms-1 flex items-center gap-1">
       {items.map((item) => {
         const isActive = pathname.startsWith(item.href);
         const Icon = item.icon;
@@ -98,7 +104,7 @@ function QuickLinks() {
           >
             <Link href={item.href} aria-current={isActive ? "page" : undefined} aria-label={item.label} title={item.label}>
               <Icon className="h-4 w-4" />
-              <span className="ml-2 hidden xl:inline">{item.label}</span>
+              <span className="ms-2 hidden xl:inline">{item.label}</span>
             </Link>
           </Button>
         );
@@ -111,10 +117,11 @@ function QuickLinks() {
 export function Topbar({ collapsed, onOpenMenu, onToggleCollapsed }: TopbarProps) {
   const { dark, toggle } = useTheme();
   const { data: session } = useSession();
+  const { layout } = useCopy();
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-surface/90 px-4 backdrop-blur sm:px-6">
-      <Button variant="ghost" size="icon" className="lg:hidden" onClick={onOpenMenu} aria-label="Ouvrir le menu de navigation">
+      <Button variant="ghost" size="icon" className="lg:hidden" onClick={onOpenMenu} aria-label={layout.openMenu}>
         <Menu className="h-5 w-5" />
       </Button>
       <Button
@@ -122,19 +129,23 @@ export function Topbar({ collapsed, onOpenMenu, onToggleCollapsed }: TopbarProps
         size="icon"
         className="hidden lg:inline-flex"
         onClick={onToggleCollapsed}
-        aria-label={collapsed ? "Déplier le menu latéral" : "Replier le menu latéral"}
+        aria-label={collapsed ? layout.expandMenu : layout.collapseMenu}
         aria-expanded={!collapsed}
         aria-controls="sidebar"
-        title={(collapsed ? "Déplier le menu" : "Replier le menu") + " (Ctrl+B)"}
+        title={(collapsed ? layout.expandMenuTitle : layout.collapseMenuTitle) + " (Ctrl+B)"}
       >
-        {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+        {collapsed ? (
+          <PanelLeftOpen className="h-4 w-4 rtl:-scale-x-100" />
+        ) : (
+          <PanelLeftClose className="h-4 w-4 rtl:-scale-x-100" />
+        )}
       </Button>
 
       <QuickLinks />
 
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ms-auto flex items-center gap-1">
         {session && session.roles.length > 0 && (
-          <span className="mr-2 hidden max-w-[16rem] truncate text-xs text-muted-foreground md:inline" title={session.roles.join(", ")}>
+          <span className="me-2 hidden max-w-[16rem] truncate text-xs text-muted-foreground md:inline" title={session.roles.join(", ")}>
             {session.roles.join(", ")}
           </span>
         )}
@@ -144,7 +155,7 @@ export function Topbar({ collapsed, onOpenMenu, onToggleCollapsed }: TopbarProps
           variant="ghost"
           size="icon"
           onClick={toggle}
-          aria-label={dark ? "Activer le thème clair" : "Activer le thème sombre"}
+          aria-label={dark ? layout.themeLight : layout.themeDark}
         >
           {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </Button>

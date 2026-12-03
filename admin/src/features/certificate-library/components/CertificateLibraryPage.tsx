@@ -65,7 +65,7 @@ function TemplateCard({
           bordure : {BORDER_LABELS[design.borderStyle ?? "NONE"].toLowerCase()}
         </p>
         {template.warnings.length > 0 && (
-          <ul className="list-disc pl-5 text-sm text-warning">
+          <ul className="list-disc ps-5 text-sm text-warning">
             {template.warnings.map((warning) => (
               <li key={warning}>{warning}</li>
             ))}

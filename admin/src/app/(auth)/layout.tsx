@@ -19,7 +19,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-slate-950/30" />
         <div className="absolute inset-0 bg-gradient-to-br from-brand/35 via-transparent to-transparent mix-blend-multiply" />
 
-        <div className="absolute left-10 top-10 flex items-center gap-3 text-white">
+        <div className="absolute start-10 top-10 flex items-center gap-3 text-white">
           <span className="flex h-10 w-10 items-center justify-center rounded-md bg-brand-gradient text-brand-foreground shadow-sm">
             <ShieldCheck className="h-5 w-5" />
           </span>

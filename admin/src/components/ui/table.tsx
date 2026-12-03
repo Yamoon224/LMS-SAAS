@@ -12,7 +12,7 @@ export function Table({ className, ...props }: React.HTMLAttributes<HTMLTableEle
     <div className="w-full overflow-x-auto rounded-md border border-border bg-surface shadow-card">
       <table
         className={cn(
-          "table-sm table-striped w-full caption-bottom text-sm [&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:bg-surface [&_th:first-child]:sticky [&_th:first-child]:left-0 [&_th:first-child]:bg-brand md:[&_td:first-child]:static md:[&_th:first-child]:static",
+          "table-sm table-striped w-full caption-bottom text-sm [&_td:first-child]:sticky [&_td:first-child]:start-0 [&_td:first-child]:bg-surface [&_th:first-child]:sticky [&_th:first-child]:start-0 [&_th:first-child]:bg-brand md:[&_td:first-child]:static md:[&_th:first-child]:static",
           className,
         )}
         {...props}
@@ -42,7 +42,7 @@ export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTa
   return (
     <th
       className={cn(
-        "h-8 whitespace-nowrap px-3 text-left align-middle text-xs font-semibold uppercase tracking-wide",
+        "h-8 whitespace-nowrap px-3 text-start align-middle text-xs font-semibold uppercase tracking-wide",
         className,
       )}
       {...props}

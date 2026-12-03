@@ -1,15 +1,17 @@
+import { commonCopy } from "../sections/common";
+import { dashboardCopy } from "../sections/dashboard";
+import { financeCopy } from "../sections/finance";
+import { layoutCopy } from "../sections/layout";
+import { tableCopy } from "../sections/table";
+
 import type { Dictionary } from "./fr";
 
 export const zh: Dictionary = {
-  common: {
-    loading: "加载中…",
-    error: "发生错误",
-  },
-  dashboard: {
-    title: "全局仪表盘",
-    tenantsSectionTitle: "企业",
-    shortcuts: "快捷入口",
-  },
+  common: commonCopy.zh,
+  dashboard: dashboardCopy.zh,
+  layout: layoutCopy.zh,
+  table: tableCopy.zh,
+  finance: financeCopy.zh,
   language: {
     label: "语言",
   },
@@ -38,12 +40,14 @@ export const zh: Dictionary = {
       "offline-sales": "平台外销售",
       "finance-settings": "财务设置",
       reconciliation: "对账",
+      compliance: "合规",
       courses: "课程",
       learners: "学员",
       certificates: "证书",
       transactions: "交易",
       analytics: "数据分析",
       "ai-consumption": "AI 用量",
+      "ai-settings": "AI 生成",
       health: "技术状态",
       "audit-log": "审计日志",
     },

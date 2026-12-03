@@ -9,6 +9,7 @@ import { Topbar } from "./Topbar";
 
 
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { useCopy } from "@/lib/i18n/client";
 
 const COLLAPSE_KEY = "admin-sidebar-collapsed";
 
@@ -19,6 +20,7 @@ const COLLAPSE_KEY = "admin-sidebar-collapsed";
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { layout } = useCopy();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [animate, setAnimate] = useState(false);
@@ -67,22 +69,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-dvh">
       <a
         href="#contenu"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-brand-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-brand-foreground"
       >
-        Aller au contenu
+        {layout.skipToContent}
       </a>
 
       <Sidebar collapsed={collapsed} animate={animate} />
 
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
         <SheetContent aria-describedby="drawer-desc">
-          <SheetTitle className="sr-only">Menu de navigation</SheetTitle>
+          <SheetTitle className="sr-only">{layout.drawerTitle}</SheetTitle>
           <SheetDescription id="drawer-desc" className="sr-only">
-            Accès aux sections du back-office Admin.
+            {layout.drawerDescription}
           </SheetDescription>
-          <SheetClose className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <SheetClose className="absolute end-2 top-2 flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <X className="h-4 w-4" aria-hidden="true" />
-            <span className="sr-only">Fermer le menu</span>
+            <span className="sr-only">{layout.closeMenu}</span>
           </SheetClose>
           <SidebarNav onNavigate={() => setDrawerOpen(false)} />
         </SheetContent>

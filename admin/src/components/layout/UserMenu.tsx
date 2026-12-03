@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { logout } from "@/features/auth/api/auth.api";
 import { useSession } from "@/features/session/hooks/useSession";
+import { useCopy } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 interface UserMenuProps {
@@ -24,7 +25,8 @@ interface UserMenuProps {
 /** Menu utilisateur : Profil, Paramètres, Déconnexion. */
 export function UserMenu({ variant, collapsed = false }: UserMenuProps) {
   const { data: session } = useSession();
-  const label = session?.roles[0] ?? "Mon compte";
+  const { layout } = useCopy();
+  const label = session?.roles[0] ?? layout.myAccount;
 
   async function handleLogout() {
     await logout();
@@ -43,16 +45,16 @@ export function UserMenu({ variant, collapsed = false }: UserMenuProps) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         {variant === "topbar" ? (
-          <Button variant="ghost" size="icon" aria-label="Menu utilisateur" title={label}>
+          <Button variant="ghost" size="icon" aria-label={layout.userMenu} title={label}>
             {avatar}
           </Button>
         ) : (
           <button
             type="button"
-            aria-label="Menu utilisateur"
+            aria-label={layout.userMenu}
             title={label}
             className={cn(
-              "flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "flex w-full items-center gap-3 rounded-md p-2 text-start transition-colors hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               collapsed && "justify-center",
             )}
           >
@@ -75,17 +77,17 @@ export function UserMenu({ variant, collapsed = false }: UserMenuProps) {
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href="/profile">
-            <UserRound aria-hidden="true" /> Profil
+            <UserRound aria-hidden="true" /> {layout.profile}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/settings">
-            <Settings aria-hidden="true" /> Paramètres
+            <Settings aria-hidden="true" /> {layout.settings}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem destructive onSelect={() => void handleLogout()}>
-          <LogOut aria-hidden="true" /> Déconnexion
+          <LogOut aria-hidden="true" /> {layout.logout}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

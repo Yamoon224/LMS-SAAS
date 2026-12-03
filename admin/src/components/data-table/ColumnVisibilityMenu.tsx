@@ -12,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useCopy } from "@/lib/i18n/client";
 
 export interface ColumnOption {
   id: string;
@@ -27,18 +28,19 @@ interface ColumnVisibilityMenuProps {
 
 /** Menu « Colonnes » : cases à cocher (clavier : flèches + Espace / Entrée), le menu reste ouvert entre deux bascules. */
 export function ColumnVisibilityMenu({ columns, hidden, onToggle, onReset }: ColumnVisibilityMenuProps) {
+  const t = useCopy().table;
   if (columns.length === 0) return null;
   const visibleCount = columns.filter((column) => !hidden.has(column.id)).length;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" aria-label="Choisir les colonnes affichées">
+        <Button type="button" variant="outline" aria-label={t.chooseColumns}>
           <Columns3 className="h-4 w-4" aria-hidden="true" />
-          Colonnes
+          {t.columns}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="max-h-80 overflow-y-auto">
-        <DropdownMenuLabel>Colonnes affichées</DropdownMenuLabel>
+        <DropdownMenuLabel>{t.displayedColumns}</DropdownMenuLabel>
         {columns.map((column) => {
           const checked = !hidden.has(column.id);
           return (
@@ -55,7 +57,7 @@ export function ColumnVisibilityMenu({ columns, hidden, onToggle, onReset }: Col
           );
         })}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={onReset}>Réinitialiser</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onReset}>{t.reset}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

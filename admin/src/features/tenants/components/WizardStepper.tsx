@@ -27,7 +27,7 @@ export function WizardStepper({ steps, current, onSelect }: { steps: StepperItem
                 disabled={!done}
                 onClick={() => onSelect(index)}
                 aria-current={active ? "step" : undefined}
-                className="flex min-w-0 items-center gap-2 rounded-md text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+                className="flex min-w-0 items-center gap-2 rounded-md text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
               >
                 <span
                   className={cn(

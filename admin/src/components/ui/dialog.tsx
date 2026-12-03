@@ -34,7 +34,7 @@ export function DialogContent({
         {...props}
       >
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[inherit] p-5 sm:p-6">{children}</div>
-        <DialogPrimitive.Close className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-8 sm:w-8">
+        <DialogPrimitive.Close className="absolute end-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-8 sm:w-8">
           <X className="h-4 w-4" />
           <span className="sr-only">Fermer</span>
         </DialogPrimitive.Close>
@@ -48,7 +48,7 @@ export function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLD
   return (
     <div
       className={cn(
-        "sticky -top-5 z-10 -mx-5 -mt-5 mb-4 flex flex-col gap-1 border-b border-border bg-surface px-5 pb-3 pr-14 pt-5 sm:-top-6 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pr-14 sm:pt-6",
+        "sticky -top-5 z-10 -mx-5 -mt-5 mb-4 flex flex-col gap-1 border-b border-border bg-surface px-5 pb-3 pe-14 pt-5 sm:-top-6 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pe-14 sm:pt-6",
         className,
       )}
       {...props}

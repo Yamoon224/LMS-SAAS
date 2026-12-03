@@ -85,7 +85,7 @@ export function Toaster() {
           <div
             key={item.id}
             role={item.kind === "error" ? "alert" : "status"}
-            className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-md border border-border bg-surface p-3 pr-2 text-sm shadow-pop animate-pop-in"
+            className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-md border border-border bg-surface p-3 pe-2 text-sm shadow-pop animate-pop-in"
           >
             <Icon className={cn("mt-0.5 h-4 w-4 shrink-0", TONES[item.kind])} aria-hidden="true" />
             <p className="min-w-0 flex-1 break-words">{item.message}</p>

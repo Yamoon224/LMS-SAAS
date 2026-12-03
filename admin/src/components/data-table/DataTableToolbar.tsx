@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 import { SearchInput } from "@/components/ui/search-input";
+import { useCopy } from "@/lib/i18n/client";
 
 interface DataTableToolbarProps {
   search: string;
@@ -21,11 +22,12 @@ export function DataTableToolbar({
   search,
   onSearchChange,
   debounceMs = 0,
-  placeholder = "Rechercher…",
+  placeholder,
   filters,
   tools,
   toolbarActions,
 }: DataTableToolbarProps) {
+  const t = useCopy().table;
   const inputId = useId();
   const [value, setValue] = useState(search);
   const lastEmitted = useRef(search);
@@ -63,12 +65,12 @@ export function DataTableToolbar({
     <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
       <div role="search" className="w-full md:max-w-md md:flex-1">
         <label htmlFor={inputId} className="sr-only">
-          Rechercher dans la liste
+          {t.searchLabel}
         </label>
         <SearchInput
           id={inputId}
           value={value}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t.searchPlaceholder}
           shortcut
           onValueChange={handleChange}
           onClear={clear}
@@ -78,7 +80,7 @@ export function DataTableToolbar({
       {/* Mobile : filtres et actions partagent une rangée qui se replie ; dès md ils rejoignent la rangée principale. */}
       <div className="flex flex-wrap items-center gap-2 md:contents">
         {filters && <div className="flex flex-wrap items-center gap-2">{filters}</div>}
-        <div className="flex flex-wrap items-center gap-2 md:ml-auto">
+        <div className="flex flex-wrap items-center gap-2 md:ms-auto">
           {tools}
           {toolbarActions}
         </div>

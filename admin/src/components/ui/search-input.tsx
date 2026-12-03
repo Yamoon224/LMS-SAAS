@@ -54,7 +54,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
     return (
       <div className={cn("group relative w-full", containerClassName)}>
         <Search
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-brand"
+          className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-brand"
           aria-hidden="true"
         />
         <input
@@ -71,7 +71,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
             }
           }}
           className={cn(
-            "flex h-11 w-full rounded-md border border-border bg-surface pl-9 pr-11 text-base shadow-sm transition-colors placeholder:text-muted-foreground/80 hover:border-muted-foreground/40 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:text-sm [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
+            "flex h-11 w-full rounded-md border border-border bg-surface ps-9 pe-11 text-base shadow-sm transition-colors placeholder:text-muted-foreground/80 hover:border-muted-foreground/40 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:text-sm [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
             className,
           )}
           {...props}
@@ -81,14 +81,14 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
             type="button"
             onClick={clear}
             aria-label="Effacer la recherche"
-            className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-7 sm:w-7"
+            className="absolute end-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-7 sm:w-7"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         ) : shortcut ? (
           <kbd
             aria-hidden="true"
-            className="pointer-events-none absolute right-2 top-1/2 hidden h-5 -translate-y-1/2 select-none items-center rounded border border-border bg-surface-muted px-1.5 font-mono text-[10px] text-muted-foreground md:inline-flex"
+            className="pointer-events-none absolute end-2 top-1/2 hidden h-5 -translate-y-1/2 select-none items-center rounded border border-border bg-surface-muted px-1.5 font-mono text-[10px] text-muted-foreground md:inline-flex"
           >
             /
           </kbd>

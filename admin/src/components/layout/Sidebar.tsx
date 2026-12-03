@@ -56,7 +56,7 @@ function NavLink({ item, isActive, collapsed, onNavigate }: { item: NavEntry; is
       {collapsed && tip !== null && (
         <span
           role="tooltip"
-          style={{ top: tip, left: 72 }}
+          style={{ top: tip, insetInlineStart: 72 }}
           className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground shadow-md"
         >
           {label}
@@ -89,7 +89,7 @@ export function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
 
       <nav aria-label={copy.nav.main} className={cn("flex-1 overflow-y-auto p-3", collapsed ? "space-y-3" : "space-y-5")}>
         {isLoading && (
-          <div className="space-y-2 px-1" role="status" aria-label="Chargement du menu">
+          <div className="space-y-2 px-1" role="status" aria-label={copy.layout.menuLoading}>
             {Array.from({ length: 5 }, (_, index) => (
               <Skeleton key={index} className="h-9 w-full" />
             ))}
@@ -125,7 +125,7 @@ export function Sidebar({ collapsed, animate = true }: { collapsed: boolean; ani
       id="sidebar"
       data-collapsed={collapsed}
       className={cn(
-        "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-surface lg:flex",
+        "sticky top-0 hidden h-dvh shrink-0 flex-col border-e border-border bg-surface lg:flex",
         animate && "transition-[width] duration-300 ease-in-out",
         collapsed ? "w-[68px]" : "w-64",
       )}

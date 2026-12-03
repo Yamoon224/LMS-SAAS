@@ -48,9 +48,9 @@ export function ChartCard({ title, description, legend, table, children, classNa
           <div className="max-h-64 overflow-auto">
             <table className="table-sm table-striped w-full text-sm">
               <thead>
-                <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                <tr className="border-b border-border text-start text-xs text-muted-foreground">
                   {table.columns.map((column) => (
-                    <th key={column} scope="col" className="py-2 pr-4 font-medium">
+                    <th key={column} scope="col" className="py-2 pe-4 font-medium">
                       {column}
                     </th>
                   ))}
@@ -60,7 +60,7 @@ export function ChartCard({ title, description, legend, table, children, classNa
                 {table.rows.map((row, index) => (
                   <tr key={index} className="border-b border-border last:border-0">
                     {row.map((cell, cellIndex) => (
-                      <td key={cellIndex} className="py-2 pr-4 tabular-nums">
+                      <td key={cellIndex} className="py-2 pe-4 tabular-nums">
                         {cell}
                       </td>
                     ))}

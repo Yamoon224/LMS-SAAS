@@ -4,7 +4,6 @@ import { CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 
 import { useReconciliationOverview, useRefundDuplicate, useReplayWebhook } from "../hooks/useReconciliation";
-import { describeReplayOutcome, formatAge, WEBHOOK_OUTCOME_LABELS } from "../schemas/reconciliation.schema";
 import type { PendingPayment, SuspectedDuplicate, WebhookFailure } from "../schemas/reconciliation.schema";
 
 import { DataTable } from "@/components/data-table";
@@ -17,6 +16,32 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { toast } from "@/components/ui/toast";
 import { useTenants } from "@/features/tenants/hooks/useTenants";
 import { formatDateTime, formatNumber } from "@/lib/format";
+import { useCopy } from "@/lib/i18n/client";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { fmt } from "@/lib/i18n/format";
+
+type T = Dictionary["finance"]["reconciliation"];
+
+/** Âge lisible d'un paiement en attente (minutes, puis heures, puis jours), dans la langue de l'interface. */
+function ageLabel(from: Date, t: T, now: Date = new Date()): string {
+  const minutes = Math.max(0, Math.floor((now.getTime() - from.getTime()) / 60_000));
+  if (minutes < 60) return fmt(t.ageMinutes, { n: minutes });
+  const hours = Math.floor(minutes / 60);
+  return hours < 48 ? fmt(t.ageHours, { n: hours }) : fmt(t.ageDays, { n: Math.floor(hours / 24) });
+}
+
+function outcomeLabel(outcome: string, t: T): string {
+  if (outcome === "ERROR") return t.outcomeError;
+  if (outcome === "UNKNOWN_REFERENCE") return t.outcomeUnknown;
+  return outcome;
+}
+
+function replayMessage(outcome: string, t: T): string {
+  if (outcome === "PROCESSED") return t.replayProcessed;
+  if (outcome === "DUPLICATE") return t.replayDuplicate;
+  if (outcome === "UNKNOWN_REFERENCE") return t.replayUnknown;
+  return t.replayDone;
+}
 
 function Section({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
   return (
@@ -30,24 +55,24 @@ function Section({ title, hint, children }: { title: string; hint: string; child
   );
 }
 
-function pendingColumns(tenantName: (id: string) => string): DataTableColumn<PendingPayment>[] {
+function pendingColumns(tenantName: (id: string) => string, t: T): DataTableColumn<PendingPayment>[] {
   return [
     {
       id: "createdAt",
-      header: "Créé",
+      header: t.created,
       accessor: (payment) => payment.createdAt,
       exportValue: (payment) => formatDateTime(payment.createdAt),
       cell: (payment) => (
         <div className="flex flex-col">
           <span>{formatDateTime(payment.createdAt)}</span>
-          <span className="text-xs text-muted-foreground">il y a {formatAge(payment.createdAt)}</span>
+          <span className="text-xs text-muted-foreground">{fmt(t.ago, { age: ageLabel(payment.createdAt, t) })}</span>
         </div>
       ),
       mobile: "secondary",
     },
     {
       id: "tenant",
-      header: "Entreprise",
+      header: t.tenant,
       accessor: (payment) => tenantName(payment.tenantId),
       exportValue: (payment) => tenantName(payment.tenantId),
       cell: (payment) => tenantName(payment.tenantId),
@@ -55,14 +80,14 @@ function pendingColumns(tenantName: (id: string) => string): DataTableColumn<Pen
     },
     {
       id: "provider",
-      header: "Fournisseur / moyen",
+      header: t.providerMethod,
       accessor: (payment) => `${payment.providerCode} ${payment.method}`,
       exportValue: (payment) => `${payment.providerCode} ${payment.method}`,
       cell: (payment) => `${payment.providerCode} · ${payment.method}`,
     },
     {
       id: "amount",
-      header: "Montant",
+      header: t.amount,
       accessor: (payment) => payment.amount,
       exportValue: (payment) => payment.amount,
       cell: (payment) => `${formatNumber(payment.amount)} ${payment.currency}`,
@@ -70,11 +95,15 @@ function pendingColumns(tenantName: (id: string) => string): DataTableColumn<Pen
   ];
 }
 
-function webhookColumns(onReplay: (failure: WebhookFailure) => void, pendingId: string | null): DataTableColumn<WebhookFailure>[] {
+function webhookColumns(
+  onReplay: (failure: WebhookFailure) => void,
+  pendingId: string | null,
+  t: T,
+): DataTableColumn<WebhookFailure>[] {
   return [
     {
       id: "receivedAt",
-      header: "Reçu",
+      header: t.received,
       accessor: (failure) => failure.receivedAt,
       exportValue: (failure) => formatDateTime(failure.receivedAt),
       cell: (failure) => <span className="text-muted-foreground">{formatDateTime(failure.receivedAt)}</span>,
@@ -82,7 +111,7 @@ function webhookColumns(onReplay: (failure: WebhookFailure) => void, pendingId: 
     },
     {
       id: "provider",
-      header: "Fournisseur",
+      header: t.provider,
       accessor: (failure) => failure.providerCode,
       exportValue: (failure) => failure.providerCode,
       cell: (failure) => failure.providerCode,
@@ -90,22 +119,22 @@ function webhookColumns(onReplay: (failure: WebhookFailure) => void, pendingId: 
     },
     {
       id: "outcome",
-      header: "Issue",
+      header: t.outcome,
       accessor: (failure) => failure.outcome,
-      exportValue: (failure) => WEBHOOK_OUTCOME_LABELS[failure.outcome] ?? failure.outcome,
-      cell: (failure) => WEBHOOK_OUTCOME_LABELS[failure.outcome] ?? failure.outcome,
+      exportValue: (failure) => outcomeLabel(failure.outcome, t),
+      cell: (failure) => outcomeLabel(failure.outcome, t),
     },
     {
       id: "actions",
-      header: "Actions",
+      header: t.actions,
       accessor: () => "",
       cell: (failure) =>
         failure.replayable ? (
           <Button size="sm" variant="outline" disabled={pendingId === failure.id} onClick={() => onReplay(failure)}>
-            Rejouer
+            {t.replay}
           </Button>
         ) : (
-          <span className="text-xs text-muted-foreground">Référence non conservée</span>
+          <span className="text-xs text-muted-foreground">{t.noReference}</span>
         ),
     },
   ];
@@ -114,24 +143,25 @@ function webhookColumns(onReplay: (failure: WebhookFailure) => void, pendingId: 
 function duplicateColumns(
   tenantName: (id: string) => string,
   onRefund: (duplicate: SuspectedDuplicate) => void,
+  t: T,
 ): DataTableColumn<SuspectedDuplicate>[] {
   return [
     {
       id: "createdAt",
-      header: "Doublon payé",
+      header: t.duplicatePaid,
       accessor: (duplicate) => duplicate.createdAt,
       exportValue: (duplicate) => formatDateTime(duplicate.createdAt),
       cell: (duplicate) => (
         <div className="flex flex-col">
           <span>{formatDateTime(duplicate.createdAt)}</span>
-          <span className="text-xs text-muted-foreground">Original : {formatDateTime(duplicate.originalCreatedAt)}</span>
+          <span className="text-xs text-muted-foreground">{fmt(t.original, { date: formatDateTime(duplicate.originalCreatedAt) })}</span>
         </div>
       ),
       mobile: "secondary",
     },
     {
       id: "tenant",
-      header: "Entreprise",
+      header: t.tenant,
       accessor: (duplicate) => tenantName(duplicate.tenantId),
       exportValue: (duplicate) => tenantName(duplicate.tenantId),
       cell: (duplicate) => tenantName(duplicate.tenantId),
@@ -139,18 +169,18 @@ function duplicateColumns(
     },
     {
       id: "amount",
-      header: "Montant",
+      header: t.amount,
       accessor: (duplicate) => duplicate.amount,
       exportValue: (duplicate) => duplicate.amount,
       cell: (duplicate) => `${formatNumber(duplicate.amount)} ${duplicate.currency}`,
     },
     {
       id: "actions",
-      header: "Actions",
+      header: t.actions,
       accessor: () => "",
       cell: (duplicate) => (
         <Button size="sm" onClick={() => onRefund(duplicate)}>
-          Rembourser le doublon
+          {t.refundDuplicate}
         </Button>
       ),
     },
@@ -159,6 +189,7 @@ function duplicateColumns(
 
 /** ADM-27 : paiements en attente anciens, webhooks en échec (rejeu), doublons suspects (remboursement). */
 export function ReconciliationPage() {
+  const t = useCopy().finance.reconciliation;
   const { data, isLoading, isError, error, refetch } = useReconciliationOverview();
   const { data: tenants } = useTenants();
   const replay = useReplayWebhook();
@@ -169,7 +200,7 @@ export function ReconciliationPage() {
   async function replayOne(failure: WebhookFailure) {
     try {
       const result = await replay.mutateAsync(failure.id);
-      toast.success(describeReplayOutcome(result.outcome));
+      toast.success(replayMessage(result.outcome, t));
     } catch {
       // toast d'erreur affiché par le MutationCache
     }
@@ -185,49 +216,49 @@ export function ReconciliationPage() {
     }
   }
 
-  if (isError) return <ErrorBanner title="Impossible de charger le rapprochement." error={error} onRetry={() => void refetch()} />;
+  if (isError) return <ErrorBanner title={t.loadError} error={error} onRetry={() => void refetch()} />;
 
-  const empty = <EmptyState icon={CheckCircle2} message="Rien à rapprocher." />;
+  const empty = <EmptyState icon={CheckCircle2} message={t.empty} />;
   return (
     <div className="flex flex-col gap-6">
       <Section
-        title="Paiements en attente anciens"
-        hint="Sondés toutes les 5 minutes ; expirés (échec « expiré ») après 30 minutes sans confirmation."
+        title={t.pendingTitle}
+        hint={t.pendingHint}
       >
         <DataTable
           data={data?.stalePendingPayments}
-          columns={pendingColumns(tenantName)}
+          columns={pendingColumns(tenantName, t)}
           getRowId={(payment) => payment.id}
           isLoading={isLoading}
-          title="paiements en attente"
+          title={t.pendingTable}
           stateKey="reconciliation-pending"
           emptyState={empty}
         />
       </Section>
       <Section
-        title="Webhooks en échec ou non traités"
-        hint="Rejouer re-vérifie le paiement auprès du fournisseur ; un paiement déjà traité n’est jamais crédité deux fois."
+        title={t.webhooksTitle}
+        hint={t.webhooksHint}
       >
         <DataTable
           data={data?.webhookFailures}
-          columns={webhookColumns((failure) => void replayOne(failure), replay.isPending ? (replay.variables ?? null) : null)}
+          columns={webhookColumns((failure) => void replayOne(failure), replay.isPending ? (replay.variables ?? null) : null, t)}
           getRowId={(failure) => failure.id}
           isLoading={isLoading}
-          title="webhooks en échec"
+          title={t.webhooksTable}
           stateKey="reconciliation-webhooks"
           emptyState={empty}
         />
       </Section>
       <Section
-        title="Paiements en double suspects"
-        hint="Même entreprise, apprenant, formation et montant à moins de 10 minutes d’écart. Le premier paiement est conservé."
+        title={t.duplicatesTitle}
+        hint={t.duplicatesHint}
       >
         <DataTable
           data={data?.suspectedDuplicates}
-          columns={duplicateColumns(tenantName, setRefunding)}
+          columns={duplicateColumns(tenantName, setRefunding, t)}
           getRowId={(duplicate) => duplicate.paymentId}
           isLoading={isLoading}
-          title="doublons suspects"
+          title={t.duplicatesTable}
           stateKey="reconciliation-duplicates"
           emptyState={empty}
         />
@@ -235,13 +266,13 @@ export function ReconciliationPage() {
       <ConfirmDialog
         open={refunding !== null}
         onOpenChange={(open) => !open && setRefunding(null)}
-        title="Rembourser le doublon"
+        title={t.confirmTitle}
         description={
           refunding
-            ? `Rembourser intégralement ${formatNumber(refunding.amount)} ${refunding.currency} via le fournisseur d’origine. Le premier paiement est conservé. Cette action est irréversible.`
+            ? fmt(t.confirmText, { amount: `${formatNumber(refunding.amount)} ${refunding.currency}` })
             : ""
         }
-        confirmLabel="Rembourser"
+        confirmLabel={t.confirmLabel}
         isPending={refund.isPending}
         onConfirm={() => void confirmRefund()}
       />

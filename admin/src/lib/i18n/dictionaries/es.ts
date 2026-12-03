@@ -1,15 +1,17 @@
+import { commonCopy } from "../sections/common";
+import { dashboardCopy } from "../sections/dashboard";
+import { financeCopy } from "../sections/finance";
+import { layoutCopy } from "../sections/layout";
+import { tableCopy } from "../sections/table";
+
 import type { Dictionary } from "./fr";
 
 export const es: Dictionary = {
-  common: {
-    loading: "Cargando…",
-    error: "Se ha producido un error",
-  },
-  dashboard: {
-    title: "Panel de control global",
-    tenantsSectionTitle: "Empresas",
-    shortcuts: "Accesos rápidos",
-  },
+  common: commonCopy.es,
+  dashboard: dashboardCopy.es,
+  layout: layoutCopy.es,
+  table: tableCopy.es,
+  finance: financeCopy.es,
   language: {
     label: "Idioma",
   },
@@ -38,12 +40,14 @@ export const es: Dictionary = {
       "offline-sales": "Ventas fuera de la plataforma",
       "finance-settings": "Ajustes financieros",
       reconciliation: "Conciliación",
+      compliance: "Cumplimiento",
       courses: "Cursos",
       learners: "Alumnos",
       certificates: "Certificados",
       transactions: "Transacciones",
       analytics: "Analítica",
       "ai-consumption": "Consumo de IA",
+      "ai-settings": "Generación con IA",
       health: "Estado técnico",
       "audit-log": "Registro de auditoría",
     },

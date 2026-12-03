@@ -10,6 +10,9 @@ import type { DataTableColumn, ExportFormat } from "./types";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
+import { useCopy } from "@/lib/i18n/client";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { fmt } from "@/lib/i18n/format";
 
 export interface ExportSource<T> {
   rows: T[];
@@ -28,11 +31,15 @@ interface ExportMenuProps<T> {
   disabled?: boolean;
 }
 
-const FORMAT_ITEMS: Record<ExportFormat, { label: string; icon: typeof FileText }> = {
-  csv: { label: "CSV (Excel, séparateur ;)", icon: FileText },
-  xlsx: { label: "Excel (.xlsx)", icon: FileSpreadsheet },
-  pdf: { label: "PDF (impression)", icon: Printer },
+const FORMAT_ICONS: Record<ExportFormat, typeof FileText> = {
+  csv: FileText,
+  xlsx: FileSpreadsheet,
+  pdf: Printer,
 };
+
+function formatLabel(t: Dictionary["table"], format: ExportFormat): string {
+  return t[format];
+}
 
 function downloadBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
@@ -98,6 +105,7 @@ function exportPdf(table: ExportTable, title: string | undefined, search: string
 /** Menu « Exporter » : CSV, XLSX, PDF. Exporte toutes les lignes filtrées, colonnes visibles uniquement. */
 export function ExportMenu<T>({ formats, title, search, columns, getSource, disabled }: ExportMenuProps<T>) {
   const [busy, setBusy] = useState(false);
+  const t = useCopy().table;
   if (formats.length === 0) return null;
 
   async function run(format: ExportFormat) {
@@ -105,15 +113,15 @@ export function ExportMenu<T>({ formats, title, search, columns, getSource, disa
     try {
       const source = await getSource();
       const table = buildExportRows(source.rows, columns);
-      const capNotice = source.capped ? `Export limité aux ${source.rows.length} premières lignes.` : undefined;
+      const capNotice = source.capped ? fmt(t.exportCapped, { count: source.rows.length }) : undefined;
       if (format === "csv") exportCsv(table, title);
       else if (format === "xlsx") await exportXlsx(table, title);
       else exportPdf(table, title, search, capNotice);
       const count = table.rows.length;
-      toast.success(`Export prêt (${count} ${count > 1 ? "lignes" : "ligne"})`);
-      if (capNotice) toast.info(`${capNotice} Affinez les filtres pour exporter le reste.`);
+      toast.success(fmt(count > 1 ? t.exportReadyMany : t.exportReadyOne, { count }));
+      if (capNotice) toast.info(`${capNotice} ${t.exportCappedHint}`);
     } catch (error) {
-      toast.error(error, "L’export a échoué.");
+      toast.error(error, t.exportFailed);
     } finally {
       setBusy(false);
     }
@@ -124,15 +132,15 @@ export function ExportMenu<T>({ formats, title, search, columns, getSource, disa
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="outline" disabled={disabled || busy} aria-busy={busy}>
           <Download className="h-4 w-4" aria-hidden="true" />
-          {busy ? "Export…" : "Exporter"}
+          {busy ? t.exporting : t.export}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         {formats.map((format) => {
-          const { label, icon: Icon } = FORMAT_ITEMS[format];
+          const Icon = FORMAT_ICONS[format];
           return (
             <DropdownMenuItem key={format} onSelect={() => void run(format)}>
-              <Icon /> {label}
+              <Icon /> {formatLabel(t, format)}
             </DropdownMenuItem>
           );
         })}

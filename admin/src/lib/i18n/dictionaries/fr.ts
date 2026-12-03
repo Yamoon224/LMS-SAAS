@@ -1,17 +1,19 @@
+import { commonCopy } from "../sections/common";
+import { dashboardCopy } from "../sections/dashboard";
+import { financeCopy } from "../sections/finance";
+import { layoutCopy } from "../sections/layout";
+import { tableCopy } from "../sections/table";
+
 /**
  * Dictionnaire de référence (français) de l'interface Admin. Les autres langues doivent avoir exactement les mêmes
  * clés (vérifié par dictionaries.test.ts). Les clés `common.*` et `dashboard.*` reprennent celles de l'ancien gabarit.
  */
 export const fr = {
-  common: {
-    loading: "Chargement…",
-    error: "Une erreur est survenue",
-  },
-  dashboard: {
-    title: "Tableau de bord global",
-    tenantsSectionTitle: "Entreprises",
-    shortcuts: "Accès rapides",
-  },
+  common: commonCopy.fr,
+  dashboard: dashboardCopy.fr,
+  layout: layoutCopy.fr,
+  table: tableCopy.fr,
+  finance: financeCopy.fr,
   language: {
     label: "Langue",
   },
@@ -41,12 +43,14 @@ export const fr = {
       "offline-sales": "Ventes hors plateforme",
       "finance-settings": "Paramètres financiers",
       reconciliation: "Rapprochement",
+      compliance: "Conformité",
       courses: "Formations",
       learners: "Apprenants",
       certificates: "Certificats",
       transactions: "Transactions",
       analytics: "Analytique",
       "ai-consumption": "Consommation IA",
+      "ai-settings": "Génération IA",
       health: "Santé technique",
       "audit-log": "Journal d'audit",
     },

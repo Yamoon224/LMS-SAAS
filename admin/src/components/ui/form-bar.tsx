@@ -29,7 +29,7 @@ export function Field({ id, label, error, hint, required, children, className }:
     <div className={cn("flex flex-col gap-1.5", className)}>
       <label htmlFor={id} className="text-sm font-medium leading-none">
         {label}
-        {required && <span className="ml-0.5 text-danger" aria-hidden="true">*</span>}
+        {required && <span className="ms-0.5 text-danger" aria-hidden="true">*</span>}
       </label>
       {children}
       {hint && !error && (

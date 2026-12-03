@@ -20,11 +20,13 @@ import { TableSkeleton } from "@/components/feedback/TableSkeleton";
 import { Button } from "@/components/ui/button";
 import { MobileCard, MobileCardList } from "@/components/ui/mobile-card-list";
 import { formatNumber } from "@/lib/format";
+import { useCopy } from "@/lib/i18n/client";
+import { fmt } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_PAGE_SIZES = [10, 25, 50, 100];
 const DEFAULT_EXPORTS = ["csv", "xlsx", "pdf"] as const;
-const ALIGN = { left: "text-left", right: "text-right", center: "text-center" } as const;
+const ALIGN = { left: "text-start", right: "text-end", center: "text-center" } as const;
 const NO_COLUMNS: string[] = [];
 
 /** Classes de bascule tableau (≥ breakpoint) / cartes (en dessous), écrites en entier pour Tailwind. */
@@ -145,12 +147,13 @@ function useTableModel<T>(props: DataTableProps<T>) {
 export function DataTable<T>(props: DataTableProps<T>) {
   const { columns, isLoading, error, server, exports = [...DEFAULT_EXPORTS] } = props;
   const model = useTableModel(props);
+  const t = useCopy().table;
   const { state, total } = model;
 
   if (error && isForbidden(error)) return <AccessDenied />;
 
   const ready = !isLoading && !error;
-  const countLabel = `${formatNumber(total)} ${total > 1 ? "résultats" : "résultat"}`;
+  const countLabel = fmt(total > 1 ? t.countMany : t.countOne, { count: formatNumber(total) });
 
   return (
     <div className="flex flex-col gap-4">
@@ -181,7 +184,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
         }
       />
       <p className="sr-only" aria-live="polite" role="status">
-        {ready ? (total === 0 ? "Aucun résultat" : countLabel) : ""}
+        {ready ? (total === 0 ? t.noResult : countLabel) : ""}
       </p>
       <ResultsView {...props} model={model} ready={ready} />
     </div>
@@ -191,9 +194,10 @@ export function DataTable<T>(props: DataTableProps<T>) {
 /** Corps : squelette, erreur, état vide, ou table (≥ breakpoint) + cartes (mobile) + pagination. */
 function ResultsView<T>(props: DataTableProps<T> & { model: ReturnType<typeof useTableModel<T>>; ready: boolean }) {
   const { model, ready, server, breakpoint = "md", pageSizeOptions = DEFAULT_PAGE_SIZES } = props;
+  const t = useCopy().table;
   if (props.isLoading) return <TableSkeleton rows={5} />;
   if (!ready) {
-    return <ErrorBanner title={props.errorTitle ?? "Impossible de charger la liste."} error={props.error} onRetry={props.onRetry} />;
+    return <ErrorBanner title={props.errorTitle ?? t.loadError} error={props.error} onRetry={props.onRetry} />;
   }
   if (model.total === 0) {
     return (
@@ -248,14 +252,15 @@ function EmptyResults({
   emptyState: React.ReactNode;
   onClear: () => void;
 }) {
-  if (!searching) return <>{emptyState ?? <EmptyState icon={Inbox} message="Aucun élément pour le moment." />}</>;
+  const t = useCopy().table;
+  if (!searching) return <>{emptyState ?? <EmptyState icon={Inbox} message={t.empty} />}</>;
   return (
     <EmptyState
       icon={SearchX}
-      message={`Aucun résultat pour « ${query.trim()} ».`}
+      message={fmt(t.noResultFor, { query: query.trim() })}
       action={
         <Button type="button" variant="outline" size="sm" onClick={onClear}>
-          Effacer la recherche
+          {t.clearSearch}
         </Button>
       }
     />
@@ -296,7 +301,7 @@ function DataTableGrid<T>({ columns, rows, getRowId, rowActions, onRowClick, sor
                   className={cn(
                     "sticky top-0 z-10 h-8 whitespace-nowrap border-b border-border bg-brand px-3 align-middle text-xs font-semibold uppercase tracking-wide text-brand-foreground",
                     ALIGN[column.align ?? "left"],
-                    index === 0 && "left-0 z-20",
+                    index === 0 && "start-0 z-20",
                     column.className,
                   )}
                 >
@@ -319,7 +324,7 @@ function DataTableGrid<T>({ columns, rows, getRowId, rowActions, onRowClick, sor
               );
             })}
             {rowActions && (
-              <th scope="col" className="sticky top-0 z-10 h-8 w-12 border-b border-border bg-brand px-3 text-right text-brand-foreground">
+              <th scope="col" className="sticky top-0 z-10 h-8 w-12 border-b border-border bg-brand px-3 text-end text-brand-foreground">
                 <span className="sr-only">Actions</span>
               </th>
             )}
@@ -348,14 +353,14 @@ function DataTableGrid<T>({ columns, rows, getRowId, rowActions, onRowClick, sor
                   className={cn(
                     "px-3 py-1.5 align-middle",
                     ALIGN[column.align ?? "left"],
-                    index === 0 && "sticky left-0 z-[1] bg-surface group-hover:bg-accent",
+                    index === 0 && "sticky start-0 z-[1] bg-surface group-hover:bg-accent",
                     column.className,
                   )}
                 >
                   {column.cell(row)}
                 </td>
               ))}
-              {rowActions && <td className="px-3 py-1.5 text-right align-middle">{rowActions(row)}</td>}
+              {rowActions && <td className="px-3 py-1.5 text-end align-middle">{rowActions(row)}</td>}
             </tr>
           ))}
         </tbody>

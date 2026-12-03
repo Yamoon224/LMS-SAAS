@@ -111,7 +111,7 @@ export function DesignFormSections({ form }: { form: Form }) {
         {TABS.map((tab) => (
           <TabsTrigger key={tab.id} value={tab.id}>
             {tab.label}
-            {hasError(tab.id) && <span aria-label="erreur" className="ml-1.5 h-2 w-2 rounded-full bg-danger" />}
+            {hasError(tab.id) && <span aria-label="erreur" className="ms-1.5 h-2 w-2 rounded-full bg-danger" />}
           </TabsTrigger>
         ))}
       </TabsList>

@@ -22,7 +22,7 @@ export function SheetContent({
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-slate-950/50 animate-fade-in" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-72 flex-col border-r border-border bg-surface shadow-pop animate-slide-in-left focus:outline-none",
+          "fixed inset-y-0 start-0 z-50 flex w-[85vw] max-w-72 flex-col border-e border-border bg-surface shadow-pop animate-slide-in-left focus:outline-none",
           className,
         )}
         {...props}

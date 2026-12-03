@@ -18,6 +18,8 @@ import type { PlatformDashboard } from "../schemas/analytics.schema";
 
 import { StatCard } from "@/components/ui/stat-card";
 import { cardSpans } from "@/lib/card-grid";
+import { useCopy } from "@/lib/i18n/client";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 
 const number = new Intl.NumberFormat("fr-FR");
@@ -37,46 +39,47 @@ export interface KpiCard {
 }
 
 type Data = PlatformDashboard | undefined;
+type Kpi = Dictionary["dashboard"]["kpi"];
 
 /** Indicateurs calculés sur la période demandée (mois, année ou plage choisie). */
-export function periodCards(data: Data): KpiCard[] {
+export function periodCards(data: Data, t: Kpi): KpiCard[] {
   return [
-    { key: "new-tenants", label: "Nouvelles entreprises", value: data && number.format(data.newTenantsCount), icon: Sparkles },
-    { key: "commission", label: "Commission plateforme", value: data && amount(data.platformCommissionRevenue, data.currency), icon: UserCheck },
-    { key: "credits", label: "Revenus crédits IA", value: data && amount(data.creditRevenue, data.currency), hint: "Packs vendus", icon: Bot },
-    { key: "certificates", label: "Certificats délivrés", value: data && number.format(data.certificatesIssuedCount), icon: Award },
-    { key: "churn", label: "Taux de résiliation (churn)", value: data && `${data.churnRatePercent}%`, icon: Percent },
+    { key: "new-tenants", label: t.newTenants, value: data && number.format(data.newTenantsCount), icon: Sparkles },
+    { key: "commission", label: t.commission, value: data && amount(data.platformCommissionRevenue, data.currency), icon: UserCheck },
+    { key: "credits", label: t.credits, value: data && amount(data.creditRevenue, data.currency), hint: t.creditsHint, icon: Bot },
+    { key: "certificates", label: t.certificates, value: data && number.format(data.certificatesIssuedCount), icon: Award },
+    { key: "churn", label: t.churn, value: data && `${data.churnRatePercent}%`, icon: Percent },
   ];
 }
 
-export const mrrCard = (data: Data): KpiCard => ({
+export const mrrCard = (data: Data, t: Kpi): KpiCard => ({
   key: "mrr",
-  label: "Revenu récurrent mensuel (MRR)",
+  label: t.mrr,
   value: data && amount(data.monthlyRecurringRevenue, data.currency),
   icon: TrendingUp,
 });
 
-export const arrCard = (data: Data): KpiCard => ({
+export const arrCard = (data: Data, t: Kpi): KpiCard => ({
   key: "arr",
-  label: "Revenu annuel récurrent (ARR)",
+  label: t.arr,
   value: data && amount(data.annualRecurringRevenue, data.currency),
-  hint: "Approximation : MRR × 12",
+  hint: t.arrHint,
   icon: CalendarRange,
 });
 
 /** Photographie à l'instant T : indépendante de la période choisie. */
-export function currentCards(data: Data): KpiCard[] {
+export function currentCards(data: Data, t: Kpi): KpiCard[] {
   return [
     {
       key: "active-tenants",
-      label: "Entreprises actives",
+      label: t.activeTenants,
       value: data && number.format(data.activeTenantsCount),
       icon: Building2,
     },
-    { key: "trialing", label: "Entreprises en essai", value: data && number.format(data.trialingTenantsCount), icon: Hourglass },
-    { key: "suspended", label: "Entreprises suspendues", value: data && number.format(data.suspendedTenantsCount), icon: CirclePause },
-    { key: "learners", label: "Apprenants au total", value: data && number.format(data.totalLearnersCount), icon: Users },
-    { key: "courses", label: "Formations au total", value: data && number.format(data.totalCoursesCount), icon: BookOpen },
+    { key: "trialing", label: t.trialing, value: data && number.format(data.trialingTenantsCount), icon: Hourglass },
+    { key: "suspended", label: t.suspended, value: data && number.format(data.suspendedTenantsCount), icon: CirclePause },
+    { key: "learners", label: t.learners, value: data && number.format(data.totalLearnersCount), icon: Users },
+    { key: "courses", label: t.courses, value: data && number.format(data.totalCoursesCount), icon: BookOpen },
   ];
 }
 
@@ -100,7 +103,7 @@ export function KpiGroup({ title, qualifier, cards, isLoading }: { title: string
     <section aria-label={qualifier ? `${title} ${qualifier}` : title} className="flex flex-col gap-3">
       <h3 className="text-base font-semibold">
         {title}
-        {qualifier && <span className="ml-2 font-normal text-muted-foreground">· {qualifier}</span>}
+        {qualifier && <span className="ms-2 font-normal text-muted-foreground">· {qualifier}</span>}
       </h3>
       <KpiCards cards={cards} isLoading={isLoading} />
     </section>
@@ -109,11 +112,12 @@ export function KpiGroup({ title, qualifier, cards, isLoading }: { title: string
 
 /** Page Analytique : trois groupes (état actuel, période choisie, revenus récurrents), sans ligne incomplète. */
 export function PlatformKpiGrid({ data, isLoading }: { data?: PlatformDashboard; isLoading?: boolean }) {
+  const { kpi } = useCopy().dashboard;
   return (
     <div className="flex flex-col gap-6">
-      <KpiGroup title="État actuel" cards={currentCards(data)} isLoading={isLoading} />
-      <KpiGroup title="Sur la période" cards={periodCards(data)} isLoading={isLoading} />
-      <KpiGroup title="Revenus récurrents" cards={[mrrCard(data), arrCard(data)]} isLoading={isLoading} />
+      <KpiGroup title={kpi.current} cards={currentCards(data, kpi)} isLoading={isLoading} />
+      <KpiGroup title={kpi.period} cards={periodCards(data, kpi)} isLoading={isLoading} />
+      <KpiGroup title={kpi.recurring} cards={[mrrCard(data, kpi), arrCard(data, kpi)]} isLoading={isLoading} />
     </div>
   );
 }

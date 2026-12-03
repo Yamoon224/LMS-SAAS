@@ -42,7 +42,7 @@ export function TotpSetupPanel({ setup, onConfirm, onCancel }: TotpSetupPanelPro
 
   return (
     <form onSubmit={handleSubmit(submit)} className="flex flex-col gap-4" noValidate>
-      <ol className="text-muted-foreground list-decimal space-y-1 pl-5 text-sm">
+      <ol className="text-muted-foreground list-decimal space-y-1 ps-5 text-sm">
         <li>
           Ouvrez une application d’authentification (Google Authenticator, Microsoft Authenticator,
           Authy…).
