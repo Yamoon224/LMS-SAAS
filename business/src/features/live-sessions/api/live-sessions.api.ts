@@ -21,7 +21,7 @@ export interface ScheduleLiveSessionResponse {
   status: string;
 }
 
-/** POST /business/live-sessions/courses/:courseId - crée l'événement Google Meet et invite les inscrits (ENT-52/ENT-53). */
+/** POST /business/live-sessions/courses/:courseId - crée la salle de visioconférence et invite les inscrits (ENT-52/ENT-53). */
 export async function scheduleLiveSession(
   courseId: string,
   values: ScheduleLiveSessionValues,

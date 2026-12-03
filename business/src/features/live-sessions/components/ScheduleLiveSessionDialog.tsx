@@ -37,7 +37,7 @@ function defaultTimezone(): string {
   }
 }
 
-/** Planification d'une session live Google Meet (ENT-52/ENT-53), éventuellement rattachée à un module. */
+/** Planification d'une session live en visioconférence (ENT-52/ENT-53), éventuellement rattachée à un module. */
 export function ScheduleLiveSessionDialog({ courseId, onSchedule }: ScheduleLiveSessionDialogProps) {
   const [open, setOpen] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);

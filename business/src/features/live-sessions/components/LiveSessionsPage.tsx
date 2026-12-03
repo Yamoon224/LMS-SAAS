@@ -255,7 +255,7 @@ export function LiveSessionsPage() {
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <PageHeader
         title="Sessions live"
-        description="Planifiez des sessions Google Meet pour vos formations."
+        description="Planifiez des sessions en visioconférence pour vos formations."
       />
 
       <GoogleCalendarCard />

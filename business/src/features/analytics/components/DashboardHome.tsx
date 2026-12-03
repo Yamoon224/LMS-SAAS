@@ -25,7 +25,7 @@ const QUICK_LINKS = [
   {
     href: "/live-sessions",
     title: "Planifier une session live",
-    description: "Programmez un Google Meet pour vos apprenants.",
+    description: "Programmez une session en visioconférence pour vos apprenants.",
     icon: Radio,
     permission: "live-sessions.manage",
   },
