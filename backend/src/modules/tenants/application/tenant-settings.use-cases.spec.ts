@@ -50,7 +50,7 @@ function setup() {
     payout: new UpdatePayoutAccountUseCase(repository, users, events),
     adminGet: new GetTenantPayoutAccountUseCase(repository),
     adminVerify: new VerifyTenantPayoutAccountUseCase(repository, events),
-    facade: new TenantsFacade(repository as never),
+    facade: new TenantsFacade(repository as never, {} as never, {} as never),
   };
 }
 
@@ -65,7 +65,12 @@ describe("paramètres de l'entreprise (ENT-08/12)", () => {
       primaryColor: "#1d4ed8",
     });
     expect(view.displayName).toBe("Acme Formation");
-    expect(view.branding).toEqual({ logoUrl: "https://cdn.acme.com/logo.png", primaryColor: "#1D4ED8", secondaryColor: null });
+    expect(view.branding).toEqual({
+      logoUrl: "https://cdn.acme.com/logo.png",
+      bannerUrl: null,
+      primaryColor: "#1D4ED8",
+      secondaryColor: null,
+    });
     const stored = ctx.db.get("t1")?.branding as Record<string, unknown>;
     expect(stored.logo).toBeUndefined();
     expect(stored.extra).toBe("keep");
@@ -73,6 +78,25 @@ describe("paramètres de l'entreprise (ENT-08/12)", () => {
     expect(name).toBe("tenant.settings-changed");
     expect(event?.changedFields).toEqual(expect.arrayContaining(["displayName", "logoUrl", "primaryColor"]));
     expect(JSON.stringify(event)).not.toContain("cdn.acme.com");
+  });
+
+  it("bannière : enregistrée, conservée si le champ est absent, retirée avec null, http refusé", async () => {
+    const ctx = setup();
+    const withBanner = await ctx.update.updateBranding("t1", "u1", {
+      displayName: "Acme",
+      bannerUrl: "https://cdn.acme.com/banniere.jpg",
+    });
+    expect(withBanner.branding.bannerUrl).toBe("https://cdn.acme.com/banniere.jpg");
+
+    const kept = await ctx.update.updateBranding("t1", "u1", { displayName: "Acme 2" });
+    expect(kept.branding.bannerUrl).toBe("https://cdn.acme.com/banniere.jpg");
+
+    const removed = await ctx.update.updateBranding("t1", "u1", { displayName: "Acme 2", bannerUrl: null });
+    expect(removed.branding.bannerUrl).toBeNull();
+
+    await expect(
+      ctx.update.updateBranding("t1", "u1", { displayName: "Acme", bannerUrl: "http://x.com/b.jpg" }),
+    ).rejects.toMatchObject({ code: "PARAMETRES_INVALIDES" });
   });
 
   it.each([
@@ -216,7 +240,7 @@ describe("profil public (ENT-12) : liste blanche", () => {
       id: "t1", name: "Acme", slug: "acme", status: TenantStatus.ACTIVE, statusReason: null, country: "CI", currency: "XOF",
       defaultLocale: "fr", createdAt: new Date(), offlinePaymentEnabled: enabled, offlinePaymentInstructions: instructions,
     });
-    const facade = new TenantsFacade({ findById: async () => tenant } as never);
+    const facade = new TenantsFacade({ findById: async () => tenant } as never, {} as never, {} as never);
     return facade.getPublicProfile("t1");
   }
 

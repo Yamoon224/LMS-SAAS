@@ -20,6 +20,7 @@ import { ListLedgerUseCase } from "./application/list-ledger.use-case";
 import { ListTranslationJobsUseCase } from "./application/list-translation-jobs.use-case";
 import { PurchaseCreditPackUseCase } from "./application/purchase-credit-pack.use-case";
 import { RunTranslationUseCase } from "./application/run-translation.use-case";
+import { RefundCreditsUseCase, SpendCreditsUseCase } from "./application/spend-credits.use-cases";
 import { CREDIT_WALLET_REPOSITORY } from "./domain/credit-wallet.repository.port";
 import { TRANSLATION_JOB_REPOSITORY } from "./domain/translation-job.repository.port";
 import { TRANSLATION_PROVIDER } from "./domain/translation-provider.port";
@@ -41,6 +42,8 @@ import { BusinessAiTranslationController } from "./presentation/business-ai-tran
     CreditWalletOnPaymentSucceededListener,
     GrantPlanCreditsOnSubscriptionActivatedListener,
     GetWalletBalanceUseCase,
+    SpendCreditsUseCase,
+    RefundCreditsUseCase,
     ListLedgerUseCase,
     ListTranslationJobsUseCase,
     AiTranslationFacade,

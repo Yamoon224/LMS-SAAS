@@ -548,6 +548,7 @@ export const es: Copy = {
     offlineHint: "Pagado directamente al organismo y validado por este.",
     openCourse: "Abrir el curso",
     askRefund: "Solicitar un reembolso",
+    invoice: "Factura",
     status: {
       PENDING: "Pago pendiente",
       SUCCEEDED: "Pagado",

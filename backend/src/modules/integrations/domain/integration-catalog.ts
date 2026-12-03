@@ -8,8 +8,10 @@ import { DomainError } from "@shared/errors";
 export const INTEGRATION_PROVIDERS = [
   "AI_TRANSLATION",
   "AI_CONTENT",
+  "AI_IMAGE",
   "EMAIL_SMTP",
   "SMS_GATEWAY",
+  "WHATSAPP",
   "GOOGLE_CALENDAR",
 ] as const;
 export type IntegrationProvider = (typeof INTEGRATION_PROVIDERS)[number];
@@ -91,6 +93,40 @@ export const CATALOG: readonly ProviderDefinition[] = [
         required: false,
         envVar: "AI_CONTENT_MODEL",
         defaultValue: "anthropic/claude-haiku-5.5",
+      },
+    ],
+  },
+  {
+    provider: "AI_IMAGE",
+    label: "IA de génération d'images (couvertures)",
+    description:
+      "Modèle d'images (OpenRouter via chat/completions avec sortie image, ou API compatible OpenAI /images/generations) qui crée les images de couverture des formations. Sans clé API, la fonction est désactivée et masquée.",
+    fields: [
+      {
+        key: "apiUrl",
+        label: "URL de l'API",
+        kind: "url",
+        secret: false,
+        required: true,
+        envVar: "AI_IMAGE_API_URL",
+        defaultValue: "https://openrouter.ai/api/v1/chat/completions",
+      },
+      {
+        key: "apiKey",
+        label: "Clé API",
+        kind: "text",
+        secret: true,
+        required: true,
+        envVar: "AI_IMAGE_API_KEY",
+      },
+      {
+        key: "model",
+        label: "Modèle",
+        kind: "text",
+        secret: false,
+        required: false,
+        envVar: "AI_IMAGE_MODEL",
+        defaultValue: "google/gemini-2.5-flash-image",
       },
     ],
   },
@@ -184,10 +220,42 @@ export const CATALOG: readonly ProviderDefinition[] = [
     ],
   },
   {
+    provider: "WHATSAPP",
+    label: "Passerelle WhatsApp",
+    description:
+      "Passerelle HTTP d'envoi de messages WhatsApp (rappels de sessions live, ENT-56). Sans URL ni clé, les rappels WhatsApp sont désactivés.",
+    fields: [
+      {
+        key: "apiUrl",
+        label: "URL de l'API",
+        kind: "url",
+        secret: false,
+        required: true,
+        envVar: "WHATSAPP_API_URL",
+      },
+      {
+        key: "apiKey",
+        label: "Clé API",
+        kind: "text",
+        secret: true,
+        required: true,
+        envVar: "WHATSAPP_API_KEY",
+      },
+      {
+        key: "senderId",
+        label: "Numéro ou identifiant d'expéditeur",
+        kind: "text",
+        secret: false,
+        required: false,
+        envVar: "WHATSAPP_SENDER_ID",
+      },
+    ],
+  },
+  {
     provider: "GOOGLE_CALENDAR",
     label: "Google Calendar / Meet",
     description:
-      "Compte de service Google qui crée les événements et les liens Meet des sessions en direct.",
+      "Crée les événements et les liens Meet des sessions en direct : dans le calendrier Google de l'entreprise quand elle l'a connecté (OAuth 2.0, identifiants ci-dessous), sinon avec le compte de service de la plateforme.",
     fields: [
       {
         key: "serviceAccountEmail",
@@ -213,6 +281,30 @@ export const CATALOG: readonly ProviderDefinition[] = [
         required: false,
         envVar: "GOOGLE_CALENDAR_ID",
         defaultValue: "primary",
+      },
+      {
+        key: "oauthClientId",
+        label: "Identifiant client OAuth 2.0 (connexion par entreprise)",
+        kind: "text",
+        secret: false,
+        required: false,
+        envVar: "GOOGLE_OAUTH_CLIENT_ID",
+      },
+      {
+        key: "oauthClientSecret",
+        label: "Secret client OAuth 2.0 (connexion par entreprise)",
+        kind: "text",
+        secret: true,
+        required: false,
+        envVar: "GOOGLE_OAUTH_CLIENT_SECRET",
+      },
+      {
+        key: "oauthRedirectUri",
+        label: "URI de redirection OAuth 2.0 (connexion par entreprise)",
+        kind: "url",
+        secret: false,
+        required: false,
+        envVar: "GOOGLE_OAUTH_REDIRECT_URI",
       },
     ],
   },

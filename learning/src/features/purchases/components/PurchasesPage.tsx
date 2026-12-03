@@ -1,10 +1,11 @@
 "use client";
 
-import { Receipt } from "lucide-react";
+import { Download, Receipt } from "lucide-react";
 import Link from "next/link";
 
-import { usePurchases } from "../hooks/usePurchases";
-import type { Purchase } from "../schemas/purchase.schema";
+import { invoicePdfUrl } from "../api/purchases.api";
+import { useMyInvoices, usePurchases } from "../hooks/usePurchases";
+import type { Purchase, SaleInvoice } from "../schemas/purchase.schema";
 
 import { EmptyState, ErrorState } from "@/components/feedback/states";
 import { Badge } from "@/components/ui/badge";
@@ -25,40 +26,64 @@ const STATUS_VARIANTS: Record<NonNullable<Purchase["status"]>, BadgeProps["varia
 
 function methodLabel(copy: Copy, method: string | null): string | null {
   if (!method) return null;
-  return copy.purchases.methods[method as keyof typeof copy.purchases.methods] ?? copy.purchases.methods.OTHER;
+  return (
+    copy.purchases.methods[method as keyof typeof copy.purchases.methods] ??
+    copy.purchases.methods.OTHER
+  );
 }
 
 function PurchaseStatus({ purchase }: { purchase: Purchase }) {
   const copy = useCopy();
   if (purchase.kind === "OFFLINE") return <Badge variant="info">{copy.purchases.offline}</Badge>;
   return purchase.status ? (
-    <Badge variant={STATUS_VARIANTS[purchase.status]}>{copy.purchases.status[purchase.status]}</Badge>
+    <Badge variant={STATUS_VARIANTS[purchase.status]}>
+      {copy.purchases.status[purchase.status]}
+    </Badge>
   ) : null;
 }
 
-function PurchaseRow({ purchase }: { purchase: Purchase }) {
+function PurchaseRow({ purchase, invoice }: { purchase: Purchase; invoice?: SaleInvoice }) {
   const copy = useCopy();
   const locale = useLocale();
   const method = methodLabel(copy, purchase.method);
   // Le formulaire de demande vit sur la page de la formation (même parcours que le suivi de la demande).
-  const canAskRefund = purchase.kind === "ONLINE" && purchase.status === "SUCCEEDED" && purchase.refundStatus === null;
+  const canAskRefund =
+    purchase.kind === "ONLINE" && purchase.status === "SUCCEEDED" && purchase.refundStatus === null;
 
   return (
-    <li className="flex flex-col gap-3 rounded-md border border-line bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
+    <li className="border-line bg-card shadow-card flex flex-col gap-3 rounded-md border p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <p className="truncate font-semibold">{purchase.courseTitle}</p>
-        <p className="mt-1 text-sm text-subtle">
+        <p className="text-subtle mt-1 text-sm">
           {formatDate(purchase.purchasedAt, locale)}
           {method ? ` · ${method}` : ""}
         </p>
-        {purchase.kind === "OFFLINE" && <p className="mt-1 text-xs text-subtle">{copy.purchases.offlineHint}</p>}
+        {purchase.kind === "OFFLINE" && (
+          <p className="text-subtle mt-1 text-xs">{copy.purchases.offlineHint}</p>
+        )}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <PurchaseStatus purchase={purchase} />
-          {purchase.refundStatus && <Badge variant="neutral">{copy.purchases.refund[purchase.refundStatus]}</Badge>}
+          {purchase.refundStatus && (
+            <Badge variant="neutral">{copy.purchases.refund[purchase.refundStatus]}</Badge>
+          )}
         </div>
       </div>
       <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
-        <p className="text-lg font-semibold tabular-nums">{formatPrice(purchase.amount, purchase.currency, locale, copy.format)}</p>
+        <p className="text-lg font-semibold tabular-nums">
+          {formatPrice(purchase.amount, purchase.currency, locale, copy.format)}
+        </p>
+        {invoice && (
+          <Button asChild size="sm" variant="ghost">
+            <a
+              href={invoicePdfUrl(invoice.id)}
+              download
+              aria-label={`${copy.purchases.invoice} ${invoice.number}`}
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              {copy.purchases.invoice} {invoice.number}
+            </a>
+          </Button>
+        )}
         <Button asChild size="sm" variant="outline">
           <Link href={`/my-learning/${purchase.enrollmentId}`}>
             {canAskRefund ? copy.purchases.askRefund : copy.purchases.openCourse}
@@ -73,10 +98,16 @@ function PurchaseRow({ purchase }: { purchase: Purchase }) {
 export function PurchasesPage() {
   const copy = useCopy();
   const purchases = usePurchases();
+  const invoices = useMyInvoices();
+  const invoiceByPayment = new Map(
+    (invoices.data ?? []).map((invoice) => [invoice.paymentId, invoice]),
+  );
 
   if (purchases.isLoading) return <Skeleton className="h-40" />;
   if (purchases.isError) {
-    return <ErrorState title={copy.purchases.loadFailed} onRetry={() => void purchases.refetch()} />;
+    return (
+      <ErrorState title={copy.purchases.loadFailed} onRetry={() => void purchases.refetch()} />
+    );
   }
   if (!purchases.data || purchases.data.length === 0) {
     return (
@@ -91,7 +122,11 @@ export function PurchasesPage() {
   return (
     <ul className="flex flex-col gap-3">
       {purchases.data.map((purchase) => (
-        <PurchaseRow key={`${purchase.kind}-${purchase.id}`} purchase={purchase} />
+        <PurchaseRow
+          key={`${purchase.kind}-${purchase.id}`}
+          purchase={purchase}
+          invoice={purchase.kind === "ONLINE" ? invoiceByPayment.get(purchase.id) : undefined}
+        />
       ))}
     </ul>
   );

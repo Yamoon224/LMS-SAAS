@@ -3,6 +3,7 @@ import { LiveSessionScheduledEvent } from "@modules/live-sessions/live-sessions.
 import { Injectable } from "@nestjs/common";
 import { OnEvent } from "@nestjs/event-emitter";
 
+import { formatSessionStart } from "./format-session-start";
 import { NotifyUserUseCase } from "./notify-user.use-case";
 
 /** ENT-53: informe les apprenants déjà inscrits qu'une nouvelle session live a été planifiée. */
@@ -25,8 +26,10 @@ export class LiveSessionScheduledListener {
           templateKey: "live-session.scheduled",
           payload: {
             sessionTitle: event.title,
-            startAt: event.startAt.toLocaleString("fr-FR"),
+            startAt: formatSessionStart(event.startAt, event.timezone),
             meetLink: event.meetLink,
+            // ENT-56 : invitation .ics jointe à l'e-mail.
+            ...(event.ics ? { ics: event.ics } : {}),
           },
         }),
       ),

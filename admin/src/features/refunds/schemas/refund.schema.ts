@@ -11,7 +11,28 @@ export const REFUND_STATUS_LABELS: Record<RefundStatus, string> = {
   REJECTED: "Refusées",
 };
 
-export const REFUND_STATUS_ORDER: RefundStatus[] = ["ACCEPTED", "REQUESTED", "REFUNDED", "REJECTED"];
+export const REFUND_STATUS_ORDER: RefundStatus[] = [
+  "ACCEPTED",
+  "REQUESTED",
+  "REFUNDED",
+  "REJECTED",
+];
+
+/** Aide à la décision calculée par le serveur ; jamais exécutée automatiquement. */
+export const refundAdviceSchema = z.object({
+  recommendation: z.enum(["APPROUVER", "REFUSER", "REVUE_MANUELLE"]),
+  checks: z.array(
+    z.object({ code: z.string(), ok: z.boolean(), blocking: z.boolean(), detail: z.string() }),
+  ),
+  failedReasons: z.array(z.string()),
+});
+export type RefundAdvice = z.infer<typeof refundAdviceSchema>;
+
+export const REFUND_RECOMMENDATION_LABELS: Record<RefundAdvice["recommendation"], string> = {
+  APPROUVER: "Approuver",
+  REFUSER: "Refuser",
+  REVUE_MANUELLE: "Revue manuelle",
+};
 
 /** GET /admin/refunds?status= - suivi des demandes de remboursement (ADM-26). */
 export const refundRequestSchema = z.object({
@@ -27,5 +48,7 @@ export const refundRequestSchema = z.object({
   courseTitle: z.string(),
   learnerName: z.string(),
   learnerEmail: z.string(),
+  /** Absente pour une demande déjà tranchée (remboursée ou refusée). */
+  advice: refundAdviceSchema.nullish(),
 });
 export type RefundRequest = z.infer<typeof refundRequestSchema>;

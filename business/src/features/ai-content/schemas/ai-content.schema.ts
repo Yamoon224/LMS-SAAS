@@ -1,6 +1,22 @@
 import { z } from "zod";
 
-export const aiStatusSchema = z.object({ available: z.boolean() });
+export const aiCostsSchema = z.object({
+  outline: z.number(),
+  module: z.number(),
+  quiz: z.number(),
+  exam: z.number(),
+  cover: z.number(),
+});
+export type AiCosts = z.infer<typeof aiCostsSchema>;
+
+/** GET /status : disponibilité, puis solde de crédits IA et tarif par type de génération. */
+export const aiStatusSchema = z.object({
+  available: z.boolean(),
+  /** Fournisseur d'images configuré : sinon le bouton « Générer la couverture » est masqué. */
+  coverAvailable: z.boolean().optional(),
+  balance: z.number().optional(),
+  costs: aiCostsSchema.optional(),
+});
 export type AiStatus = z.infer<typeof aiStatusSchema>;
 
 export const aiLevelSchema = z.enum(["beginner", "intermediate", "advanced"]);
@@ -70,3 +86,35 @@ export const DEFAULT_AI_OPTIONS: AiGenerationOptions = {
 
 export const aiQuizResultSchema = z.object({ quizId: z.string(), questions: z.number() });
 export type AiQuizResult = z.infer<typeof aiQuizResultSchema>;
+
+export const aiJobStatusSchema = z.enum(["QUEUED", "RUNNING", "DONE", "FAILED"]);
+export type AiJobStatus = z.infer<typeof aiJobStatusSchema>;
+
+/** Tâche de génération en arrière-plan (POST /jobs/... puis GET /jobs/:id). */
+export const aiJobSchema = z.object({
+  id: z.string(),
+  type: z.string(),
+  status: aiJobStatusSchema,
+  progress: z.number(),
+  total: z.number(),
+  stepLabel: z.string().nullable(),
+  result: z.unknown().nullable(),
+  errorCode: z.string().nullable(),
+  errorMessage: z.string().nullable(),
+});
+export type AiJob = z.infer<typeof aiJobSchema>;
+
+/** Contenu généré par IA qui attend une relecture (« Brouillon IA »). */
+export const aiReviewStatusSchema = z.object({
+  modules: z.array(z.object({ moduleId: z.string(), title: z.string() })),
+  exam: z.boolean(),
+  pendingCount: z.number(),
+});
+export type AiReviewStatus = z.infer<typeof aiReviewStatusSchema>;
+
+export const aiReviewResultSchema = z.object({
+  updated: z.number(),
+  status: aiReviewStatusSchema,
+});
+
+export const aiCoverResultSchema = z.object({ url: z.string() });

@@ -2,15 +2,21 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
+import { uploadBanner, uploadLogo } from "../api/settings.api";
 import { useSaveBranding } from "../hooks/useSettings";
 import { brandingFormSchema } from "../schemas/settings.schema";
-import type { BrandingFormInput, BrandingFormValues, TenantSettings } from "../schemas/settings.schema";
+import type {
+  BrandingFormInput,
+  BrandingFormValues,
+  TenantSettings,
+} from "../schemas/settings.schema";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field } from "@/components/ui/form-bar";
+import { ImageUrlOrUpload } from "@/components/ui/image-url-or-upload";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -18,11 +24,13 @@ function toDefaults(settings: TenantSettings): BrandingFormInput {
   return {
     displayName: settings.displayName,
     logoUrl: settings.branding.logoUrl ?? "",
+    bannerUrl: settings.branding.bannerUrl ?? "",
     primaryColor: settings.branding.primaryColor ?? "",
     secondaryColor: settings.branding.secondaryColor ?? "",
   };
 }
 
+const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 const COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
 function ColorPreview({ primary, secondary }: { primary: string; secondary: string }) {
@@ -45,11 +53,12 @@ function ColorPreview({ primary, secondary }: { primary: string; secondary: stri
   );
 }
 
-/** ENT-08 : nom d'affichage, logo (URL https saisie), couleurs, avec aperçu. */
+/** ENT-08 : nom d'affichage, logo et bannière (URL ou téléversement), couleurs, avec aperçu. */
 export function BrandingForm({ settings }: { settings: TenantSettings }) {
   const save = useSaveBranding();
   const {
     register,
+    control,
     handleSubmit,
     reset,
     watch,
@@ -61,10 +70,8 @@ export function BrandingForm({ settings }: { settings: TenantSettings }) {
 
   useEffect(() => reset(toDefaults(settings)), [settings, reset]);
 
-  const logo = watch("logoUrl") ?? "";
   const primary = watch("primaryColor") ?? "";
   const secondary = watch("secondaryColor") ?? "";
-  const logoPreview = /^https:\/\//i.test(logo.trim()) ? logo.trim() : null;
 
   async function onSubmit(values: BrandingFormValues) {
     try {
@@ -78,25 +85,97 @@ export function BrandingForm({ settings }: { settings: TenantSettings }) {
     <Card>
       <CardHeader>
         <CardTitle>Identité visuelle</CardTitle>
-        <CardDescription>Nom, logo et couleurs repris dans l’espace apprenant de votre entreprise.</CardDescription>
+        <CardDescription>
+          Nom, logo et couleurs repris dans l’espace apprenant de votre entreprise.
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-          <Field id="displayName" label="Nom d’affichage" required error={errors.displayName?.message}>
-            <Input id="displayName" placeholder="Académie Horizon" maxLength={120} aria-invalid={Boolean(errors.displayName)} {...register("displayName")} />
+          <Field
+            id="displayName"
+            label="Nom d’affichage"
+            required
+            error={errors.displayName?.message}
+          >
+            <Input
+              id="displayName"
+              placeholder="Académie Horizon"
+              maxLength={120}
+              aria-invalid={Boolean(errors.displayName)}
+              {...register("displayName")}
+            />
           </Field>
-          <Field id="logoUrl" label="URL du logo" hint="Adresse https:// d’une image (le téléversement n’est pas encore disponible)." error={errors.logoUrl?.message}>
-            <Input id="logoUrl" type="url" inputMode="url" placeholder="https://…" aria-invalid={Boolean(errors.logoUrl)} {...register("logoUrl")} />
+          <Field
+            id="logoUrl"
+            label="Logo"
+            hint="PNG, JPG ou WebP, 2 Mo maximum. Affiché dans l’espace apprenant et comme icône d’onglet."
+            error={errors.logoUrl?.message}
+          >
+            <Controller
+              control={control}
+              name="logoUrl"
+              render={({ field }) => (
+                <ImageUrlOrUpload
+                  id="logoUrl"
+                  value={field.value ?? ""}
+                  onChange={(value) => field.onChange(value)}
+                  invalid={Boolean(errors.logoUrl)}
+                  upload={uploadLogo}
+                  maxBytes={LOGO_MAX_BYTES}
+                  previewClassName="h-16 w-auto object-contain bg-white p-1"
+                />
+              )}
+            />
           </Field>
-          {logoPreview && (
-            <img src={logoPreview} alt="Aperçu du logo" className="h-16 w-auto max-w-[200px] rounded-md border border-border object-contain p-1" referrerPolicy="no-referrer" />
-          )}
+          <Field
+            id="bannerUrl"
+            label="Bannière d’accueil"
+            hint="PNG, JPG ou WebP, 5 Mo maximum. Affichée en tête de la page d’accueil apprenant."
+            error={errors.bannerUrl?.message}
+          >
+            <Controller
+              control={control}
+              name="bannerUrl"
+              render={({ field }) => (
+                <ImageUrlOrUpload
+                  id="bannerUrl"
+                  value={field.value ?? ""}
+                  onChange={(value) => field.onChange(value)}
+                  invalid={Boolean(errors.bannerUrl)}
+                  upload={uploadBanner}
+                  previewClassName="h-20 w-48 object-cover"
+                />
+              )}
+            />
+          </Field>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field id="primaryColor" label="Couleur principale" hint="Format #RRGGBB" error={errors.primaryColor?.message}>
-              <Input id="primaryColor" placeholder="#1D4ED8" maxLength={7} aria-invalid={Boolean(errors.primaryColor)} {...register("primaryColor")} />
+            <Field
+              id="primaryColor"
+              label="Couleur principale"
+              hint="Format #RRGGBB"
+              error={errors.primaryColor?.message}
+            >
+              <Input
+                id="primaryColor"
+                placeholder="#1D4ED8"
+                maxLength={7}
+                aria-invalid={Boolean(errors.primaryColor)}
+                {...register("primaryColor")}
+              />
             </Field>
-            <Field id="secondaryColor" label="Couleur secondaire" hint="Format #RRGGBB" error={errors.secondaryColor?.message}>
-              <Input id="secondaryColor" placeholder="#0F172A" maxLength={7} aria-invalid={Boolean(errors.secondaryColor)} {...register("secondaryColor")} />
+            <Field
+              id="secondaryColor"
+              label="Couleur secondaire"
+              hint="Format #RRGGBB"
+              error={errors.secondaryColor?.message}
+            >
+              <Input
+                id="secondaryColor"
+                placeholder="#0F172A"
+                maxLength={7}
+                aria-invalid={Boolean(errors.secondaryColor)}
+                {...register("secondaryColor")}
+              />
             </Field>
           </div>
           <ColorPreview primary={primary} secondary={secondary} />

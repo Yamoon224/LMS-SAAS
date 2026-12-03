@@ -18,6 +18,7 @@ import {
   Undo2,
   SlidersHorizontal,
   GitCompare,
+  HandCoins,
   ShieldCheck,
   Lock,
   Wallet,
@@ -64,8 +65,10 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/payments", label: "Paiements", icon: CreditCard, permission: "payments.manage-providers" },
       { href: "/refunds", label: "Remboursements", icon: Undo2, permission: "payments.refund" },
       { href: "/wallets", label: "Finances & reversements", icon: Wallet, permission: "wallet.view-all" },
+      { href: "/offline-sales", label: "Ventes hors plateforme", icon: HandCoins, permission: "wallet.view-all" },
       { href: "/finance-settings", label: "Paramètres financiers", icon: SlidersHorizontal, permission: "finance-settings.manage" },
       { href: "/reconciliation", label: "Rapprochement", icon: GitCompare, permission: "payments.reconcile" },
+      { href: "/compliance", label: "Conformité", icon: ShieldCheck, permission: "finance-settings.manage" },
     ],
   },
   {
@@ -82,6 +85,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/analytics", label: "Analytique", icon: LineChart, permission: "analytics.view" },
       { href: "/ai-consumption", label: "Consommation IA", icon: Bot, permission: "analytics.view" },
+      { href: "/ai-settings", label: "Génération IA", icon: SlidersHorizontal, permission: "finance-settings.manage" },
       { href: "/health", label: "Santé technique", icon: Activity, permission: "analytics.view" },
       { href: "/audit-log", label: "Journal d'audit", icon: FileClock, permission: "audit.view" },
     ],

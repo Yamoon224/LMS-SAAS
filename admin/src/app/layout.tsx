@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { cookies } from "next/headers";
 
 import "./globals.css";
 
 import { Providers } from "./providers";
+
+import { I18nProvider } from "@/lib/i18n/client";
+import { LOCALE_COOKIE, resolveLocale, textDirection } from "@/lib/i18n/locales";
 
 const plexSans = localFont({
   src: [
@@ -37,19 +41,17 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-// Langues RTL supportées : si la locale active en fait partie, dir="rtl".
-const RTL_LOCALES = ["ar"];
-const defaultLocale = "fr";
-
 // Applique le thème mémorisé avant l'hydratation (évite un flash). Clair par défaut : le sombre n'est appliqué que s'il a été choisi explicitement.
 const THEME_SCRIPT = `try{var t=localStorage.getItem("admin-theme");if(t==="dark"){document.documentElement.classList.add("dark")}}catch(e){}`;
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const dir = RTL_LOCALES.includes(defaultLocale) ? "rtl" : "ltr";
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Langue choisie dans le sélecteur (cookie) ; `dir` passe en rtl pour l'arabe.
+  const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const dir = textDirection(locale);
 
   return (
     <html
-      lang={defaultLocale}
+      lang={locale}
       dir={dir}
       className={`${plexSans.variable} ${spaceGrotesk.variable}`}
       suppressHydrationWarning
@@ -58,7 +60,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="font-sans antialiased" suppressHydrationWarning>
-        <Providers>{children}</Providers>
+        <I18nProvider locale={locale}>
+          <Providers>{children}</Providers>
+        </I18nProvider>
       </body>
     </html>
   );

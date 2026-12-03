@@ -2,7 +2,8 @@ import { Controller, Get, Param, Post, Query } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { RequirePermissions } from "@shared/decorators";
 
-import { ExecuteRefundRequestUseCase, ListRefundRequestsUseCase } from "../application/refund-requests.use-cases";
+import { RefundAdviceUseCase } from "../application/refund-advice.use-case";
+import { ExecuteRefundRequestUseCase } from "../application/refund-requests.use-cases";
 
 import { ListRefundsQueryDto } from "./dto/refund-requests.dto";
 import { toRefundResponse } from "./refund-response";
@@ -12,7 +13,7 @@ import { toRefundResponse } from "./refund-response";
 @Controller("admin/refunds")
 export class AdminRefundsController {
   constructor(
-    private readonly listRefundRequestsUseCase: ListRefundRequestsUseCase,
+    private readonly refundAdviceUseCase: RefundAdviceUseCase,
     private readonly executeRefundRequestUseCase: ExecuteRefundRequestUseCase,
   ) {}
 
@@ -20,7 +21,8 @@ export class AdminRefundsController {
   @RequirePermissions("payments.refund")
   @ApiOperation({ summary: "Demandes de remboursement par statut (défaut : acceptées, à exécuter)" })
   async list(@Query() query: ListRefundsQueryDto) {
-    return (await this.listRefundRequestsUseCase.byStatus(query.status ?? "ACCEPTED")).map((request) => ({ ...toRefundResponse(request), tenantId: request.tenantId }));
+    const items = await this.refundAdviceUseCase.byStatus(query.status ?? "ACCEPTED");
+    return items.map(({ request, advice }) => ({ ...toRefundResponse(request, advice), tenantId: request.tenantId }));
   }
 
   @Post(":refundId/execute")

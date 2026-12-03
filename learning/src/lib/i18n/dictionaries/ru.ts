@@ -547,6 +547,7 @@ export const ru: Copy = {
     offlineHint: "Оплачено напрямую в организацию и подтверждено ею.",
     openCourse: "Открыть курс",
     askRefund: "Запросить возврат",
+    invoice: "Счёт",
     status: {
       PENDING: "Платёж ожидается",
       SUCCEEDED: "Оплачено",

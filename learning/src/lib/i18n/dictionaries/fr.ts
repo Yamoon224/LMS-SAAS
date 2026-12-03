@@ -546,6 +546,7 @@ export const fr = {
     offlineHint: "Réglé directement auprès de l'organisme et validé par lui.",
     openCourse: "Ouvrir la formation",
     askRefund: "Demander un remboursement",
+    invoice: "Facture",
     status: {
       PENDING: "Paiement en attente",
       SUCCEEDED: "Payé",

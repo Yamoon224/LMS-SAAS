@@ -8,6 +8,7 @@ import { usePayoutsByStatus } from "../hooks/usePayoutsByStatus";
 import type { Payout, PayoutStatus } from "../schemas/wallet.schema";
 
 import { ExecutePayoutDialog } from "./ExecutePayoutDialog";
+import { PayoutBatchExportButton } from "./PayoutBatchExportButton";
 import { RejectPayoutDialog } from "./RejectPayoutDialog";
 
 import { DataTable } from "@/components/data-table";
@@ -119,6 +120,7 @@ export function PayoutStatusQueue({ status }: PayoutStatusQueueProps) {
 
   return (
     <>
+      {status === "APPROVED" && granted.has("payouts.execute") && <PayoutBatchExportButton />}
       <DataTable
         data={payouts}
         columns={columns}

@@ -88,6 +88,23 @@ export class BusinessQuizController {
     return { moduleId };
   }
 
+  @Put("questions/:questionId")
+  @RequirePermissions("courses.manage")
+  @ApiOperation({
+    summary:
+      "Modifier une question (remplacement complet). Réponse: attemptsCount et answersAffected (réponses changées alors que des tentatives existent).",
+  })
+  async updateQuestion(
+    @CurrentTenant() tenantId: string,
+    @Param("moduleId") moduleId: string,
+    @Param("questionId") questionId: string,
+    @Body() dto: CreateQuestionDto,
+  ) {
+    await this.courseContentFacade.assertModuleInTenant(moduleId, tenantId);
+    const quizId = await this.resolveQuizId(moduleId);
+    return this.manageQuizQuestionsUseCase.updateQuestion(quizId, questionId, dto);
+  }
+
   @Delete("questions/:questionId")
   @RequirePermissions("courses.manage")
   @ApiOperation({ summary: "Supprimer une question" })

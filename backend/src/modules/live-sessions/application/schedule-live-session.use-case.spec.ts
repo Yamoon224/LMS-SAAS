@@ -5,7 +5,6 @@ import type { EventEmitter2 } from "@nestjs/event-emitter";
 
 import type { LiveSessionRepositoryPort } from "../domain/live-session.repository.port";
 import type { VideoConferenceProviderPort } from "../domain/video-conference-provider.port";
-import { LiveSessionScheduledEvent } from "../live-sessions.events";
 
 import { buildLiveSession } from "./live-session-test-helpers";
 import { ScheduleLiveSessionUseCase } from "./schedule-live-session.use-case";
@@ -74,13 +73,23 @@ describe("ScheduleLiveSessionUseCase", () => {
       durationMinutes: 60,
       timezone: "Africa/Abidjan",
       attendeeEmails: ["a@ex.com"],
+      tenantId: "t1",
     });
     expect(session.meetLink).toBe("https://meet/x");
     expect(session.toSnapshot().googleEventId).toBe("g1");
     expect(repo.save).toHaveBeenCalledWith(session);
     expect(emitter.emit).toHaveBeenCalledWith(
       "live-session.scheduled",
-      new LiveSessionScheduledEvent("s1", "c1", "Webinaire", input.startAt, "https://meet/x"),
+      expect.objectContaining({
+        liveSessionId: "s1",
+        courseId: "c1",
+        title: "Webinaire",
+        startAt: input.startAt,
+        meetLink: "https://meet/x",
+        timezone: "Africa/Abidjan",
+        // ENT-56 : l'invitation .ics accompagne l'événement.
+        ics: { filename: "session-s1.ics", content: expect.stringContaining("SUMMARY:Webinaire") },
+      }),
     );
   });
 

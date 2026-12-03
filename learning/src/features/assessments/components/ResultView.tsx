@@ -7,6 +7,8 @@ import { useSearchParams } from "next/navigation";
 import { useAttempt, useAttemptResult } from "../hooks/useAssessments";
 import type { Attempt, AttemptResult } from "../schemas/assessment.schema";
 
+import { ExplanationHtml, InlineHtml } from "./RichAnswerText";
+
 import { ErrorState } from "@/components/feedback/states";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,7 +33,7 @@ function OptionLine({ label, selected, correct, showCorrect }: { label: string; 
           : "border-line bg-card";
   return (
     <li className={cn("flex flex-col gap-1.5 rounded-lg border px-3 py-2 text-sm", tone)}>
-      <span className="break-words">{label}</span>
+      <InlineHtml html={label} className="break-words" />
       {(selected || (showCorrect && correct)) && (
         <span className="flex flex-wrap gap-1.5">
           {selected && <Badge variant="neutral">{copy.quiz.yourAnswer}</Badge>}
@@ -72,7 +74,7 @@ function ReviewCard({ index, item, attempt }: { index: number; item: ReviewItem;
       {item.explanation && (
         <div className="rounded-lg bg-canvas p-3 text-sm">
           <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-subtle">{copy.quiz.explanation}</p>
-          <p>{item.explanation}</p>
+          <ExplanationHtml html={item.explanation} />
         </div>
       )}
     </li>

@@ -27,11 +27,13 @@ import {
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
+import { AiCostLine } from "@/features/ai-content/components/AiCostLine";
 import {
   useAiStatus,
   useGenerateExam,
   useGenerateQuiz,
 } from "@/features/ai-content/hooks/useAiContent";
+import { estimateCost } from "@/features/ai-content/lib/ai-cost";
 import { aiErrorMessage } from "@/features/ai-content/lib/ai-errors";
 import {
   QUESTION_COUNT_LIMITS,
@@ -184,6 +186,7 @@ export function AiGenerateQuestionsDialog({ kind, courseId, moduleId }: Props) {
   const unavailable = status.data?.available === false;
   const willReplace = replacesExisting(kind, mode);
   const pending = mutation.isPending;
+  const affordable = estimateCost(status.data, kind)?.affordable ?? true;
 
   function handleOpenChange(next: boolean) {
     if (pending) return;
@@ -297,6 +300,12 @@ export function AiGenerateQuestionsDialog({ kind, courseId, moduleId }: Props) {
             onConfirmChange={setConfirmed}
           />
 
+          <AiCostLine
+            status={status.data}
+            kind={kind}
+            label={kind === "quiz" ? "Génération du quiz" : "Génération de l'examen"}
+          />
+
           <GenerationFeedback pending={pending} error={mutation.isError ? mutation.error : null} />
 
           <DialogFooter>
@@ -308,7 +317,10 @@ export function AiGenerateQuestionsDialog({ kind, courseId, moduleId }: Props) {
             >
               Annuler
             </Button>
-            <Button type="submit" disabled={pending || !canSubmitGeneration(kind, mode, confirmed)}>
+            <Button
+              type="submit"
+              disabled={pending || !canSubmitGeneration(kind, mode, confirmed) || !affordable}
+            >
               {pending ? <Spinner /> : <Sparkles className="h-4 w-4" aria-hidden="true" />}
               Générer
             </Button>

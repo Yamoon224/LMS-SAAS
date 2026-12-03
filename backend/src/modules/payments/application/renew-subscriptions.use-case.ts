@@ -5,6 +5,7 @@ import { pickRenewalMethod } from "../domain/renewal-method";
 
 import { InitiatePaymentUseCase } from "./initiate-payment.use-case";
 import { ListAvailableMethodsUseCase } from "./list-available-methods.use-case";
+import { ChargeSavedCardUseCase } from "./saved-card.use-cases";
 
 export interface RenewalRunReport {
   candidates: number;
@@ -16,7 +17,7 @@ export interface RenewalRunReport {
 /**
  * ENT-03 : renouvellement automatique. Pour chaque abonnement échu avec `autoRenew`, réserve l'échéance de façon
  * idempotente (SubscriptionsFacade.beginRenewal), crée la demande de paiement via le port de paiement existant
- * (lien de paiement ; aucun moyen mémorisé n'existe) et la rattache à l'abonnement, qui notifie l'entreprise.
+ * (prélèvement de la carte mémorisée quand le fournisseur le permet, sinon lien de paiement) et la rattache à l'abonnement, qui notifie l'entreprise.
  * Succès/échec sont ensuite traités par les listeners `payment.succeeded` / `payment.failed` (prolongation
  * ou période de grâce RG-02). Si le paiement ne peut pas être créé, l'échéance est traitée comme un échec.
  */
@@ -28,6 +29,7 @@ export class RenewDueSubscriptionsUseCase {
     private readonly subscriptionsFacade: SubscriptionsFacade,
     private readonly initiatePaymentUseCase: InitiatePaymentUseCase,
     private readonly listAvailableMethodsUseCase: ListAvailableMethodsUseCase,
+    private readonly chargeSavedCardUseCase: ChargeSavedCardUseCase,
   ) {}
 
   async execute(now: Date = new Date()): Promise<RenewalRunReport> {
@@ -45,6 +47,18 @@ export class RenewDueSubscriptionsUseCase {
           continue;
         }
         try {
+          // Carte mémorisée (Paystack) : prélèvement sans action de l'entreprise ; sinon lien de paiement.
+          const charged = await this.chargeSavedCardUseCase.execute({
+            tenantId: quote.tenantId,
+            subscriptionId: quote.subscriptionId,
+            amount: quote.amount,
+            currency: quote.currency,
+          });
+          if (charged) {
+            await this.subscriptionsFacade.attachRenewalPayment(quote.subscriptionId, charged.paymentId, null, quote.currency);
+            report.requested += 1;
+            continue;
+          }
           if (!method) throw new Error("Aucun moyen de paiement disponible.");
           const { paymentId, checkout } = await this.initiatePaymentUseCase.execute({
             tenantId: quote.tenantId,

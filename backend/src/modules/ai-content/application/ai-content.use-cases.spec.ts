@@ -9,6 +9,7 @@ import {
 import type { AiContentRepositoryPort } from "../domain/ai-content.repository.port";
 import type { ContentGeneratorPort } from "../domain/content-generator.port";
 
+import { buildBilling } from "./ai-billing.fixture";
 import { GenerateCourseOutlineUseCase } from "./generate-course-outline.use-case";
 import { GenerateExamUseCase } from "./generate-exam.use-case";
 import { GenerateModuleContentUseCase } from "./generate-module-content.use-case";
@@ -59,18 +60,35 @@ function build(
     quizHasAttempts: jest.fn().mockResolvedValue(false),
     examHasAttempts: jest.fn().mockResolvedValue(options.examHasAttempts ?? false),
     saveQuizQuestions: jest.fn().mockResolvedValue({ quizId: "q1", questions: 0 }),
+    readReviewStatus: jest.fn().mockResolvedValue({ modules: [], exam: false, pendingCount: 0 }),
+    markReviewed: jest.fn().mockResolvedValue(0),
   };
-  return { generator, courses, repository };
+  const renderer = { render: jest.fn().mockResolvedValue(Buffer.from("%PDF-1.4 test")) };
+  const assets = {
+    storeImage: jest.fn().mockResolvedValue("https://api.test/v1/assets/logos/cover.png"),
+    storePdf: jest.fn().mockResolvedValue("https://api.test/v1/assets/logos/fiche.pdf"),
+  };
+  const images = {
+    isAvailable: jest.fn().mockResolvedValue(true),
+    generate: jest.fn().mockResolvedValue(Buffer.from("img")),
+  };
+  const { billing, credits } = buildBilling();
+  return { generator, courses, repository, billing, credits, renderer, assets, images };
 }
 
 describe("GetAiContentStatusUseCase", () => {
   it("reflète la présence d'une clé API", async () => {
-    expect(
-      await new GetAiContentStatusUseCase(build({ available: true }).generator).execute(),
-    ).toEqual({ available: true });
-    expect(
-      await new GetAiContentStatusUseCase(build({ available: false }).generator).execute(),
-    ).toEqual({ available: false });
+    const on = build({ available: true });
+    expect(await new GetAiContentStatusUseCase(on.generator, on.images).execute()).toEqual({
+      available: true,
+      coverAvailable: true,
+    });
+    const off = build({ available: false });
+    off.images.isAvailable.mockResolvedValue(false);
+    expect(await new GetAiContentStatusUseCase(off.generator, off.images).execute()).toEqual({
+      available: false,
+      coverAvailable: false,
+    });
   });
 });
 
@@ -86,9 +104,14 @@ describe("GenerateCourseOutlineUseCase", () => {
 
   it("demande un plan dans la langue du cours et ne persiste rien", async () => {
     const ctx = build({ response: `\`\`\`json\n${outline}\n\`\`\`` });
-    const result = await new GenerateCourseOutlineUseCase(ctx.courses, ctx.generator).execute({
+    const result = await new GenerateCourseOutlineUseCase(
+      ctx.courses,
+      ctx.generator,
+      ctx.billing,
+    ).execute({
       courseId: "c1",
       tenantId: "t1",
+      userId: "u1",
     });
     expect(result.modules).toHaveLength(1);
     const request = ctx.generator.generate.mock.calls[0]?.[0];
@@ -100,9 +123,10 @@ describe("GenerateCourseOutlineUseCase", () => {
   it("lève IA_NON_CONFIGUREE sans clé, sans appeler le fournisseur", async () => {
     const ctx = build({ available: false });
     await expect(
-      new GenerateCourseOutlineUseCase(ctx.courses, ctx.generator).execute({
+      new GenerateCourseOutlineUseCase(ctx.courses, ctx.generator, ctx.billing).execute({
         courseId: "c1",
         tenantId: "t1",
+        userId: "u1",
       }),
     ).rejects.toBeInstanceOf(AiNotConfiguredError);
     expect(ctx.generator.generate).not.toHaveBeenCalled();
@@ -111,9 +135,10 @@ describe("GenerateCourseOutlineUseCase", () => {
   it("lève IA_REPONSE_INVALIDE sur une réponse illisible", async () => {
     const ctx = build({ response: "Désolé, impossible." });
     await expect(
-      new GenerateCourseOutlineUseCase(ctx.courses, ctx.generator).execute({
+      new GenerateCourseOutlineUseCase(ctx.courses, ctx.generator, ctx.billing).execute({
         courseId: "c1",
         tenantId: "t1",
+        userId: "u1",
       }),
     ).rejects.toBeInstanceOf(AiInvalidResponseError);
   });
@@ -123,6 +148,7 @@ describe("GenerateModuleContentUseCase", () => {
   const input = {
     courseId: "c1",
     tenantId: "t1",
+    userId: "u1",
     module: { title: "Les bases", lessons: [{ title: "L1" }, { title: "L2" }, { title: "L3" }] },
   };
   const valid = JSON.stringify({
@@ -141,6 +167,9 @@ describe("GenerateModuleContentUseCase", () => {
       ctx.courses,
       ctx.generator,
       ctx.repository,
+      ctx.billing,
+      ctx.renderer,
+      ctx.assets,
     ).execute(input);
     expect(result).toEqual({ moduleId: "m1", lessons: 3, questions: 4 });
     const saved = ctx.repository.createModule.mock.calls[0]?.[1];
@@ -153,19 +182,86 @@ describe("GenerateModuleContentUseCase", () => {
     expect(saved?.quiz).toHaveLength(4);
   });
 
+  it("joint un PDF téléchargeable rattaché au module", async () => {
+    const ctx = build({ response: valid });
+    await new GenerateModuleContentUseCase(
+      ctx.courses,
+      ctx.generator,
+      ctx.repository,
+      ctx.billing,
+      ctx.renderer,
+      ctx.assets,
+    ).execute(input);
+    expect(ctx.renderer.render).toHaveBeenCalledTimes(1);
+    expect(ctx.assets.storePdf).toHaveBeenCalledTimes(1);
+    const saved = ctx.repository.createModule.mock.calls[0]?.[1];
+    expect(saved?.downloads).toEqual([
+      expect.objectContaining({ url: "https://api.test/v1/assets/logos/fiche.pdf" }),
+    ]);
+  });
+
+  it("garde le module sans PDF si le rendu échoue", async () => {
+    const ctx = build({ response: valid });
+    ctx.renderer.render.mockRejectedValue(new Error("police introuvable"));
+    await new GenerateModuleContentUseCase(
+      ctx.courses,
+      ctx.generator,
+      ctx.repository,
+      ctx.billing,
+      ctx.renderer,
+      ctx.assets,
+    ).execute(input);
+    expect(ctx.assets.storePdf).not.toHaveBeenCalled();
+    expect(ctx.repository.createModule.mock.calls[0]?.[1]?.downloads).toEqual([]);
+  });
+
+  it("ne produit pas de PDF sans ressources demandées", async () => {
+    const ctx = build({
+      response: JSON.stringify({
+        lessons: [
+          { html: `<p>${WORDS}</p>` },
+          { html: `<p>${WORDS}</p>` },
+          { html: `<p>${WORDS}</p>` },
+        ],
+        quiz: [question, question, question, question],
+      }),
+    });
+    await new GenerateModuleContentUseCase(
+      ctx.courses,
+      ctx.generator,
+      ctx.repository,
+      ctx.billing,
+      ctx.renderer,
+      ctx.assets,
+    ).execute({ ...input, withResources: false });
+    expect(ctx.renderer.render).not.toHaveBeenCalled();
+  });
+
   it("n'écrit rien quand la sortie de l'IA est invalide", async () => {
     const ctx = build({ response: JSON.stringify({ lessons: [{ html: "<p>trop court</p>" }] }) });
     await expect(
-      new GenerateModuleContentUseCase(ctx.courses, ctx.generator, ctx.repository).execute(input),
+      new GenerateModuleContentUseCase(
+        ctx.courses,
+        ctx.generator,
+        ctx.repository,
+        ctx.billing,
+        ctx.renderer,
+        ctx.assets,
+      ).execute(input),
     ).rejects.toBeInstanceOf(AiInvalidResponseError);
     expect(ctx.repository.createModule).not.toHaveBeenCalled();
   });
 
   it("accepte une formation déjà publiée", async () => {
     const ctx = build({ status: "PUBLISHED", response: valid });
-    await new GenerateModuleContentUseCase(ctx.courses, ctx.generator, ctx.repository).execute(
-      input,
-    );
+    await new GenerateModuleContentUseCase(
+      ctx.courses,
+      ctx.generator,
+      ctx.repository,
+      ctx.billing,
+      ctx.renderer,
+      ctx.assets,
+    ).execute(input);
     expect(ctx.repository.createModule).toHaveBeenCalled();
   });
 });
@@ -181,7 +277,8 @@ describe("GenerateExamUseCase", () => {
       ctx.courses,
       ctx.generator,
       ctx.repository,
-    ).execute({ courseId: "c1", tenantId: "t1", questionsCount: 6 });
+      ctx.billing,
+    ).execute({ courseId: "c1", tenantId: "t1", userId: "u1", questionsCount: 6 });
     expect(result).toEqual({ examId: "e1", questions: 2 });
     expect(ctx.repository.saveExamQuestions.mock.calls[0]?.[1]).toHaveLength(6);
     expect(ctx.generator.generate.mock.calls[0]?.[0].user).toContain("Module 1 : M");
@@ -190,9 +287,15 @@ describe("GenerateExamUseCase", () => {
   it("refuse une formation sans module ou non brouillon", async () => {
     const empty = build({ response, modules: 0 });
     await expect(
-      new GenerateExamUseCase(empty.courses, empty.generator, empty.repository).execute({
+      new GenerateExamUseCase(
+        empty.courses,
+        empty.generator,
+        empty.repository,
+        empty.billing,
+      ).execute({
         courseId: "c1",
         tenantId: "t1",
+        userId: "u1",
       }),
     ).rejects.toBeInstanceOf(CourseWithoutModuleError);
     expect(empty.repository.saveExamQuestions).not.toHaveBeenCalled();
@@ -204,27 +307,41 @@ describe("GenerateExamUseCase", () => {
       published.courses,
       published.generator,
       published.repository,
+      published.billing,
     ).execute({
       courseId: "c1",
       tenantId: "t1",
+      userId: "u1",
       questionsCount: 6,
     });
     expect(published.repository.saveExamQuestions).toHaveBeenCalled();
 
     const taken = build({ response, examHasAttempts: true });
     await expect(
-      new GenerateExamUseCase(taken.courses, taken.generator, taken.repository).execute({
+      new GenerateExamUseCase(
+        taken.courses,
+        taken.generator,
+        taken.repository,
+        taken.billing,
+      ).execute({
         courseId: "c1",
         tenantId: "t1",
+        userId: "u1",
         mode: "replace",
       }),
     ).rejects.toBeInstanceOf(ExamHasAttemptsError);
     expect(taken.generator.generate).not.toHaveBeenCalled();
 
     // Ajouter des questions reste permis même quand l'examen a déjà des tentatives.
-    await new GenerateExamUseCase(taken.courses, taken.generator, taken.repository).execute({
+    await new GenerateExamUseCase(
+      taken.courses,
+      taken.generator,
+      taken.repository,
+      taken.billing,
+    ).execute({
       courseId: "c1",
       tenantId: "t1",
+      userId: "u1",
       questionsCount: 6,
     });
     expect(taken.repository.saveExamQuestions.mock.calls[0]?.[2]).toBe("append");
@@ -233,9 +350,10 @@ describe("GenerateExamUseCase", () => {
   it("n'écrit pas l'examen quand il y a trop peu de questions valides", async () => {
     const ctx = build({ response: JSON.stringify({ questions: [question] }) });
     await expect(
-      new GenerateExamUseCase(ctx.courses, ctx.generator, ctx.repository).execute({
+      new GenerateExamUseCase(ctx.courses, ctx.generator, ctx.repository, ctx.billing).execute({
         courseId: "c1",
         tenantId: "t1",
+        userId: "u1",
       }),
     ).rejects.toBeInstanceOf(AiInvalidResponseError);
     expect(ctx.repository.saveExamQuestions).not.toHaveBeenCalled();

@@ -76,7 +76,11 @@ export const BILLING_PERIOD_LABELS: Record<BillingPeriod, string> = {
   YEARLY: "Annuel",
 };
 
-export const MONTHS_PER_PERIOD: Record<BillingPeriod, number> = { MONTHLY: 1, QUARTERLY: 3, YEARLY: 12 };
+export const MONTHS_PER_PERIOD: Record<BillingPeriod, number> = {
+  MONTHLY: 1,
+  QUARTERLY: 3,
+  YEARLY: 12,
+};
 
 const planPriceSchema = z.object({
   id: z.string(),
@@ -124,7 +128,13 @@ export const QUOTA_LABELS: Record<keyof PlanQuotas, string> = {
 
 /** GET /business/plans/usage - jauges d'usage du plan courant (ENT-07). */
 export const quotaUsageSchema = z.object({
-  name: z.enum(["maxCourses", "maxActiveLearners", "maxManagers", "storageGb", "liveSessionsPerMonth"]),
+  name: z.enum([
+    "maxCourses",
+    "maxActiveLearners",
+    "maxManagers",
+    "storageGb",
+    "liveSessionsPerMonth",
+  ]),
   current: z.number(),
   limit: z.number().nullable(),
 });
@@ -141,6 +151,20 @@ export interface ChangePlanValues {
 }
 
 /** Statuts d'un paiement facturable (backend/.../payments/domain/invoice.ts : INVOICEABLE_STATUSES). */
+/** GET /business/billing/payment-method : carte mémorisée pour le renouvellement automatique (ENT-03). */
+export const savedCardSchema = z
+  .object({
+    card: z
+      .object({
+        providerCode: z.string(),
+        last4: z.string().nullable(),
+        brand: z.string().nullable(),
+      })
+      .nullable(),
+  })
+  .transform((value) => value.card);
+export type SavedCard = z.infer<typeof savedCardSchema>;
+
 export const invoiceStatusSchema = z.enum(["SUCCEEDED", "REFUNDED", "PARTIALLY_REFUNDED"]);
 export type InvoiceStatus = z.infer<typeof invoiceStatusSchema>;
 

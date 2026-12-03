@@ -47,7 +47,7 @@ export class InviteLateEnrolleeListener {
     for (const session of upcomingSessions) {
       const googleEventId = session.toSnapshot().googleEventId;
       if (!googleEventId) continue;
-      await this.videoConferenceProvider.addAttendees(googleEventId, [user.email]);
+      await this.videoConferenceProvider.addAttendees(googleEventId, [user.email], session.tenantId);
     }
   }
 }

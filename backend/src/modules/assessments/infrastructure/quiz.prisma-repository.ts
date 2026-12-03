@@ -101,6 +101,50 @@ export class QuizPrismaRepository implements QuizRepositoryPort {
     await this.prisma.question.delete({ where: { id: questionId } });
   }
 
+  async updateQuestion(questionId: string, data: CreateQuestionData): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.option.findMany({ where: { questionId }, orderBy: { order: "asc" } });
+      await tx.question.update({
+        where: { id: questionId },
+        data: {
+          type: data.type,
+          statementHtml: data.statementHtml,
+          explanation: data.explanation ?? null,
+          points: data.points,
+        },
+      });
+      if (existing.length === data.options.length) {
+        // Même nombre de réponses : mise à jour en place, les identifiants référencés par les tentatives sont conservés.
+        for (const [index, option] of data.options.entries()) {
+          const current = existing[index];
+          if (!current) continue;
+          await tx.option.update({
+            where: { id: current.id },
+            data: { label: option.label, isCorrect: option.isCorrect, order: index },
+          });
+        }
+        return;
+      }
+      await tx.option.deleteMany({ where: { questionId } });
+      await tx.option.createMany({
+        data: data.options.map((option, index) => ({
+          questionId,
+          label: option.label,
+          isCorrect: option.isCorrect,
+          order: index,
+        })),
+      });
+    });
+  }
+
+  async countAttemptsForQuestion(questionId: string): Promise<number> {
+    const question = await this.prisma.question.findUnique({ where: { id: questionId }, select: { quizId: true } });
+    if (!question?.quizId) return 0;
+    return this.prisma.attempt.count({
+      where: { quizId: question.quizId, questionIds: { array_contains: questionId } },
+    });
+  }
+
   private toDomain(record: PrismaQuizWithQuestions): Quiz {
     return Quiz.fromPersistence({
       id: record.id,

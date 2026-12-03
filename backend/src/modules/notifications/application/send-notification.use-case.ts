@@ -3,7 +3,7 @@ import { Inject, Injectable, Logger } from "@nestjs/common";
 import { NotFoundDomainError } from "@shared/errors";
 
 import { describeError } from "../domain/describe-error";
-import { EMAIL_SENDER, type EmailSenderPort } from "../domain/email-sender.port";
+import { EMAIL_SENDER, type EmailAttachment, type EmailSenderPort } from "../domain/email-sender.port";
 import { NotificationChannel } from "../domain/notification-channel";
 import { renderTemplate } from "../domain/notification-template";
 import { NOTIFICATION_REPOSITORY } from "../domain/notification.repository.port";
@@ -12,6 +12,14 @@ import { SMS_SENDER, type SmsSenderPort } from "../domain/sms-sender.port";
 import { TEMPLATE_OVERRIDE_REPOSITORY } from "../domain/template-override.repository.port";
 import type { TemplateOverrideRepositoryPort } from "../domain/template-override.repository.port";
 import { renderOverride } from "../domain/template-overrides";
+import { WHATSAPP_SENDER, type WhatsappSenderPort } from "../domain/whatsapp-sender.port";
+
+/** ENT-56 : pièce jointe .ics portée par la charge utile d'une notification e-mail (`payload.ics`). */
+function icsAttachment(payload: Record<string, unknown>): EmailAttachment[] | undefined {
+  const ics = payload.ics as { filename?: unknown; content?: unknown } | undefined;
+  if (!ics || typeof ics.filename !== "string" || typeof ics.content !== "string") return undefined;
+  return [{ filename: ics.filename, content: ics.content, contentType: "text/calendar; charset=utf-8; method=PUBLISH" }];
+}
 
 /**
  * Section 12.7: traite une notification en file - résout le destinataire,
@@ -28,6 +36,7 @@ export class SendNotificationUseCase {
     @Inject(NOTIFICATION_REPOSITORY) private readonly notificationRepository: NotificationRepositoryPort,
     @Inject(EMAIL_SENDER) private readonly emailSender: EmailSenderPort,
     @Inject(SMS_SENDER) private readonly smsSender: SmsSenderPort,
+    @Inject(WHATSAPP_SENDER) private readonly whatsappSender: WhatsappSenderPort,
     @Inject(TEMPLATE_OVERRIDE_REPOSITORY) private readonly templateOverrideRepository: TemplateOverrideRepositoryPort,
     private readonly usersFacade: UsersFacade,
   ) {}
@@ -58,12 +67,22 @@ export class SendNotificationUseCase {
         : renderTemplate(notification.templateKey, notification.locale, payload);
 
       if (notification.channel === NotificationChannel.EMAIL) {
-        await this.emailSender.send({ to: recipient.email, subject: rendered.subject, body: rendered.body });
+        await this.emailSender.send({
+          to: recipient.email,
+          subject: rendered.subject,
+          body: rendered.body,
+          attachments: icsAttachment(payload),
+        });
       } else if (notification.channel === NotificationChannel.SMS) {
         if (!recipient.phone) {
           throw new Error(`Destinataire sans numéro de téléphone: ${recipient.id}`);
         }
         await this.smsSender.send({ to: recipient.phone, body: rendered.body });
+      } else if (notification.channel === NotificationChannel.WHATSAPP) {
+        if (!recipient.phone) {
+          throw new Error(`Destinataire sans numéro de téléphone: ${recipient.id}`);
+        }
+        await this.whatsappSender.send({ to: recipient.phone, body: rendered.body });
       }
 
       notification.markSent();

@@ -634,6 +634,7 @@ export const ar: Copy = {
     offlineHint: "مدفوع مباشرة لدى الجهة المنظِّمة ومؤكَّد من قبلها.",
     openCourse: "فتح الدورة",
     askRefund: "طلب استرداد",
+    invoice: "الفاتورة",
     status: {
       PENDING: "الدفع قيد الانتظار",
       SUCCEEDED: "مدفوع",

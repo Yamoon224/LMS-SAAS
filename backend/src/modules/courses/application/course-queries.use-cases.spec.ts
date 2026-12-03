@@ -12,7 +12,10 @@ describe("ListCoursesUseCase", () => {
   const courses = [{ id: "c1" }, { id: "c2" }] as unknown as Course[];
   const build = () => {
     const repository = { list: jest.fn().mockResolvedValue(courses) };
-    return { repository, useCase: new ListCoursesUseCase(repository as unknown as CourseRepositoryPort) };
+    return {
+      repository,
+      useCase: new ListCoursesUseCase(repository as unknown as CourseRepositoryPort),
+    };
   };
 
   it("lists the tenant courses with the given filters", async () => {
@@ -52,28 +55,27 @@ describe("GetCourseUseCase - global lookups", () => {
     const course = { id: "c1" };
     const repository = { findById: jest.fn().mockResolvedValue(course) };
 
-    await expect(new GetCourseUseCase(repository as unknown as CourseRepositoryPort).execute("c1")).resolves.toBe(
-      course,
-    );
+    await expect(
+      new GetCourseUseCase(repository as unknown as CourseRepositoryPort).execute("c1"),
+    ).resolves.toBe(course);
     expect(repository.findById).toHaveBeenCalledWith("c1");
   });
 
   it("raises NotFound for an unknown id", async () => {
     const repository = { findById: jest.fn().mockResolvedValue(null) };
 
-    await expect(new GetCourseUseCase(repository as unknown as CourseRepositoryPort).execute("nope")).rejects.toThrow(
-      "Formation introuvable: nope",
-    );
+    await expect(
+      new GetCourseUseCase(repository as unknown as CourseRepositoryPort).execute("nope"),
+    ).rejects.toThrow("Formation introuvable: nope");
   });
 
   it("loads several courses of a tenant in one query", async () => {
     const found = [{ id: "c1" }];
     const repository = { findManyByIdsInTenant: jest.fn().mockResolvedValue(found) };
 
-    const result = await new GetCourseUseCase(repository as unknown as CourseRepositoryPort).executeManyInTenant(
-      ["c1", "c2"],
-      "t1",
-    );
+    const result = await new GetCourseUseCase(
+      repository as unknown as CourseRepositoryPort,
+    ).executeManyInTenant(["c1", "c2"], "t1");
 
     expect(result).toBe(found);
     expect(repository.findManyByIdsInTenant).toHaveBeenCalledWith(["c1", "c2"], "t1");
@@ -143,7 +145,9 @@ describe("UpsertCourseLocaleUseCase (ENT-46)", () => {
       origin: "AI" as const,
     };
 
-    await new UpsertCourseLocaleUseCase(repository as unknown as CourseLocaleRepositoryPort).execute(data);
+    await new UpsertCourseLocaleUseCase(
+      repository as unknown as CourseLocaleRepositoryPort,
+    ).execute(data);
 
     expect(repository.upsert).toHaveBeenCalledWith(data);
   });

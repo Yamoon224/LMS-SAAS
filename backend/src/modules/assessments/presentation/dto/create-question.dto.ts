@@ -17,7 +17,7 @@ import { QuestionType } from "../../domain/question-type";
 export class CreateOptionDto {
   @ApiProperty({ example: "Paris" })
   @IsString()
-  @Length(1, 500)
+  @Length(1, 1000)
   label!: string;
 
   @ApiProperty({ default: false })

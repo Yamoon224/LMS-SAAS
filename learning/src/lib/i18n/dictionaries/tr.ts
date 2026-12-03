@@ -528,6 +528,7 @@ export const tr: Copy = {
     offlineHint: "Doğrudan kuruma ödendi ve kurum tarafından onaylandı.",
     openCourse: "Eğitimi aç",
     askRefund: "İade talep et",
+    invoice: "Fatura",
     status: {
       PENDING: "Ödeme bekleniyor",
       SUCCEEDED: "Ödendi",

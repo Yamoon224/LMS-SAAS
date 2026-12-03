@@ -83,7 +83,10 @@ async function handler(request: NextRequest, { params }: { params: Promise<{ pat
     const newToken = await trySilentRefresh();
     if (!newToken) {
       await clearSessionCookies();
-      return NextResponse.json({ message: "Session expirée, veuillez vous reconnecter." }, { status: 401 });
+      return NextResponse.json(
+        { message: "Session expirée, veuillez vous reconnecter." },
+        { status: 401 },
+      );
     }
     try {
       backendResponse = await forward(request, path, newToken, bodyText, slug);
@@ -100,7 +103,12 @@ async function handler(request: NextRequest, { params }: { params: Promise<{ pat
   // Téléchargements (ex. fichier .ics d'une session live) : le nom de fichier fixé par le backend est conservé.
   const disposition = backendResponse.headers.get("content-disposition");
   if (disposition) headers["content-disposition"] = disposition;
-  return new NextResponse(await backendResponse.text(), { status: backendResponse.status, headers });
+  // Les PDF (factures) sont relayés tels quels : les relire comme du texte corromprait les octets.
+  const isBinary = /^(application\/pdf|application\/octet-stream|image\/)/.test(
+    headers["content-type"] ?? "",
+  );
+  const body = isBinary ? await backendResponse.arrayBuffer() : await backendResponse.text();
+  return new NextResponse(body, { status: backendResponse.status, headers });
 }
 
 export { handler as GET, handler as POST, handler as PATCH };

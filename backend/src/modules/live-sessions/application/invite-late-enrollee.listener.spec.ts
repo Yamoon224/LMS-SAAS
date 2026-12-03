@@ -26,8 +26,8 @@ describe("InviteLateEnrolleeListener (ENT-55)", () => {
     await listener.handle(event);
     expect(repo.listByCourse).toHaveBeenCalledWith("c1");
     expect(provider.addAttendees).toHaveBeenCalledTimes(2);
-    expect(provider.addAttendees).toHaveBeenCalledWith("ga", ["a@ex.com"]);
-    expect(provider.addAttendees).toHaveBeenCalledWith("gb", ["a@ex.com"]);
+    expect(provider.addAttendees).toHaveBeenCalledWith("ga", ["a@ex.com"], "t1");
+    expect(provider.addAttendees).toHaveBeenCalledWith("gb", ["a@ex.com"], "t1");
   });
 
   it("ignore les sessions non planifiées ou sans lien et ne cherche pas l'utilisateur", async () => {
@@ -53,6 +53,6 @@ describe("InviteLateEnrolleeListener (ENT-55)", () => {
     ]);
     await listener.handle(event);
     expect(provider.addAttendees).toHaveBeenCalledTimes(1);
-    expect(provider.addAttendees).toHaveBeenCalledWith("g2", ["a@ex.com"]);
+    expect(provider.addAttendees).toHaveBeenCalledWith("g2", ["a@ex.com"], "t1");
   });
 });

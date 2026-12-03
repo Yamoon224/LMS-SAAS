@@ -18,6 +18,12 @@ export class UpdateBrandingDto {
   @MaxLength(600)
   logoUrl?: string | null;
 
+  @ApiPropertyOptional({ example: "https://cdn.acme.com/banniere.jpg", nullable: true, description: "Absent : conservée ; null : retirée." })
+  @IsOptional()
+  @IsString()
+  @MaxLength(600)
+  bannerUrl?: string | null;
+
   @ApiPropertyOptional({ example: "#1D4ED8", nullable: true })
   @IsOptional()
   @IsString()

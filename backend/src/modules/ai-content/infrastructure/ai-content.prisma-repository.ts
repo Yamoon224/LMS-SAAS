@@ -5,6 +5,8 @@ import { PrismaService } from "@shared/prisma/prisma.service";
 import { ExamHasAttemptsError, QuizHasAttemptsError } from "../domain/ai-content.errors";
 import type { AiContentRepositoryPort } from "../domain/ai-content.repository.port";
 import type {
+  AiReviewScope,
+  AiReviewStatus,
   CourseContentDigest,
   GeneratedQuestion,
   ModuleDigest,
@@ -45,6 +47,7 @@ export class AiContentPrismaRepository implements AiContentRepositoryPort {
   constructor(private readonly prisma: PrismaService) {}
 
   async createModule(courseId: string, data: ModuleToCreate) {
+    const draftAt = new Date();
     return this.prisma.$transaction(async (tx) => {
       const last = await tx.module.aggregate({ where: { courseId }, _max: { order: true } });
       const courseModule = await tx.module.create({
@@ -53,6 +56,7 @@ export class AiContentPrismaRepository implements AiContentRepositoryPort {
           title: data.title,
           description: data.description,
           order: (last._max.order ?? 0) + 1,
+          aiDraftAt: draftAt,
         },
       });
       for (const [index, lesson] of data.lessons.entries()) {
@@ -64,6 +68,22 @@ export class AiContentPrismaRepository implements AiContentRepositoryPort {
             contentHtml: lesson.contentHtml,
             resourceType: "TEXT",
             isMandatory: lesson.isMandatory,
+            aiDraftAt: draftAt,
+          },
+        });
+      }
+      for (const [index, download] of (data.downloads ?? []).entries()) {
+        await tx.lesson.create({
+          data: {
+            moduleId: courseModule.id,
+            title: download.title,
+            order: data.lessons.length + index + 1,
+            contentHtml: download.contentHtml,
+            resourceType: "LINK",
+            storageUrl: download.url,
+            downloadAllowed: true,
+            isMandatory: false,
+            aiDraftAt: draftAt,
           },
         });
       }
@@ -75,6 +95,7 @@ export class AiContentPrismaRepository implements AiContentRepositoryPort {
             shuffleQuestions: true,
             shuffleAnswers: true,
             resultsDisplay: "SCORE_AND_ANSWERS",
+            aiDraftAt: draftAt,
           },
         });
         for (const [index, question] of data.quiz.entries()) {
@@ -151,9 +172,12 @@ export class AiContentPrismaRepository implements AiContentRepositoryPort {
               shuffleQuestions: true,
               shuffleAnswers: true,
               resultsDisplay: "SCORE_AND_ANSWERS",
+              aiDraftAt: new Date(),
             },
           })
         ).id;
+      if (existing)
+        await tx.quiz.update({ where: { id: quizId }, data: { aiDraftAt: new Date() } });
       let start = 0;
       if (existing && mode === "replace") {
         if ((await tx.attempt.count({ where: { quizId } })) > 0) throw new QuizHasAttemptsError();
@@ -183,6 +207,7 @@ export class AiContentPrismaRepository implements AiContentRepositoryPort {
         timeLimitMinutes: 30,
         allowReentry: false,
       };
+      const draftAt = new Date();
       let examId: string;
       let start = 0;
       if (existing) {
@@ -190,13 +215,17 @@ export class AiContentPrismaRepository implements AiContentRepositoryPort {
         if (mode === "replace") {
           if ((await tx.attempt.count({ where: { examId } })) > 0) throw new ExamHasAttemptsError();
           await tx.question.deleteMany({ where: { examId } });
-          await tx.exam.update({ where: { id: examId }, data: settings });
+          await tx.exam.update({
+            where: { id: examId },
+            data: { ...settings, aiDraftAt: draftAt },
+          });
         } else {
           const last = await tx.question.aggregate({ where: { examId }, _max: { order: true } });
           start = last._max.order ?? 0;
+          await tx.exam.update({ where: { id: examId }, data: { aiDraftAt: draftAt } });
         }
       } else {
-        examId = (await tx.exam.create({ data: { courseId, ...settings } })).id;
+        examId = (await tx.exam.create({ data: { courseId, ...settings, aiDraftAt: draftAt } })).id;
       }
       for (const [index, question] of questions.entries()) {
         await tx.question.create({
@@ -207,6 +236,62 @@ export class AiContentPrismaRepository implements AiContentRepositoryPort {
         });
       }
       return { examId, questions: questions.length };
+    });
+  }
+
+  async readReviewStatus(courseId: string): Promise<AiReviewStatus> {
+    const pending = { not: null } as const;
+    const [modules, exam] = await Promise.all([
+      this.prisma.module.findMany({
+        where: {
+          courseId,
+          OR: [
+            { aiDraftAt: pending },
+            { lessons: { some: { aiDraftAt: pending } } },
+            { quiz: { is: { aiDraftAt: pending } } },
+          ],
+        },
+        orderBy: { order: "asc" },
+        select: { id: true, title: true },
+      }),
+      this.prisma.exam.count({ where: { courseId, aiDraftAt: pending } }),
+    ]);
+    return {
+      modules: modules.map((entry) => ({ moduleId: entry.id, title: entry.title })),
+      exam: exam > 0,
+      pendingCount: modules.length + (exam > 0 ? 1 : 0),
+    };
+  }
+
+  async markReviewed(courseId: string, scope: AiReviewScope): Promise<number> {
+    const everything = !scope.moduleId && !scope.exam;
+    const pending = { not: null } as const;
+    const cleared = { aiDraftAt: null };
+    return this.prisma.$transaction(async (tx) => {
+      let updated = 0;
+      if (scope.moduleId || everything) {
+        const modules = await tx.module.findMany({
+          where: scope.moduleId ? { id: scope.moduleId, courseId } : { courseId },
+          select: { id: true },
+        });
+        const ids = modules.map((entry) => entry.id);
+        const where = { aiDraftAt: pending };
+        updated += (
+          await tx.module.updateMany({ where: { id: { in: ids }, ...where }, data: cleared })
+        ).count;
+        updated += (
+          await tx.lesson.updateMany({ where: { moduleId: { in: ids }, ...where }, data: cleared })
+        ).count;
+        updated += (
+          await tx.quiz.updateMany({ where: { moduleId: { in: ids }, ...where }, data: cleared })
+        ).count;
+      }
+      if (scope.exam || everything) {
+        updated += (
+          await tx.exam.updateMany({ where: { courseId, aiDraftAt: pending }, data: cleared })
+        ).count;
+      }
+      return updated;
     });
   }
 }

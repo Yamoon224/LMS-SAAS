@@ -503,6 +503,7 @@ export const zh: Copy = {
     offlineHint: "已直接向机构付款，并由机构确认。",
     openCourse: "打开课程",
     askRefund: "申请退款",
+    invoice: "发票",
     status: {
       PENDING: "待付款",
       SUCCEEDED: "已付款",

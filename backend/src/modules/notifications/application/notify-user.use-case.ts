@@ -1,7 +1,8 @@
 import { UsersFacade } from "@modules/users/users.facade";
-import { Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
 
 import { NotificationChannel } from "../domain/notification-channel";
+import { WHATSAPP_SENDER, type WhatsappSenderPort } from "../domain/whatsapp-sender.port";
 
 import { EnqueueNotificationUseCase } from "./enqueue-notification.use-case";
 
@@ -25,6 +26,7 @@ export class NotifyUserUseCase {
   constructor(
     private readonly enqueueNotificationUseCase: EnqueueNotificationUseCase,
     private readonly usersFacade: UsersFacade,
+    @Inject(WHATSAPP_SENDER) private readonly whatsappSender: WhatsappSenderPort,
   ) {}
 
   async execute(input: NotifyUserInput): Promise<void> {
@@ -32,6 +34,12 @@ export class NotifyUserUseCase {
     if (!user) {
       this.logger.warn(`Destinataire introuvable pour la notification "${input.templateKey}": ${input.userId}`);
       return;
+    }
+
+    // ENT-56 : WhatsApp est facultatif. Passerelle non configurée ou destinataire sans numéro : on n'enfile rien
+    // (pas de notification en échec ni de nouvelle tentative inutile).
+    if (input.channel === NotificationChannel.WHATSAPP) {
+      if (!user.phone || !(await this.whatsappSender.isEnabled())) return;
     }
 
     const firstName = user.fullName.split(" ")[0] ?? user.fullName;

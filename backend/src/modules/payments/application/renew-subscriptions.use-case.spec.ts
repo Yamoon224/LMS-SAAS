@@ -3,6 +3,7 @@ import type { SubscriptionsFacade } from "@modules/subscriptions/subscriptions.f
 import type { InitiatePaymentUseCase } from "./initiate-payment.use-case";
 import type { ListAvailableMethodsUseCase } from "./list-available-methods.use-case";
 import { RenewDueSubscriptionsUseCase } from "./renew-subscriptions.use-case";
+import type { ChargeSavedCardUseCase } from "./saved-card.use-cases";
 
 const NOW = new Date("2026-11-20T00:00:00Z");
 
@@ -26,12 +27,14 @@ function setup(methods: string[] = ["CARD", "MTN_MOMO"]) {
       .mockResolvedValue({ paymentId: "pay-1", checkout: { checkoutUrl: "https://pay/1", providerReference: "r", isAsync: false } }),
   };
   const list = { execute: jest.fn().mockResolvedValue(methods) };
+  const chargeCard = { execute: jest.fn().mockResolvedValue(null) };
   const useCase = new RenewDueSubscriptionsUseCase(
     facade as unknown as SubscriptionsFacade,
     initiate as unknown as InitiatePaymentUseCase,
     list as unknown as ListAvailableMethodsUseCase,
+    chargeCard as unknown as ChargeSavedCardUseCase,
   );
-  return { facade, initiate, list, useCase };
+  return { facade, initiate, list, chargeCard, useCase };
 }
 
 describe("RenewDueSubscriptionsUseCase", () => {
@@ -117,5 +120,36 @@ describe("RenewDueSubscriptionsUseCase", () => {
     facade.listRenewalCandidateIds.mockResolvedValue([]);
     await useCase.execute();
     expect(facade.listRenewalCandidateIds.mock.calls[0]?.[0]).toBeInstanceOf(Date);
+  });
+
+  it("prélève la carte mémorisée quand c'est possible, sans créer de lien de paiement", async () => {
+    const { facade, initiate, chargeCard, useCase } = setup();
+    facade.listRenewalCandidateIds.mockResolvedValue(["s1"]);
+    facade.beginRenewal.mockResolvedValue(quote("s1", 19900));
+    chargeCard.execute.mockResolvedValue({ paymentId: "pay-card" });
+
+    const report = await useCase.execute(NOW);
+
+    expect(report).toEqual({ candidates: 1, requested: 1, skipped: 0, failed: 0 });
+    expect(chargeCard.execute).toHaveBeenCalledWith({
+      tenantId: "tenant-s1",
+      subscriptionId: "s1",
+      amount: 19900,
+      currency: "XOF",
+    });
+    expect(initiate.execute).not.toHaveBeenCalled();
+    expect(facade.attachRenewalPayment).toHaveBeenCalledWith("s1", "pay-card", null, "XOF");
+  });
+
+  it("bascule sur le lien de paiement quand le prélèvement de la carte n'est pas possible", async () => {
+    const { facade, initiate, chargeCard, useCase } = setup();
+    facade.listRenewalCandidateIds.mockResolvedValue(["s1"]);
+    facade.beginRenewal.mockResolvedValue(quote("s1"));
+    chargeCard.execute.mockResolvedValue(null);
+
+    await useCase.execute(NOW);
+
+    expect(initiate.execute).toHaveBeenCalledTimes(1);
+    expect(facade.attachRenewalPayment).toHaveBeenCalledWith("s1", "pay-1", "https://pay/1", "XOF");
   });
 });

@@ -22,6 +22,7 @@ const DEFAULT_RULES: QuizRulesValues = {
   shuffleAnswers: true,
   resultsDisplay: "SCORE_ONLY",
   requireLiveAttendance: false,
+  weight: 1,
 };
 
 function toDefaults(quiz: Quiz | null): QuizRulesValues {
@@ -32,6 +33,7 @@ function toDefaults(quiz: Quiz | null): QuizRulesValues {
     delayBetweenAttemptsMinutes: quiz.delayBetweenAttemptsMinutes ?? undefined,
     timeLimitMinutes: quiz.timeLimitMinutes ?? undefined,
     questionsToDraw: quiz.questionsToDraw ?? undefined,
+    weight: quiz.weight ?? 1,
   };
 }
 
@@ -108,6 +110,15 @@ export function QuizRulesForm({ moduleId, quiz }: { moduleId: string; quiz: Quiz
               hint="Vide = toutes les questions."
               min={1}
               error={errors.questionsToDraw?.message}
+            />
+            <NumberField
+              register={register}
+              name="weight"
+              label="Poids dans la note finale"
+              hint="Défaut 1 ; 0 = exclu de la note finale pondérée."
+              min={0}
+              max={100}
+              error={errors.weight?.message}
             />
             <div className="flex flex-col gap-1.5">
               <Label required>Affichage des résultats</Label>

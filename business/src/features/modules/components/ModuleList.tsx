@@ -11,11 +11,13 @@ import { useReorderModules } from "../hooks/useReorderModules";
 import { CreateModuleDialog } from "./CreateModuleDialog";
 
 import { ErrorBanner } from "@/components/feedback/ErrorBanner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { RowActions } from "@/components/ui/row-actions";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAiReview } from "@/features/ai-content/hooks/useAiContent";
 import { LessonList } from "@/features/lessons/components/LessonList";
 
 /**
@@ -25,6 +27,8 @@ import { LessonList } from "@/features/lessons/components/LessonList";
  */
 export function ModuleList({ courseId }: { courseId: string }) {
   const { data: modules, isLoading, isError, error } = useModules(courseId);
+  const aiReview = useAiReview(courseId);
+  const aiDraftIds = new Set(aiReview.data?.modules.map((entry) => entry.moduleId) ?? []);
   const deleteModule = useDeleteModule(courseId);
   const reorderModules = useReorderModules(courseId);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -83,6 +87,7 @@ export function ModuleList({ courseId }: { courseId: string }) {
                     )}
                     <span className="shrink-0 text-xs text-muted-foreground">{index + 1}.</span>
                     <span className="truncate text-sm font-medium">{courseModule.title}</span>
+                    {aiDraftIds.has(courseModule.id) && <Badge variant="warning">Brouillon IA</Badge>}
                   </button>
                   <div className="flex shrink-0 items-center gap-1">
                     <Button size="sm" variant="ghost" asChild>

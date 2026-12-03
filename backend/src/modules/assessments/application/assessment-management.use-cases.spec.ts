@@ -238,3 +238,119 @@ describe("ManageExamQuestionsUseCase", () => {
     expect(missing.repository.removeQuestion).not.toHaveBeenCalled();
   });
 });
+
+describe("ManageQuizQuestionsUseCase.updateQuestion", () => {
+  const existing = {
+    id: "q1",
+    options: [
+      { label: "a", isCorrect: true },
+      { label: "b", isCorrect: false },
+    ],
+  };
+  const build = (attemptsCount: number) => {
+    const repository = {
+      findById: jest.fn().mockResolvedValue({ questions: [existing] }),
+      updateQuestion: jest.fn().mockResolvedValue(undefined),
+      countAttemptsForQuestion: jest.fn().mockResolvedValue(attemptsCount),
+    };
+    return { repository, useCase: new ManageQuizQuestionsUseCase(repository as unknown as QuizRepositoryPort) };
+  };
+
+  it("sanitizes statement, explanation and option labels", async () => {
+    const { useCase, repository } = build(0);
+
+    await useCase.updateQuestion("quiz-1", "q1", {
+      ...question,
+      explanation: "<p>Voir <strong>cours</strong></p><script>x</script>",
+      options: [
+        { label: "<em>a</em><img src=x onerror=alert(1)>", isCorrect: true },
+        { label: "b", isCorrect: false },
+      ],
+    });
+
+    const [id, data] = repository.updateQuestion.mock.calls[0] as [string, CreateQuestionData];
+    expect(id).toBe("q1");
+    expect(data.statementHtml).not.toContain("script");
+    expect(data.explanation).toContain("<strong>cours</strong>");
+    expect(data.explanation).not.toContain("script");
+    expect(data.options[0]?.label).not.toContain("onerror");
+    expect(data.options[0]?.label).toContain("<em>a</em>");
+  });
+
+  it("does not flag answers when nothing but text changed, even with attempts", async () => {
+    const { useCase } = build(3);
+    const result = await useCase.updateQuestion("quiz-1", "q1", question);
+    expect(result).toEqual({ questionId: "q1", attemptsCount: 3, answersAffected: false });
+  });
+
+  it("flags changed answers only when attempts exist", async () => {
+    const changed = { ...question, options: [{ label: "a", isCorrect: false }, { label: "b", isCorrect: true }] };
+    expect((await build(2).useCase.updateQuestion("quiz-1", "q1", changed)).answersAffected).toBe(true);
+    expect((await build(0).useCase.updateQuestion("quiz-1", "q1", changed)).answersAffected).toBe(false);
+  });
+
+  it("refuses a question without any correct option and an unknown question", async () => {
+    const { useCase, repository } = build(0);
+    await expect(useCase.updateQuestion("quiz-1", "q1", { ...question, options: [{ label: "a", isCorrect: false }] })).rejects.toThrow(InvalidQuestionError);
+    await expect(useCase.updateQuestion("quiz-1", "other", question)).rejects.toThrow(NotFoundDomainError);
+    expect(repository.updateQuestion).not.toHaveBeenCalled();
+  });
+});
+
+describe("ManageExamQuestionsUseCase.updateQuestion", () => {
+  const existing = {
+    id: "q1",
+    options: [
+      { label: "a", isCorrect: true },
+      { label: "b", isCorrect: false },
+    ],
+  };
+  const build = (attemptsCount: number) => {
+    const repository = {
+      findById: jest.fn().mockResolvedValue({ questions: [existing] }),
+      updateQuestion: jest.fn().mockResolvedValue(undefined),
+      countAttemptsForQuestion: jest.fn().mockResolvedValue(attemptsCount),
+    };
+    return { repository, useCase: new ManageExamQuestionsUseCase(repository as unknown as ExamRepositoryPort) };
+  };
+
+  it("sanitizes statement, explanation and option labels", async () => {
+    const { useCase, repository } = build(0);
+
+    await useCase.updateQuestion("exam-1", "q1", {
+      ...question,
+      explanation: "<p>Voir <strong>cours</strong></p><script>x</script>",
+      options: [
+        { label: "<em>a</em><img src=x onerror=alert(1)>", isCorrect: true },
+        { label: "b", isCorrect: false },
+      ],
+    });
+
+    const [id, data] = repository.updateQuestion.mock.calls[0] as [string, CreateQuestionData];
+    expect(id).toBe("q1");
+    expect(data.statementHtml).not.toContain("script");
+    expect(data.explanation).toContain("<strong>cours</strong>");
+    expect(data.explanation).not.toContain("script");
+    expect(data.options[0]?.label).not.toContain("onerror");
+    expect(data.options[0]?.label).toContain("<em>a</em>");
+  });
+
+  it("does not flag answers when nothing but text changed, even with attempts", async () => {
+    const { useCase } = build(3);
+    const result = await useCase.updateQuestion("exam-1", "q1", question);
+    expect(result).toEqual({ questionId: "q1", attemptsCount: 3, answersAffected: false });
+  });
+
+  it("flags changed answers only when attempts exist", async () => {
+    const changed = { ...question, options: [{ label: "a", isCorrect: false }, { label: "b", isCorrect: true }] };
+    expect((await build(2).useCase.updateQuestion("exam-1", "q1", changed)).answersAffected).toBe(true);
+    expect((await build(0).useCase.updateQuestion("exam-1", "q1", changed)).answersAffected).toBe(false);
+  });
+
+  it("refuses a question without any correct option and an unknown question", async () => {
+    const { useCase, repository } = build(0);
+    await expect(useCase.updateQuestion("exam-1", "q1", { ...question, options: [{ label: "a", isCorrect: false }] })).rejects.toThrow(InvalidQuestionError);
+    await expect(useCase.updateQuestion("exam-1", "other", question)).rejects.toThrow(NotFoundDomainError);
+    expect(repository.updateQuestion).not.toHaveBeenCalled();
+  });
+});

@@ -1,12 +1,17 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { COURSE_LOCALE_REPOSITORY } from "../domain/course-locale.repository.port";
-import type { CourseLocaleInfo, CourseLocaleRepositoryPort } from "../domain/course-locale.repository.port";
+import type {
+  CourseLocaleInfo,
+  CourseLocaleRepositoryPort,
+} from "../domain/course-locale.repository.port";
 
 /** PUB-17 : langues d'une formation et publication de la fiche traduite. */
 @Injectable()
 export class ManageCourseLocalesUseCase {
-  constructor(@Inject(COURSE_LOCALE_REPOSITORY) private readonly repository: CourseLocaleRepositoryPort) {}
+  constructor(
+    @Inject(COURSE_LOCALE_REPOSITORY) private readonly repository: CourseLocaleRepositoryPort,
+  ) {}
 
   list(courseId: string): Promise<CourseLocaleInfo[]> {
     return this.repository.listByCourse(courseId);

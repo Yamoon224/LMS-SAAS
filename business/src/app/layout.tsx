@@ -5,6 +5,8 @@ import "./globals.css";
 
 import { Providers } from "./providers";
 
+import { getTenantIcons } from "@/lib/tenant-icons";
+
 const plexSans = localFont({
   src: [
     { path: "./fonts/ibm-plex-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
@@ -24,13 +26,17 @@ const spaceGrotesk = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Back-office Entreprise - SaaS LMS",
-    template: "%s - Entreprise SaaS LMS",
-  },
-  description: "Back-office Entreprise : gestion des formations, apprenants et équipes.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: {
+      default: "Back-office Entreprise - SaaS LMS",
+      template: "%s - Entreprise SaaS LMS",
+    },
+    description: "Back-office Entreprise : gestion des formations, apprenants et équipes.",
+    // Logo de l'entreprise s'il existe, sinon icône de l'application.
+    icons: await getTenantIcons(),
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",

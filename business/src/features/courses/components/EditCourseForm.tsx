@@ -56,6 +56,11 @@ export function EditCourseForm({ course }: { course: CourseDetail }) {
   const instructorIds = watch("instructorIds");
   const level = watch("level") ?? "";
   const coverImageUrl = watch("coverImageUrl") ?? "";
+  const coverPrompt = {
+    title: watch("title") ?? "",
+    subtitle: watch("subtitle") ?? "",
+    category: watch("category") ?? "",
+  };
 
   async function onSubmit(values: UpdateCourseValues) {
     await updateCourse.mutateAsync(values);
@@ -73,6 +78,7 @@ export function EditCourseForm({ course }: { course: CourseDetail }) {
         level={level}
         onLevelChange={(value) => setValue("level", value, { shouldDirty: true })}
         coverImageUrl={coverImageUrl}
+        coverPrompt={coverPrompt}
         onCoverImageUrlChange={(value) =>
           setValue("coverImageUrl", value, { shouldValidate: true, shouldDirty: true })
         }

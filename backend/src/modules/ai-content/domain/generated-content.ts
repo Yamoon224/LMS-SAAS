@@ -34,11 +34,33 @@ export interface GeneratedModuleContent {
   quiz: GeneratedQuestion[];
 }
 
+/** Document téléchargeable rattaché au module : leçon de type lien, téléchargement autorisé. */
+export interface GeneratedDownload {
+  title: string;
+  contentHtml: string;
+  url: string;
+}
+
 export interface ModuleToCreate {
   title: string;
   description: string | null;
   lessons: GeneratedLesson[];
   quiz: GeneratedQuestion[];
+  downloads?: GeneratedDownload[];
+}
+
+/** Contenu généré par IA qui attend une relecture avant publication de la formation. */
+export interface AiReviewStatus {
+  modules: { moduleId: string; title: string }[];
+  exam: boolean;
+  /** Modules à relire, plus l'examen s'il est à relire. */
+  pendingCount: number;
+}
+
+/** Périmètre de « marquer comme relu » : un module, l'examen, ou tout (aucun des deux). */
+export interface AiReviewScope {
+  moduleId?: string;
+  exam?: boolean;
 }
 
 /** Contenu d'un module déjà persisté, tel que lu pour construire son quiz. */

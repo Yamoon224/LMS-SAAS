@@ -1,8 +1,10 @@
-import { Inject, Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger, Optional } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { DomainError, NotFoundDomainError } from "@shared/errors";
 
-import type { RawWebhookEvent } from "../domain/gateway.types";
+import type { PaymentResult, RawWebhookEvent } from "../domain/gateway.types";
+import { PAYMENT_AUTHORIZATION_REPOSITORY } from "../domain/payment-authorization.repository.port";
+import type { PaymentAuthorizationRepositoryPort } from "../domain/payment-authorization.repository.port";
 import { PAYMENT_GATEWAY_REGISTRY } from "../domain/payment-gateway-registry.port";
 import type { PaymentGatewayRegistryPort } from "../domain/payment-gateway-registry.port";
 import type { PaymentGateway } from "../domain/payment-gateway.port";
@@ -38,6 +40,10 @@ export class ProcessWebhookUseCase {
     @Inject(PAYMENT_REPOSITORY) private readonly paymentRepository: PaymentRepositoryPort,
     private readonly eventEmitter: EventEmitter2,
     @Inject(WEBHOOK_EVENT_LOG) private readonly eventLog: WebhookEventLogPort,
+    /** ENT-03 : mémorisation de la carte après un paiement d'abonnement réussi (optionnel : absent = pas de prélèvement). */
+    @Optional()
+    @Inject(PAYMENT_AUTHORIZATION_REPOSITORY)
+    private readonly authorizations?: PaymentAuthorizationRepositoryPort,
   ) {}
 
   async execute(providerCode: string, rawEvent: RawWebhookEvent): Promise<void> {
@@ -108,6 +114,7 @@ export class ProcessWebhookUseCase {
     if (verifiedResult.status === "SUCCEEDED") {
       payment.markSucceeded(verifiedResult.providerFee);
       await this.paymentRepository.save(payment);
+      await this.rememberCard(gateway, payment, verifiedResult.authorization);
       this.eventEmitter.emit("payment.succeeded", new PaymentSucceededEvent(payment));
     } else if (verifiedResult.status === "FAILED") {
       payment.markFailed();
@@ -115,6 +122,30 @@ export class ProcessWebhookUseCase {
       this.eventEmitter.emit("payment.failed", new PaymentFailedEvent(payment));
     }
     return verifiedResult.status;
+  }
+
+  /**
+   * ENT-03 : après un paiement d'ABONNEMENT par carte, mémorise l'autorisation réutilisable du fournisseur pour
+   * les renouvellements suivants. Un échec de mémorisation ne doit jamais invalider un paiement déjà encaissé.
+   */
+  private async rememberCard(
+    gateway: PaymentGateway,
+    payment: Payment,
+    authorization: PaymentResult["authorization"],
+  ): Promise<void> {
+    if (!this.authorizations || !authorization || payment.type !== "SUBSCRIPTION") return;
+    try {
+      await this.authorizations.upsert({
+        tenantId: payment.tenantId,
+        providerCode: gateway.code,
+        authorizationCode: authorization.code,
+        customerEmail: authorization.customerEmail,
+        last4: authorization.last4,
+        brand: authorization.brand,
+      });
+    } catch (error) {
+      this.logger.warn(`Mémorisation de la carte impossible (${payment.tenantId}) : ${String(error)}`);
+    }
   }
 
   /** Expire un paiement resté en attente trop longtemps (motif « expiré ») : même événement `payment.failed`. */

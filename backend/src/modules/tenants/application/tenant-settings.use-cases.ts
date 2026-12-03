@@ -38,7 +38,12 @@ export interface PayoutAccountView {
 
 export interface TenantSettingsView {
   displayName: string;
-  branding: { logoUrl: string | null; primaryColor: string | null; secondaryColor: string | null };
+  branding: {
+    logoUrl: string | null;
+    bannerUrl: string | null;
+    primaryColor: string | null;
+    secondaryColor: string | null;
+  };
   contactEmail: string | null;
   contactPhone: string | null;
   legalInfo: { legalName: string | null; registrationNumber: string | null; taxId: string | null; address: string | null };
@@ -81,7 +86,12 @@ export function toSettingsView(settings: TenantSettingsRecord): TenantSettingsVi
   }
   return {
     displayName: settings.name,
-    branding: { logoUrl: publicBranding.logoUrl, primaryColor: publicBranding.primaryColor, secondaryColor },
+    branding: {
+      logoUrl: publicBranding.logoUrl,
+      bannerUrl: publicBranding.bannerUrl,
+      primaryColor: publicBranding.primaryColor,
+      secondaryColor,
+    },
     contactEmail: settings.contactEmail,
     contactPhone: settings.contactPhone,
     legalInfo: {
@@ -105,6 +115,8 @@ async function loadSettings(repository: TenantRepositoryPort, tenantId: string):
 export interface BrandingInput {
   displayName?: unknown;
   logoUrl?: unknown;
+  /** Absent : la bannière actuelle est conservée ; `null` ou "" : elle est retirée. */
+  bannerUrl?: unknown;
   primaryColor?: unknown;
   secondaryColor?: unknown;
 }
@@ -150,9 +162,9 @@ export class UpdateTenantSettingsUseCase {
   ) {}
 
   /** Logo : URL https, ou fichier téléversé dans notre propre stockage (qui peut n'être qu'en http en développement). */
-  private normalizeLogoUrl(value: unknown): string | null {
+  private normalizeLogoUrl(value: unknown, label = "L'URL du logo"): string | null {
     if (typeof value === "string" && this.logoStorage?.isOwnUrl(value.trim())) return value.trim();
-    return normalizeHttpsUrl(value, "L'URL du logo");
+    return normalizeHttpsUrl(value, label);
   }
 
   async updateBranding(tenantId: string, actorId: string, input: BrandingInput): Promise<TenantSettingsView> {
@@ -160,6 +172,10 @@ export class UpdateTenantSettingsUseCase {
     const name = normalizeText(input.displayName, "Le nom d'affichage", 120, { required: true }) as string;
     const next = {
       logoUrl: this.normalizeLogoUrl(input.logoUrl),
+      bannerUrl:
+        input.bannerUrl === undefined
+          ? extractPublicBranding(current.branding).bannerUrl
+          : this.normalizeLogoUrl(input.bannerUrl, "L'URL de la bannière"),
       primaryColor: normalizeHexColor(input.primaryColor, "La couleur principale"),
       secondaryColor: normalizeHexColor(input.secondaryColor, "La couleur secondaire"),
     };

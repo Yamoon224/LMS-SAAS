@@ -66,8 +66,19 @@ describe("validateConfig", () => {
   const smtp = { host: "smtp.example.com", port: 587, fromAddress: "no-reply@example.com" };
 
   it("accepte une configuration SMTP valide et normalise les valeurs en texte", () => {
-    const result = validateConfig("EMAIL_SMTP", { ...smtp, secure: false, password: "s3cret" }, [], none, NO_ENV);
-    expect(result.values).toEqual({ host: "smtp.example.com", port: "587", secure: "false", fromAddress: "no-reply@example.com" });
+    const result = validateConfig(
+      "EMAIL_SMTP",
+      { ...smtp, secure: false, password: "s3cret" },
+      [],
+      none,
+      NO_ENV,
+    );
+    expect(result.values).toEqual({
+      host: "smtp.example.com",
+      port: "587",
+      secure: "false",
+      fromAddress: "no-reply@example.com",
+    });
     expect(result.newSecrets).toEqual({ password: "s3cret" });
   });
 
@@ -76,12 +87,20 @@ describe("validateConfig", () => {
   });
 
   it("refuse un champ inconnu", () => {
-    expect(() => validateConfig("EMAIL_SMTP", { ...smtp, evil: "x" }, [], none, NO_ENV)).toThrow(/Champ inconnu/);
+    expect(() => validateConfig("EMAIL_SMTP", { ...smtp, evil: "x" }, [], none, NO_ENV)).toThrow(
+      /Champ inconnu/,
+    );
   });
 
   it("liste tous les problèmes en une fois", () => {
     try {
-      validateConfig("EMAIL_SMTP", { host: "localhost", port: 99999, fromAddress: "pas-un-mail" }, [], none, NO_ENV);
+      validateConfig(
+        "EMAIL_SMTP",
+        { host: "localhost", port: 99999, fromAddress: "pas-un-mail" },
+        [],
+        none,
+        NO_ENV,
+      );
       throw new Error("aurait dû échouer");
     } catch (error) {
       expect(error).toBeInstanceOf(InvalidIntegrationConfigError);
@@ -90,43 +109,72 @@ describe("validateConfig", () => {
   });
 
   it("exige les champs obligatoires sans repli", () => {
-    expect(() => validateConfig("SMS_GATEWAY", {}, [], none, NO_ENV)).toThrow(/URL de l'API : champ obligatoire/);
+    expect(() => validateConfig("SMS_GATEWAY", {}, [], none, NO_ENV)).toThrow(
+      /URL de l'API : champ obligatoire/,
+    );
   });
 
   it("un champ obligatoire peut être couvert par l'environnement", () => {
     const env = { SMS_API_URL: "https://sms.example.org", SMS_API_KEY: "k" };
-    expect(validateConfig("SMS_GATEWAY", { senderId: "Acme" }, [], none, env).values).toEqual({ senderId: "Acme" });
+    expect(validateConfig("SMS_GATEWAY", { senderId: "Acme" }, [], none, env).values).toEqual({
+      senderId: "Acme",
+    });
   });
 
   it("un secret absent ou vide est conservé quand il existe déjà", () => {
     const stored = new Set(["apiKey"]);
-    const result = validateConfig("SMS_GATEWAY", { apiUrl: "https://sms.example.org", apiKey: "" }, [], stored, NO_ENV);
+    const result = validateConfig(
+      "SMS_GATEWAY",
+      { apiUrl: "https://sms.example.org", apiKey: "" },
+      [],
+      stored,
+      NO_ENV,
+    );
     expect(result.newSecrets).toEqual({});
     expect(result.clearedSecrets).toEqual([]);
   });
 
   it("un secret obligatoire jamais enregistré est exigé", () => {
-    expect(() => validateConfig("SMS_GATEWAY", { apiUrl: "https://sms.example.org" }, [], none, NO_ENV)).toThrow(/Clé API/);
+    expect(() =>
+      validateConfig("SMS_GATEWAY", { apiUrl: "https://sms.example.org" }, [], none, NO_ENV),
+    ).toThrow(/Clé API/);
   });
 
   it("clearSecrets supprime un secret, et refuse si c'est un secret obligatoire sans repli", () => {
     expect(() =>
-      validateConfig("SMS_GATEWAY", { apiUrl: "https://sms.example.org" }, ["apiKey"], new Set(["apiKey"]), NO_ENV),
+      validateConfig(
+        "SMS_GATEWAY",
+        { apiUrl: "https://sms.example.org" },
+        ["apiKey"],
+        new Set(["apiKey"]),
+        NO_ENV,
+      ),
     ).toThrow(/Clé API/);
     const result = validateConfig("EMAIL_SMTP", smtp, ["password"], new Set(["password"]), NO_ENV);
     expect(result.clearedSecrets).toEqual(["password"]);
   });
-
 });
 
 describe("validateConfig : URL et clés", () => {
   it("refuse une URL non HTTPS ou interne", () => {
-    expect(() => validateConfig("AI_TRANSLATION", { apiUrl: "http://api.example.com", apiKey: "k" }, [], none, NO_ENV)).toThrow(
-      /https/,
-    );
-    expect(() => validateConfig("AI_TRANSLATION", { apiUrl: "https://169.254.169.254/", apiKey: "k" }, [], none, NO_ENV)).toThrow(
-      /privée/,
-    );
+    expect(() =>
+      validateConfig(
+        "AI_TRANSLATION",
+        { apiUrl: "http://api.example.com", apiKey: "k" },
+        [],
+        none,
+        NO_ENV,
+      ),
+    ).toThrow(/https/);
+    expect(() =>
+      validateConfig(
+        "AI_TRANSLATION",
+        { apiUrl: "https://169.254.169.254/", apiKey: "k" },
+        [],
+        none,
+        NO_ENV,
+      ),
+    ).toThrow(/privée/);
   });
 
   it("refuse une clé privée Google qui n'est pas au format PEM", () => {
@@ -152,11 +200,15 @@ describe("resolveValues", () => {
   });
 
   it("une valeur vide en base n'écrase pas l'environnement", () => {
-    expect(resolveValues("EMAIL_SMTP", { host: "  " }, { SMTP_HOST: "env.example.com" }).host).toBe("env.example.com");
+    expect(resolveValues("EMAIL_SMTP", { host: "  " }, { SMTP_HOST: "env.example.com" }).host).toBe(
+      "env.example.com",
+    );
   });
 
   it("garde l'URL DeepL par défaut", () => {
-    expect(resolveValues("AI_TRANSLATION", {}, NO_ENV).apiUrl).toBe("https://api-free.deepl.com/v2/translate");
+    expect(resolveValues("AI_TRANSLATION", {}, NO_ENV).apiUrl).toBe(
+      "https://api-free.deepl.com/v2/translate",
+    );
   });
 });
 
@@ -174,9 +226,27 @@ describe("configSource", () => {
 
 describe("catalogue", () => {
   it("chaque provider a au moins un secret ou un champ, et des clés uniques", () => {
-    for (const provider of ["AI_TRANSLATION", "AI_CONTENT", "EMAIL_SMTP", "SMS_GATEWAY", "GOOGLE_CALENDAR"]) {
+    for (const provider of [
+      "AI_TRANSLATION",
+      "AI_CONTENT",
+      "AI_IMAGE",
+      "EMAIL_SMTP",
+      "SMS_GATEWAY",
+      "GOOGLE_CALENDAR",
+    ]) {
       const keys = getDefinition(provider).fields.map((field) => field.key);
       expect(new Set(keys).size).toBe(keys.length);
     }
+  });
+});
+
+describe("fournisseur AI_IMAGE", () => {
+  it("n'est pas configuré sans clé et utilise OpenRouter par défaut", () => {
+    const definition = getDefinition("AI_IMAGE");
+    const apiKey = definition.fields.find((field) => field.key === "apiKey");
+    expect(apiKey).toMatchObject({ secret: true, envVar: "AI_IMAGE_API_KEY" });
+    expect(definition.fields.find((field) => field.key === "apiUrl")?.defaultValue).toContain(
+      "openrouter.ai",
+    );
   });
 });

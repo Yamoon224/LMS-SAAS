@@ -7,10 +7,15 @@ import { Switch } from "@/components/ui/switch";
 import {
   useCancelPendingPlanChange,
   useCurrentSubscription,
+  useForgetSavedCard,
   usePublicPlans,
+  useSavedCard,
   useSetAutoRenew,
 } from "@/features/subscription/hooks/useSubscription";
-import { BILLING_PERIOD_LABELS, RENEWAL_STATUS_LABELS } from "@/features/subscription/schemas/subscription.schema";
+import {
+  BILLING_PERIOD_LABELS,
+  RENEWAL_STATUS_LABELS,
+} from "@/features/subscription/schemas/subscription.schema";
 import { formatAmount, formatDate } from "@/lib/format";
 
 /** Renouvellement (ENT-03) : interrupteur automatique, dernier renouvellement, changement de plan planifié (ENT-04). */
@@ -19,6 +24,8 @@ export function RenewalCard() {
   const plans = usePublicPlans();
   const setAutoRenew = useSetAutoRenew();
   const cancelPending = useCancelPendingPlanChange();
+  const savedCard = useSavedCard();
+  const forgetCard = useForgetSavedCard();
 
   const current = subscription.data;
   if (!current) return null;
@@ -35,14 +42,15 @@ export function RenewalCard() {
       <CardHeader>
         <CardTitle>Renouvellement</CardTitle>
         <CardDescription>
-          À l’échéance, un lien de paiement vous est envoyé. Sans paiement, une période de grâce de 3 jours s’applique.
+          À l’échéance, votre carte enregistrée est prélevée automatiquement ; sinon un lien de
+          paiement vous est envoyé. Sans paiement, une période de grâce de 3 jours s’applique.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
         <div className="flex items-center justify-between gap-3">
           <Label htmlFor="auto-renew" className="flex flex-col gap-1">
             <span>Renouvellement automatique</span>
-            <span className="font-normal text-muted-foreground">
+            <span className="text-muted-foreground font-normal">
               {current.autoRenew
                 ? "Activé : l’abonnement est renouvelé à chaque échéance."
                 : "Désactivé : l’abonnement prendra fin à l’échéance."}
@@ -55,6 +63,28 @@ export function RenewalCard() {
             onCheckedChange={(checked) => setAutoRenew.mutate(checked)}
           />
         </div>
+
+        {savedCard.data && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3">
+            <div>
+              <p className="text-muted-foreground">
+                Carte enregistrée pour le prélèvement automatique
+              </p>
+              <p className="font-medium">
+                {savedCard.data.brand ? `${savedCard.data.brand.toUpperCase()} ` : ""}
+                {savedCard.data.last4 ? `•••• ${savedCard.data.last4}` : "Carte"}
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={forgetCard.isPending}
+              onClick={() => forgetCard.mutate()}
+            >
+              Oublier la carte
+            </Button>
+          </div>
+        )}
 
         {last && (
           <div className="rounded-md border p-3">
@@ -84,7 +114,12 @@ export function RenewalCard() {
                 le {formatDate(current.pendingChangeAt)}
               </p>
             </div>
-            <Button variant="outline" size="sm" disabled={cancelPending.isPending} onClick={() => cancelPending.mutate()}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={cancelPending.isPending}
+              onClick={() => cancelPending.mutate()}
+            >
               Annuler le changement
             </Button>
           </div>

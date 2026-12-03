@@ -11,6 +11,7 @@ import {
   VIDEO_CONFERENCE_PROVIDER,
   type VideoConferenceProviderPort,
 } from "../domain/video-conference-provider.port";
+import { buildSessionCalendarFile } from "../domain/live-session-calendar-file";
 import { LiveSessionScheduledEvent } from "../live-sessions.events";
 
 export interface ScheduleLiveSessionInput {
@@ -64,6 +65,7 @@ export class ScheduleLiveSessionUseCase {
       durationMinutes: input.durationMinutes,
       timezone: input.timezone,
       attendeeEmails,
+      tenantId: course.tenantId,
     });
 
     session.attachGoogleMeet(event.meetLink, event.providerEventId);
@@ -71,7 +73,15 @@ export class ScheduleLiveSessionUseCase {
 
     this.eventEmitter.emit(
       "live-session.scheduled",
-      new LiveSessionScheduledEvent(session.id, input.courseId, input.title, input.startAt, event.meetLink),
+      new LiveSessionScheduledEvent(
+        session.id,
+        input.courseId,
+        input.title,
+        input.startAt,
+        event.meetLink,
+        buildSessionCalendarFile(session),
+        input.timezone,
+      ),
     );
 
     return session;

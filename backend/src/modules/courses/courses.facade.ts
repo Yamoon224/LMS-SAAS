@@ -4,7 +4,10 @@ import { GetCourseUseCase } from "./application/get-course.use-case";
 import { ListCoursesUseCase } from "./application/list-courses.use-case";
 import { ManageCourseLocalesUseCase } from "./application/manage-course-locales.use-case";
 import { UpsertCourseLocaleUseCase } from "./application/upsert-course-locale.use-case";
-import type { CourseLocaleInfo, UpsertCourseLocaleData } from "./domain/course-locale.repository.port";
+import type {
+  CourseLocaleInfo,
+  UpsertCourseLocaleData,
+} from "./domain/course-locale.repository.port";
 import type { Course } from "./domain/course.entity";
 
 /**
@@ -70,7 +73,11 @@ export class CoursesFacade {
   }
 
   /** PUB-17 : publie ou repasse en brouillon la fiche d'une langue ; false si cette langue n'existe pas. */
-  async setCourseLocaleStatus(courseId: string, locale: string, status: "DRAFT" | "PUBLISHED"): Promise<boolean> {
+  async setCourseLocaleStatus(
+    courseId: string,
+    locale: string,
+    status: "DRAFT" | "PUBLISHED",
+  ): Promise<boolean> {
     return this.manageCourseLocalesUseCase.setStatus(courseId, locale, status);
   }
 }

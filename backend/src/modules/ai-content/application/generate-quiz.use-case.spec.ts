@@ -9,6 +9,7 @@ import {
 import type { AiContentRepositoryPort } from "../domain/ai-content.repository.port";
 import type { ContentGeneratorPort } from "../domain/content-generator.port";
 
+import { buildBilling } from "./ai-billing.fixture";
 import { GenerateQuizUseCase } from "./generate-quiz.use-case";
 
 const questions = [
@@ -77,12 +78,15 @@ function build(
     }),
     quizHasAttempts: jest.fn().mockResolvedValue(options.hasAttempts ?? false),
     saveQuizQuestions: jest.fn().mockResolvedValue({ quizId: "q1", questions: 3 }),
+    readReviewStatus: jest.fn(),
+    markReviewed: jest.fn(),
   };
-  const useCase = new GenerateQuizUseCase(content, courses, generator, repository);
-  return { useCase, generator, content, courses, repository };
+  const { billing, credits } = buildBilling();
+  const useCase = new GenerateQuizUseCase(content, courses, generator, repository, billing);
+  return { useCase, generator, content, courses, repository, billing, credits };
 }
 
-const input = { moduleId: "m1", tenantId: "t1" };
+const input = { moduleId: "m1", tenantId: "t1", userId: "u1" };
 
 describe("GenerateQuizUseCase", () => {
   it("ajoute des questions par défaut (append) et vérifie le module dans le tenant", async () => {

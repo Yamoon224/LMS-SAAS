@@ -5,6 +5,7 @@ import { CourseArchivedEvent, CoursePublishedEvent } from "../courses.events";
 import { CourseStatus } from "../domain/course-status";
 import { CourseType, ProgressionMode } from "../domain/course-type";
 import { Course } from "../domain/course.entity";
+import { UnreviewedAiContentError } from "../domain/course-publication-guard.port";
 import type { CourseRepositoryPort } from "../domain/course.repository.port";
 
 import { ChangeCourseStatusUseCase } from "./change-course-status.use-case";
@@ -34,18 +35,21 @@ function course(status: CourseStatus): Course {
   });
 }
 
-function build(found: Course | null) {
+function build(found: Course | null, unreviewed = 0) {
   const repository = {
     findByIdInTenant: jest.fn().mockResolvedValue(found),
     updateStatus: jest.fn().mockResolvedValue(undefined),
   };
   const emitter = { emit: jest.fn() };
+  const guard = { countUnreviewedAiContent: jest.fn().mockResolvedValue(unreviewed) };
   return {
     repository,
     emitter,
+    guard,
     useCase: new ChangeCourseStatusUseCase(
       repository as unknown as CourseRepositoryPort,
       emitter as unknown as EventEmitter2,
+      guard,
     ),
   };
 }
@@ -59,7 +63,20 @@ describe("ChangeCourseStatusUseCase", () => {
 
       expect(repository.findByIdInTenant).toHaveBeenCalledWith("course-1", "tenant-1");
       expect(repository.updateStatus).toHaveBeenCalledWith("course-1", CourseStatus.PUBLISHED);
-      expect(emitter.emit).toHaveBeenCalledWith("course.published", new CoursePublishedEvent("course-1", "tenant-1"));
+      expect(emitter.emit).toHaveBeenCalledWith(
+        "course.published",
+        new CoursePublishedEvent("course-1", "tenant-1"),
+      );
+    });
+
+    it("refuses publication while AI-generated content is not reviewed", async () => {
+      const { useCase, repository, emitter } = build(course(CourseStatus.DRAFT), 2);
+
+      await expect(useCase.publish("course-1", "tenant-1")).rejects.toThrow(
+        UnreviewedAiContentError,
+      );
+      expect(repository.updateStatus).not.toHaveBeenCalled();
+      expect(emitter.emit).not.toHaveBeenCalled();
     });
 
     it("raises NotFound for an unknown course or one from another tenant", async () => {
@@ -73,7 +90,9 @@ describe("ChangeCourseStatusUseCase", () => {
     it("rejects publishing an archived course without side effects", async () => {
       const { useCase, repository, emitter } = build(course(CourseStatus.ARCHIVED));
 
-      await expect(useCase.publish("course-1", "tenant-1")).rejects.toThrow(InvalidStateTransitionError);
+      await expect(useCase.publish("course-1", "tenant-1")).rejects.toThrow(
+        InvalidStateTransitionError,
+      );
       expect(repository.updateStatus).not.toHaveBeenCalled();
       expect(emitter.emit).not.toHaveBeenCalled();
     });
@@ -99,7 +118,9 @@ describe("ChangeCourseStatusUseCase", () => {
     it("rejects hiding a draft course", async () => {
       const { useCase, repository } = build(course(CourseStatus.DRAFT));
 
-      await expect(useCase.hide("course-1", "tenant-1")).rejects.toThrow(InvalidStateTransitionError);
+      await expect(useCase.hide("course-1", "tenant-1")).rejects.toThrow(
+        InvalidStateTransitionError,
+      );
       expect(repository.updateStatus).not.toHaveBeenCalled();
     });
   });
@@ -111,7 +132,10 @@ describe("ChangeCourseStatusUseCase", () => {
       await useCase.archive("course-1", "tenant-1");
 
       expect(repository.updateStatus).toHaveBeenCalledWith("course-1", CourseStatus.ARCHIVED);
-      expect(emitter.emit).toHaveBeenCalledWith("course.archived", new CourseArchivedEvent("course-1", "tenant-1"));
+      expect(emitter.emit).toHaveBeenCalledWith(
+        "course.archived",
+        new CourseArchivedEvent("course-1", "tenant-1"),
+      );
     });
 
     it("raises NotFound for an unknown course", async () => {
@@ -124,7 +148,9 @@ describe("ChangeCourseStatusUseCase", () => {
     it("rejects archiving an already archived course", async () => {
       const { useCase, repository, emitter } = build(course(CourseStatus.ARCHIVED));
 
-      await expect(useCase.archive("course-1", "tenant-1")).rejects.toThrow(InvalidStateTransitionError);
+      await expect(useCase.archive("course-1", "tenant-1")).rejects.toThrow(
+        InvalidStateTransitionError,
+      );
       expect(repository.updateStatus).not.toHaveBeenCalled();
       expect(emitter.emit).not.toHaveBeenCalled();
     });

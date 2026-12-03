@@ -3,6 +3,7 @@
 import { Ban, CalendarPlus, ExternalLink, Link2, Radio, UserCheck } from "lucide-react";
 import { useState } from "react";
 
+import { GoogleCalendarCard } from "./GoogleCalendarCard";
 import { ReplayUrlDialog } from "./ReplayUrlDialog";
 import { ScheduleLiveSessionDialog } from "./ScheduleLiveSessionDialog";
 import { SessionAttendanceDialog } from "./SessionAttendanceDialog";
@@ -18,9 +19,18 @@ import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/ui/page-header";
 import { RowActions } from "@/components/ui/row-actions";
 import { CourseSelect } from "@/features/courses/components/CourseSelect";
-import { useLiveSessionActions, useLiveSessions } from "@/features/live-sessions/hooks/useLiveSessions";
-import { LIVE_SESSION_STATUS_LABELS, sessionIcsHref } from "@/features/live-sessions/schemas/live-session.schema";
-import type { LiveSessionItem, LiveSessionStatus } from "@/features/live-sessions/schemas/live-session.schema";
+import {
+  useLiveSessionActions,
+  useLiveSessions,
+} from "@/features/live-sessions/hooks/useLiveSessions";
+import {
+  LIVE_SESSION_STATUS_LABELS,
+  sessionIcsHref,
+} from "@/features/live-sessions/schemas/live-session.schema";
+import type {
+  LiveSessionItem,
+  LiveSessionStatus,
+} from "@/features/live-sessions/schemas/live-session.schema";
 import { formatDateTime } from "@/lib/format";
 
 const STATUS_VARIANTS: Record<LiveSessionStatus, BadgeProps["variant"]> = {
@@ -35,24 +45,37 @@ function CourseSessions({ courseId }: { courseId: string }) {
   const { schedule, cancel, setReplay } = useLiveSessionActions(courseId);
   const [cancelTarget, setCancelTarget] = useState<{ id: string; title: string } | null>(null);
   const [replayTargetId, setReplayTargetId] = useState<string | null>(null);
-  const [attendanceTarget, setAttendanceTarget] = useState<{ id: string; title: string } | null>(null);
+  const [attendanceTarget, setAttendanceTarget] = useState<{ id: string; title: string } | null>(
+    null,
+  );
 
   const replayTarget = sessions?.find((session) => session.id === replayTargetId) ?? null;
 
   type Session = LiveSessionItem;
 
   function renderLinks(session: Session) {
-    if (!session.meetLink && !session.replayUrl) return <span className="text-muted-foreground">-</span>;
+    if (!session.meetLink && !session.replayUrl)
+      return <span className="text-muted-foreground">-</span>;
     return (
       <div className="flex flex-col gap-1 text-xs">
         {session.meetLink && (
-          <a href={session.meetLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
+          <a
+            href={session.meetLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-brand inline-flex items-center gap-1 hover:underline"
+          >
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
             Google Meet
           </a>
         )}
         {session.replayUrl && (
-          <a href={session.replayUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
+          <a
+            href={session.replayUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-brand inline-flex items-center gap-1 hover:underline"
+          >
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
             Replay
           </a>
@@ -68,7 +91,9 @@ function CourseSessions({ courseId }: { courseId: string }) {
     return (
       <RowActions label={`Actions pour ${session.title}`}>
         {canReplay && (
-          <DropdownMenuItem onSelect={() => setAttendanceTarget({ id: session.id, title: session.title })}>
+          <DropdownMenuItem
+            onSelect={() => setAttendanceTarget({ id: session.id, title: session.title })}
+          >
             <UserCheck /> Pointer la présence
           </DropdownMenuItem>
         )}
@@ -85,7 +110,10 @@ function CourseSessions({ courseId }: { courseId: string }) {
           </DropdownMenuItem>
         )}
         {canCancel && (
-          <DropdownMenuItem destructive onSelect={() => setCancelTarget({ id: session.id, title: session.title })}>
+          <DropdownMenuItem
+            destructive
+            onSelect={() => setCancelTarget({ id: session.id, title: session.title })}
+          >
             <Ban /> Annuler la session
           </DropdownMenuItem>
         )}
@@ -106,27 +134,42 @@ function CourseSessions({ courseId }: { courseId: string }) {
       id: "startAt",
       header: "Début",
       accessor: (session) => session.startAt,
-      cell: (session) => <span className="whitespace-nowrap text-muted-foreground">{formatDateTime(session.startAt)}</span>,
+      cell: (session) => (
+        <span className="text-muted-foreground whitespace-nowrap">
+          {formatDateTime(session.startAt)}
+        </span>
+      ),
     },
     {
       id: "duration",
       header: "Durée",
       accessor: (session) => session.durationMinutes,
       exportValue: (session) => session.durationMinutes,
-      cell: (session) => <span className="whitespace-nowrap text-muted-foreground">{session.durationMinutes} min</span>,
+      cell: (session) => (
+        <span className="text-muted-foreground whitespace-nowrap">
+          {session.durationMinutes} min
+        </span>
+      ),
     },
     {
       id: "status",
       header: "Statut",
       accessor: (session) => LIVE_SESSION_STATUS_LABELS[session.status],
-      cell: (session) => <Badge variant={STATUS_VARIANTS[session.status]}>{LIVE_SESSION_STATUS_LABELS[session.status]}</Badge>,
+      cell: (session) => (
+        <Badge variant={STATUS_VARIANTS[session.status]}>
+          {LIVE_SESSION_STATUS_LABELS[session.status]}
+        </Badge>
+      ),
     },
     {
       id: "links",
       header: "Liens",
       accessor: (session) => [session.meetLink, session.replayUrl].filter(Boolean).join(" "),
       exportValue: (session) =>
-        [session.meetLink && `Meet : ${session.meetLink}`, session.replayUrl && `Replay : ${session.replayUrl}`]
+        [
+          session.meetLink && `Meet : ${session.meetLink}`,
+          session.replayUrl && `Replay : ${session.replayUrl}`,
+        ]
           .filter(Boolean)
           .join(" | ") || null,
       sortable: false,
@@ -149,7 +192,10 @@ function CourseSessions({ courseId }: { courseId: string }) {
         initialSort={{ columnId: "startAt", direction: "desc" }}
         rowActions={(session) => renderActions(session)}
         toolbarActions={
-          <ScheduleLiveSessionDialog courseId={courseId} onSchedule={(values) => schedule.mutateAsync(values)} />
+          <ScheduleLiveSessionDialog
+            courseId={courseId}
+            onSchedule={(values) => schedule.mutateAsync(values)}
+          />
         }
         emptyState={<EmptyState icon={Radio} message="Aucune session live pour cette formation." />}
       />
@@ -197,6 +243,8 @@ export function LiveSessionsPage() {
         description="Planifiez des sessions Google Meet pour vos formations."
       />
 
+      <GoogleCalendarCard />
+
       <div className="flex flex-col gap-1.5 sm:max-w-sm">
         <Label htmlFor="live-course">Formation</Label>
         <CourseSelect id="live-course" value={courseId} onChange={setCourseId} />
@@ -205,7 +253,10 @@ export function LiveSessionsPage() {
       {courseId ? (
         <CourseSessions key={courseId} courseId={courseId} />
       ) : (
-        <EmptyState icon={Radio} message="Choisissez une formation pour voir et planifier ses sessions live." />
+        <EmptyState
+          icon={Radio}
+          message="Choisissez une formation pour voir et planifier ses sessions live."
+        />
       )}
     </div>
   );

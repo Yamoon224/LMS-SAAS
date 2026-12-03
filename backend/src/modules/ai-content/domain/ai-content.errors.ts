@@ -1,8 +1,50 @@
 import {
   BadGatewayDomainError,
   ConflictDomainError,
+  DomainError,
+  PaymentRequiredDomainError,
   ServiceUnavailableDomainError,
+  TooManyRequestsDomainError,
 } from "@shared/errors";
+
+/** Solde de crédits IA insuffisant pour la génération demandée : refusé avant tout appel au fournisseur (402). */
+export class AiCreditsInsufficientError extends PaymentRequiredDomainError {
+  readonly code = "CREDITS_INSUFFISANTS";
+  constructor(
+    public readonly required: number,
+    public readonly balance: number,
+  ) {
+    super(
+      `Crédits IA insuffisants : ${required} requis, ${balance} disponible(s). Rechargez votre portefeuille de crédits.`,
+    );
+  }
+}
+
+/** Trop de générations demandées dans la fenêtre (entreprise ou utilisateur) : réessayer après le délai (429). */
+export class AiRateLimitedError extends TooManyRequestsDomainError {
+  readonly code = "IA_LIMITE_ATTEINTE";
+  constructor(
+    public readonly scope: "tenant" | "user",
+    public readonly window: "minute" | "day",
+    public readonly retryAfterSeconds: number,
+  ) {
+    super(
+      `Limite de générations IA atteinte (${scope === "tenant" ? "entreprise" : "utilisateur"}, ${
+        window === "minute" ? "par minute" : "par jour"
+      }). Réessayez dans ${retryAfterSeconds} s.`,
+    );
+  }
+}
+
+/** Le contenu produit par l'IA contient un motif interdit (lien, coordonnées, balises, propos inacceptables) (502). */
+export class AiContentRefusedError extends BadGatewayDomainError {
+  readonly code = "IA_CONTENU_REFUSE";
+}
+
+/** Un texte saisi pour guider l'IA ressemble à une injection de consignes : refusé avant l'appel (400). */
+export class AiPromptRejectedError extends DomainError {
+  readonly code = "IA_ENTREE_REFUSEE";
+}
 
 /** Aucune clé API configurée pour le fournisseur d'IA : la génération est indisponible (503). */
 export class AiNotConfiguredError extends ServiceUnavailableDomainError {
@@ -52,6 +94,16 @@ export class QuizHasAttemptsError extends ConflictDomainError {
   constructor() {
     super(
       "Ce quiz a déjà des tentatives d'apprenants : ses questions ne peuvent pas être remplacées. Ajoutez des questions à la place.",
+    );
+  }
+}
+
+/** Aucun fournisseur d'images configuré : la génération de couverture est indisponible (503). */
+export class AiImageNotConfiguredError extends ServiceUnavailableDomainError {
+  readonly code = "IA_IMAGE_NON_CONFIGUREE";
+  constructor() {
+    super(
+      "La génération d'images par IA n'est pas configurée : aucune clé API n'a été renseignée.",
     );
   }
 }

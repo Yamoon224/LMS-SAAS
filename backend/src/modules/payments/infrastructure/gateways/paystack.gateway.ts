@@ -8,11 +8,13 @@ import type {
   PaymentOrder,
   PaymentResult,
   RawWebhookEvent,
+  RecurringChargeRequest,
+  RecurringChargeResult,
   RefundRequest,
   RefundResult,
   WebhookEventType,
 } from "../../domain/gateway.types";
-import type { RefundCapableGateway } from "../../domain/payment-gateway.port";
+import type { RecurringChargeCapable, RefundCapableGateway } from "../../domain/payment-gateway.port";
 import type { PaymentMethod } from "../../domain/payment-method";
 
 interface PaystackChargeResponse {
@@ -24,6 +26,15 @@ interface PaystackChargeResponse {
     amount: number;
     currency: string;
     fees?: number;
+    /** Carte utilisée ; `reusable` indique qu'elle peut être prélevée sans action du payeur (ENT-03). */
+    authorization?: {
+      authorization_code?: string;
+      reusable?: boolean;
+      channel?: string;
+      last4?: string;
+      brand?: string;
+    };
+    customer?: { email?: string };
   };
 }
 
@@ -33,7 +44,7 @@ interface PaystackChargeResponse {
  * la clé secrète sont injectées pour rester testables sans appel réseau réel.
  */
 @Injectable()
-export class PaystackGateway implements RefundCapableGateway {
+export class PaystackGateway implements RefundCapableGateway, RecurringChargeCapable {
   readonly code = "PAYSTACK";
   readonly supportedMethods: readonly PaymentMethod[] = [
     "CARD",
@@ -83,13 +94,45 @@ export class PaystackGateway implements RefundCapableGateway {
       throw new Error(`Échec de vérification Paystack pour la référence ${providerReference}.`);
     }
 
+    const status = this.mapStatus(body.data.status);
+    const card = body.data.authorization;
+    const email = body.data.customer?.email;
+    // Seule une carte réutilisable, confirmée par un paiement réussi, peut servir au prélèvement automatique.
+    const authorization =
+      status === "SUCCEEDED" && card?.reusable && card.channel === "card" && card.authorization_code && email
+        ? { code: card.authorization_code, customerEmail: email, last4: card.last4, brand: card.brand }
+        : undefined;
+
     return {
       providerReference: body.data.reference,
-      status: this.mapStatus(body.data.status),
+      status,
       amount: body.data.amount,
       currency: body.data.currency,
       providerFee: body.data.fees ?? 0,
+      ...(authorization ? { authorization } : {}),
     };
+  }
+
+  /** ENT-03 : prélèvement d'une carte mémorisée (POST /transaction/charge_authorization), sans action du payeur. */
+  async chargeAuthorization(request: RecurringChargeRequest): Promise<RecurringChargeResult> {
+    const response = await fetch(`${this.baseUrl}/transaction/charge_authorization`, {
+      method: "POST",
+      headers: this.authHeaders(),
+      body: JSON.stringify({
+        reference: request.reference,
+        amount: request.amount,
+        currency: request.currency,
+        email: request.customerEmail,
+        authorization_code: request.authorizationCode,
+        metadata: request.metadata,
+      }),
+    });
+
+    const body = (await response.json()) as PaystackChargeResponse;
+    if (!response.ok || !body.status || !body.data) {
+      throw new Error(`Échec du prélèvement Paystack pour la référence ${request.reference}.`);
+    }
+    return { providerReference: body.data.reference, status: this.mapStatus(body.data.status) };
   }
 
   async refund(request: RefundRequest): Promise<RefundResult> {

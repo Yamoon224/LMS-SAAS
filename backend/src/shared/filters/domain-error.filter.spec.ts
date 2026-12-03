@@ -3,7 +3,9 @@ import {
   BadGatewayDomainError,
   ConflictDomainError,
   NotFoundDomainError,
+  PaymentRequiredDomainError,
   ServiceUnavailableDomainError,
+  TooManyRequestsDomainError,
 } from "@shared/errors";
 import { DomainError } from "@shared/errors/domain-error";
 
@@ -18,6 +20,13 @@ class SomeBadGateway extends BadGatewayDomainError {
 class SomeUnavailable extends ServiceUnavailableDomainError {
   readonly code = "INDISPONIBLE_TEST";
 }
+class SomePayment extends PaymentRequiredDomainError {
+  readonly code = "PAIEMENT_TEST";
+}
+class SomeThrottle extends TooManyRequestsDomainError {
+  readonly code = "LIMITE_TEST";
+  readonly retryAfterSeconds = 42;
+}
 class Plain extends DomainError {
   readonly code = "SIMPLE_TEST";
 }
@@ -25,12 +34,14 @@ class Plain extends DomainError {
 function run(error: DomainError) {
   const json = jest.fn();
   const status = jest.fn().mockReturnValue({ json });
+  const setHeader = jest.fn();
   const host = {
-    switchToHttp: () => ({ getResponse: () => ({ status }) }),
+    switchToHttp: () => ({ getResponse: () => ({ status, setHeader }) }),
   } as unknown as ArgumentsHost;
   new DomainErrorFilter().catch(error, host);
   return {
     status: status.mock.calls[0]?.[0] as number,
+    setHeader,
     body: json.mock.calls[0]?.[0] as Record<string, unknown>,
   };
 }
@@ -53,6 +64,19 @@ describe("DomainErrorFilter", () => {
       status: 503,
       body: { code: "INDISPONIBLE_TEST" },
     });
+  });
+
+  it("mappe 402 et 429 avec l'en-tête Retry-After", () => {
+    expect(run(new SomePayment("p"))).toMatchObject({
+      status: 402,
+      body: { code: "PAIEMENT_TEST" },
+    });
+    const limited = run(new SomeThrottle("t"));
+    expect(limited).toMatchObject({
+      status: 429,
+      body: { code: "LIMITE_TEST", retryAfterSeconds: 42 },
+    });
+    expect(limited.setHeader).toHaveBeenCalledWith("Retry-After", "42");
   });
 
   it("répond 400 pour une erreur de domaine sans famille", () => {

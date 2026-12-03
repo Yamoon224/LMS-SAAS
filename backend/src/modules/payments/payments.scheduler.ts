@@ -1,8 +1,9 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
 
-import { RenewDueSubscriptionsUseCase } from "./application/renew-subscriptions.use-case";
 import { PollPendingPaymentsUseCase } from "./application/reconciliation.use-cases";
+import { RenewDueSubscriptionsUseCase } from "./application/renew-subscriptions.use-case";
+import { TransmitDueEInvoicesUseCase } from "./application/transmit-einvoices.use-case";
 
 /** ADM-27/section 9.6 : sondage des paiements en attente toutes les 5 minutes (mobile money asynchrone). */
 @Injectable()
@@ -16,6 +17,7 @@ export class PaymentsScheduler {
   constructor(
     private readonly pollPendingPaymentsUseCase: PollPendingPaymentsUseCase,
     private readonly renewDueSubscriptionsUseCase: RenewDueSubscriptionsUseCase,
+    private readonly transmitDueEInvoicesUseCase: TransmitDueEInvoicesUseCase,
   ) {}
 
   /**
@@ -37,6 +39,22 @@ export class PaymentsScheduler {
       this.logger.error(`Échec du job de renouvellement : ${String(error)}`);
     } finally {
       this.renewing = false;
+    }
+  }
+
+  private transmitting = false;
+
+  /** Facturation électronique : reprise des factures en attente (sans effet tant que l'adaptateur est désactivé). */
+  @Cron(CronExpression.EVERY_10_MINUTES)
+  async transmitDueEInvoices(): Promise<void> {
+    if (this.transmitting) return;
+    this.transmitting = true;
+    try {
+      await this.transmitDueEInvoicesUseCase.execute();
+    } catch (error) {
+      this.logger.error(`Échec du job de transmission des factures électroniques : ${String(error)}`);
+    } finally {
+      this.transmitting = false;
     }
   }
 

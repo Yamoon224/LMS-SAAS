@@ -10,7 +10,8 @@ import {
 @Injectable()
 export class UpsertCourseLocaleUseCase {
   constructor(
-    @Inject(COURSE_LOCALE_REPOSITORY) private readonly courseLocaleRepository: CourseLocaleRepositoryPort,
+    @Inject(COURSE_LOCALE_REPOSITORY)
+    private readonly courseLocaleRepository: CourseLocaleRepositoryPort,
   ) {}
 
   async execute(data: UpsertCourseLocaleData): Promise<void> {

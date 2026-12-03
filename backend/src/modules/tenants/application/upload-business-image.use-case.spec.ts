@@ -35,6 +35,14 @@ describe("UploadBusinessImageUseCase", () => {
     expect(store).not.toHaveBeenCalled();
   });
 
+  it("applique une limite plus basse quand elle est fournie (logo : 2 Mo)", async () => {
+    const twoMb = 2 * 1024 * 1024;
+    const big = Buffer.concat([PNG, Buffer.alloc(twoMb)]);
+    await expect(useCase.execute(big, twoMb)).rejects.toThrow("2 Mo");
+    expect(store).not.toHaveBeenCalled();
+    await expect(useCase.execute(PNG, twoMb)).resolves.toHaveProperty("url");
+  });
+
   it("refuse un faux type (SVG, texte) d'après les octets, pas le nom", async () => {
     await expect(
       useCase.execute(Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'></svg>")),

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AiContentPanel } from "@/features/ai-content/components/AiContentPanel";
+import { AiReviewBanner } from "@/features/ai-content/components/AiReviewBanner";
 import { useCourse } from "@/features/courses/hooks/useCourse";
 import {
   COURSE_TYPE_LABELS,
@@ -123,6 +124,8 @@ export function CourseDetail({ courseId }: { courseId: string }) {
           <Field label="Identifiant" value={course.id} mono />
         </CardContent>
       </Card>
+
+      <AiReviewBanner courseId={course.id} />
 
       <AiContentPanel course={course} />
 

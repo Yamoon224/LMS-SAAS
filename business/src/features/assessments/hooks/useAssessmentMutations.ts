@@ -4,6 +4,7 @@ import {
   addQuestion,
   grantAttempts,
   removeQuestion,
+  updateQuestion,
   saveExamRules,
   saveQuizRules,
 } from "../api/assessments.api";
@@ -50,6 +51,19 @@ export function useAddQuestion(scope: AssessmentScope) {
   return useMutation({
     meta: { successMessage: "Question ajoutée.", inlineError: true },
     mutationFn: (values: CreateQuestionValues) => addQuestion(scope, values),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: keyFor(scope) });
+    },
+  });
+}
+
+/** Modification d'une question (quiz ou examen) + invalidation. Le résultat signale un impact éventuel sur des tentatives. */
+export function useUpdateQuestion(scope: AssessmentScope) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    meta: { successMessage: "Question modifiée.", inlineError: true },
+    mutationFn: ({ questionId, values }: { questionId: string; values: CreateQuestionValues }) =>
+      updateQuestion(scope, questionId, values),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: keyFor(scope) });
     },

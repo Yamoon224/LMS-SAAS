@@ -10,7 +10,9 @@ import { UpdateCourseUseCase } from "./application/update-course.use-case";
 import { UpsertCourseLocaleUseCase } from "./application/upsert-course-locale.use-case";
 import { CoursesFacade } from "./courses.facade";
 import { COURSE_LOCALE_REPOSITORY } from "./domain/course-locale.repository.port";
+import { COURSE_PUBLICATION_GUARD } from "./domain/course-publication-guard.port";
 import { COURSE_REPOSITORY } from "./domain/course.repository.port";
+import { AiDraftPublicationGuard } from "./infrastructure/ai-draft-publication.guard";
 import { CourseLocalePrismaRepository } from "./infrastructure/course-locale.prisma-repository";
 import { CoursePrismaRepository } from "./infrastructure/course.prisma-repository";
 import { BusinessCoursesController } from "./presentation/business-courses.controller";
@@ -28,6 +30,7 @@ import { BusinessCoursesController } from "./presentation/business-courses.contr
     ManageCourseLocalesUseCase,
     CoursesFacade,
     { provide: COURSE_REPOSITORY, useClass: CoursePrismaRepository },
+    { provide: COURSE_PUBLICATION_GUARD, useClass: AiDraftPublicationGuard },
     { provide: COURSE_LOCALE_REPOSITORY, useClass: CourseLocalePrismaRepository },
   ],
   exports: [CoursesFacade],

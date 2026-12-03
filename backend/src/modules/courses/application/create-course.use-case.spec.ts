@@ -32,7 +32,10 @@ describe("CreateCourseUseCase (ENT-15)", () => {
 
     expect(result).toBe(created);
     expect(repository.create).toHaveBeenCalledWith(input);
-    expect(emitter.emit).toHaveBeenCalledWith("course.created", new CourseCreatedEvent("course-1", "tenant-1"));
+    expect(emitter.emit).toHaveBeenCalledWith(
+      "course.created",
+      new CourseCreatedEvent("course-1", "tenant-1"),
+    );
   });
 
   it("does not emit when persistence fails", async () => {

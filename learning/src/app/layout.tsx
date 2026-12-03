@@ -5,6 +5,7 @@ import "./globals.css";
 
 import { Providers } from "./providers";
 
+import { tenantIcons } from "@/features/tenant/brand-icon";
 import { primaryColorCss } from "@/features/tenant/branding";
 import { getTenantProfile } from "@/features/tenant/tenant.server";
 import { I18nProvider } from "@/lib/i18n/client";
@@ -55,8 +56,10 @@ const SCRIPT_FONT_CLASS: Partial<Record<string, string>> = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const copy = await getCopy();
+  const [copy, tenant] = await Promise.all([getCopy(), getTenantProfile()]);
   return {
+    // Logo de l'entreprise, sinon icône à sa couleur, sinon favicon statique de l'application.
+    icons: tenantIcons(tenant),
     title: { default: copy.meta.siteTitle, template: `%s · ${copy.meta.siteTitle}` },
     description: copy.meta.siteDescription,
   };

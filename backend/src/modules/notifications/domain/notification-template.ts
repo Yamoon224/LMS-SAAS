@@ -233,6 +233,26 @@ const TEMPLATES: Record<string, Record<string, TemplateRenderer>> = {
       body: `Hello ${p.firstName}, you have not made progress in "${p.courseTitle}" for ${p.daysInactive} days. Pick up where you left off: a few minutes are enough!`,
     }),
   },
+  "live-session.reminder-day": {
+    fr: (p) => ({
+      subject: "Rappel : session live demain",
+      body: `Rappel : "${p.sessionTitle}" a lieu demain, le ${p.startAt}. Lien de connexion : ${p.meetLink}`,
+    }),
+    en: (p) => ({
+      subject: "Reminder: live session tomorrow",
+      body: `Reminder: "${p.sessionTitle}" takes place tomorrow, ${p.startAt}. Join link: ${p.meetLink}`,
+    }),
+  },
+  "live-session.reminder-hour": {
+    fr: (p) => ({
+      subject: "Rappel : session live dans une heure",
+      body: `Rappel : "${p.sessionTitle}" commence dans une heure (${p.startAt}). Lien de connexion : ${p.meetLink}`,
+    }),
+    en: (p) => ({
+      subject: "Reminder: live session in one hour",
+      body: `Reminder: "${p.sessionTitle}" starts in one hour (${p.startAt}). Join link: ${p.meetLink}`,
+    }),
+  },
   "live-session.scheduled": {
     fr: (p) => ({
       subject: "Nouvelle session live planifiée",

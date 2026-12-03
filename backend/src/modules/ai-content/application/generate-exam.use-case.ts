@@ -6,14 +6,18 @@ import { AI_CONTENT_REPOSITORY } from "../domain/ai-content.repository.port";
 import type { AiContentRepositoryPort } from "../domain/ai-content.repository.port";
 import { CONTENT_GENERATOR } from "../domain/content-generator.port";
 import type { ContentGeneratorPort } from "../domain/content-generator.port";
+import { PROMPT_INPUT_LIMITS } from "../domain/content-moderation";
 import { buildExamPrompt, buildSystemPrompt } from "../domain/content-prompts";
 import { parseQuestions } from "../domain/content-validation";
 
-import { generateJson } from "./generate-json";
+import { AiGenerationBilling, chargeThenSave } from "./ai-generation-billing.service";
+import { assertSafePromptInput, generateJson } from "./generate-json";
 
 export interface GenerateExamInput {
   courseId: string;
   tenantId: string;
+  /** Utilisateur qui lance la génération (limitation de débit par utilisateur). */
+  userId: string;
   language?: string;
   questionsCount?: number;
   mode?: "append" | "replace";
@@ -26,6 +30,7 @@ export class GenerateExamUseCase {
     private readonly courses: CoursesFacade,
     @Inject(CONTENT_GENERATOR) private readonly generator: ContentGeneratorPort,
     @Inject(AI_CONTENT_REPOSITORY) private readonly repository: AiContentRepositoryPort,
+    private readonly billing: AiGenerationBilling,
   ) {}
 
   async execute(input: GenerateExamInput): Promise<{ examId: string; questions: number }> {
@@ -39,7 +44,10 @@ export class GenerateExamUseCase {
       throw new ExamHasAttemptsError();
     }
 
+    assertSafePromptInput("titre de la formation", course.title, PROMPT_INPUT_LIMITS.title);
+
     const questionsCount = input.questionsCount ?? 9;
+    const ticket = await this.billing.open("exam", input);
     const json = await generateJson(this.generator, {
       system: buildSystemPrompt(input.language ?? course.sourceLocale),
       user: buildExamPrompt(course.title, digest, questionsCount),
@@ -53,6 +61,8 @@ export class GenerateExamUseCase {
       max: questionsCount,
     });
 
-    return this.repository.saveExamQuestions(input.courseId, questions, mode);
+    return chargeThenSave(ticket, course.title, () =>
+      this.repository.saveExamQuestions(input.courseId, questions, mode),
+    );
   }
 }

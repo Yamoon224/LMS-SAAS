@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { CoverGenerateButton } from "@/features/ai-content/components/CoverGenerateButton";
 
 /**
  * Champs communs à CreateCourseValues et UpdateCourseValues (texte/nombre).
@@ -61,6 +62,8 @@ interface CourseGeneralFieldsProps<TFieldValues extends CourseGeneralFieldValues
   onLevelChange: (value: string) => void;
   coverImageUrl: string;
   onCoverImageUrlChange: (value: string) => void;
+  /** Texte saisi, pour générer la couverture par IA (titre, sous-titre, catégorie). */
+  coverPrompt?: { title: string; subtitle?: string; category?: string };
 }
 
 /** Niveaux proposés : mêmes valeurs que la vitrine, la génération IA et le jeu de données initial. */
@@ -139,6 +142,7 @@ export function CourseGeneralFields<TFieldValues extends CourseGeneralFieldValue
   onLevelChange,
   coverImageUrl,
   onCoverImageUrlChange,
+  coverPrompt,
 }: CourseGeneralFieldsProps<TFieldValues>) {
   return (
     <Card>
@@ -253,6 +257,14 @@ export function CourseGeneralFields<TFieldValues extends CourseGeneralFieldValue
             onChange={onCoverImageUrlChange}
             invalid={Boolean(errors.coverImageUrl)}
           />
+          {coverPrompt && (
+            <CoverGenerateButton
+              title={coverPrompt.title}
+              subtitle={coverPrompt.subtitle}
+              category={coverPrompt.category}
+              onGenerated={onCoverImageUrlChange}
+            />
+          )}
           {errors.coverImageUrl && (
             <p className="text-danger text-xs">{errors.coverImageUrl.message}</p>
           )}

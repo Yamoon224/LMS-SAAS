@@ -1,16 +1,22 @@
 import {
+  aiCoverResultSchema,
   aiExamResultSchema,
+  aiJobSchema,
   aiModuleResultSchema,
   aiOutlineSchema,
   aiQuizResultSchema,
+  aiReviewResultSchema,
+  aiReviewStatusSchema,
   aiStatusSchema,
 } from "../schemas/ai-content.schema";
 import type {
   AiExamResult,
+  AiJob,
   AiModulePlan,
   AiModuleResult,
   AiOutline,
   AiQuizResult,
+  AiReviewStatus,
   AiStatus,
 } from "../schemas/ai-content.schema";
 
@@ -21,6 +27,11 @@ const base = (courseId: string) => `/business/courses/${courseId}/ai-content`;
 /** GET /status : le fournisseur IA est-il configuré ? */
 export async function fetchAiStatus(courseId: string): Promise<AiStatus> {
   return aiStatusSchema.parse(await apiClient.get<unknown>(`${base(courseId)}/status`));
+}
+
+/** GET /business/ai-content/status : disponibilité, solde et tarifs hors contexte d'une formation (création). */
+export async function fetchTenantAiStatus(): Promise<AiStatus> {
+  return aiStatusSchema.parse(await apiClient.get<unknown>("/business/ai-content/status"));
 }
 
 export interface OutlineRequest {
@@ -98,4 +109,63 @@ export async function requestQuiz(moduleId: string, body: QuizRequest): Promise<
       body,
     ),
   );
+}
+
+export interface CourseJobRequest {
+  modules: ModuleRequest["module"][];
+  language?: string;
+  withQuiz: boolean;
+  withResources: boolean;
+}
+
+/** POST /jobs/course : génère en arrière-plan tous les modules d'un plan (réponse 202 avec la tâche). */
+export async function submitCourseJob(courseId: string, body: CourseJobRequest): Promise<AiJob> {
+  return aiJobSchema.parse(
+    await apiClient.post<unknown, CourseJobRequest>(`${base(courseId)}/jobs/course`, body),
+  );
+}
+
+/** POST /jobs/exam : génère l'examen final en arrière-plan. */
+export async function submitExamJob(courseId: string, body: ExamRequest): Promise<AiJob> {
+  return aiJobSchema.parse(
+    await apiClient.post<unknown, ExamRequest>(`${base(courseId)}/jobs/exam`, body),
+  );
+}
+
+/** GET /jobs/:jobId : statut, progression, résultat ou erreur. */
+export async function fetchAiJob(courseId: string, jobId: string): Promise<AiJob> {
+  return aiJobSchema.parse(await apiClient.get<unknown>(`${base(courseId)}/jobs/${jobId}`));
+}
+
+/** GET /jobs : dernières tâches de la formation (pour reprendre le suivi après un rechargement de page). */
+export async function fetchAiJobs(courseId: string): Promise<AiJob[]> {
+  return aiJobSchema.array().parse(await apiClient.get<unknown[]>(`${base(courseId)}/jobs`));
+}
+
+/** GET /review : modules et examen générés par IA qui attendent une relecture. */
+export async function fetchAiReview(courseId: string): Promise<AiReviewStatus> {
+  return aiReviewStatusSchema.parse(await apiClient.get<unknown>(`${base(courseId)}/review`));
+}
+
+/** POST /review : marque comme relu (tout, un module ou l'examen). */
+export async function markAiReviewed(
+  courseId: string,
+  scope: { moduleId?: string; exam?: boolean },
+): Promise<AiReviewStatus> {
+  return aiReviewResultSchema.parse(
+    await apiClient.post<unknown, typeof scope>(`${base(courseId)}/review`, scope),
+  ).status;
+}
+
+export interface CoverRequest {
+  title: string;
+  subtitle?: string;
+  category?: string;
+}
+
+/** POST /business/ai-content/cover : génère une image de couverture et renvoie son adresse. */
+export async function requestCover(body: CoverRequest): Promise<string> {
+  return aiCoverResultSchema.parse(
+    await apiClient.post<unknown, CoverRequest>("/business/ai-content/cover", body),
+  ).url;
 }

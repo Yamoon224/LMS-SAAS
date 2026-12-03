@@ -1,6 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { decryptSecret } from "@shared/crypto/secrets-cipher";
 
+import { UploadBusinessImageUseCase } from "./application/upload-business-image.use-case";
+import { LOGO_STORAGE } from "./domain/logo-storage.port";
+import type { LogoStoragePort } from "./domain/logo-storage.port";
 import type { PublicBranding } from "./domain/public-branding";
 import { PayoutAccountNotVerifiedError } from "./domain/tenant-settings";
 import type { Tenant } from "./domain/tenant.entity";
@@ -31,7 +34,24 @@ export interface VerifiedPayoutDestination {
  */
 @Injectable()
 export class TenantsFacade {
-  constructor(@Inject(TENANT_REPOSITORY) private readonly tenantRepository: TenantRepositoryPort) {}
+  constructor(
+    @Inject(TENANT_REPOSITORY) private readonly tenantRepository: TenantRepositoryPort,
+    @Inject(LOGO_STORAGE) private readonly publicStorage: LogoStoragePort,
+    private readonly uploadImage: UploadBusinessImageUseCase,
+  ) {}
+
+  /** Stocke une image de contenu (couverture) sur le stockage public après contrôle de son vrai type (png, jpg, webp). */
+  async storePublicImage(content: Buffer, maxBytes?: number): Promise<string> {
+    return (await this.uploadImage.execute(content, maxBytes)).url;
+  }
+
+  /** Stocke un document PDF généré par la plateforme sur le stockage public et renvoie son adresse. */
+  async storePublicPdf(content: Buffer): Promise<string> {
+    if (content.length === 0 || content.subarray(0, 5).toString("latin1") !== "%PDF-") {
+      throw new Error("Le fichier à stocker n'est pas un PDF valide.");
+    }
+    return this.publicStorage.store(content, "pdf");
+  }
 
   async findById(id: string): Promise<Tenant | null> {
     return this.tenantRepository.findById(id);
@@ -74,7 +94,11 @@ export class TenantsFacade {
         "Les coordonnées de reversement de l'entreprise ne sont pas renseignées ou n'ont pas été vérifiées.",
       );
     }
-    return { type: stored.type, accountNumber: decryptSecret(stored.encryptedNumber), accountName: stored.accountName };
+    return {
+      type: stored.type,
+      accountNumber: decryptSecret(stored.encryptedNumber),
+      accountName: stored.accountName,
+    };
   }
 
   async findActiveBySlug(slug: string): Promise<Tenant | null> {

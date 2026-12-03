@@ -2,7 +2,8 @@ import { Body, Controller, Get, Param, Post } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { CurrentTenant, RequirePermissions } from "@shared/decorators";
 
-import { DecideRefundRequestUseCase, ListRefundRequestsUseCase } from "../application/refund-requests.use-cases";
+import { RefundAdviceUseCase } from "../application/refund-advice.use-case";
+import { DecideRefundRequestUseCase } from "../application/refund-requests.use-cases";
 
 import { AcceptRefundDto, DecideRefundDto } from "./dto/refund-requests.dto";
 import { toRefundResponse } from "./refund-response";
@@ -12,7 +13,7 @@ import { toRefundResponse } from "./refund-response";
 @Controller("business/refunds")
 export class BusinessRefundsController {
   constructor(
-    private readonly listRefundRequestsUseCase: ListRefundRequestsUseCase,
+    private readonly refundAdviceUseCase: RefundAdviceUseCase,
     private readonly decideRefundRequestUseCase: DecideRefundRequestUseCase,
   ) {}
 
@@ -20,7 +21,7 @@ export class BusinessRefundsController {
   @RequirePermissions("refunds.manage")
   @ApiOperation({ summary: "Demandes de remboursement de l'entreprise (ENT-70)" })
   async list(@CurrentTenant() tenantId: string) {
-    return (await this.listRefundRequestsUseCase.forTenant(tenantId)).map(toRefundResponse);
+    return (await this.refundAdviceUseCase.forTenant(tenantId)).map(({ request, advice }) => toRefundResponse(request, advice));
   }
 
   @Post(":refundId/accept")

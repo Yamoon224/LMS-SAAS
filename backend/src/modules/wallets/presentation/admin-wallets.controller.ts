@@ -1,11 +1,14 @@
-import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, Header, Param, Post, Query } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { CurrentUser, RequirePermissions } from "@shared/decorators";
 import type { AuthenticatedUser } from "@shared/decorators/current-user.decorator";
 
+import { ExportPayoutBatchUseCase } from "../application/export-payout-batch.use-case";
 import { GetTenantBalanceUseCase } from "../application/get-tenant-balance.use-case";
 import { ListPayoutsUseCase } from "../application/list-payouts.use-case";
 import { ProcessPayoutUseCase } from "../application/process-payout.use-case";
+
+import { payoutBatchToCsv } from "../domain/payout-batch";
 
 import { ExecutePayoutDto } from "./dto/execute-payout.dto";
 import { RejectPayoutDto } from "./dto/reject-payout.dto";
@@ -18,6 +21,7 @@ export class AdminWalletsController {
     private readonly getTenantBalanceUseCase: GetTenantBalanceUseCase,
     private readonly processPayoutUseCase: ProcessPayoutUseCase,
     private readonly listPayoutsUseCase: ListPayoutsUseCase,
+    private readonly exportPayoutBatchUseCase: ExportPayoutBatchUseCase,
   ) {}
 
   @Get("tenants/:tenantId/balance")
@@ -57,6 +61,22 @@ export class AdminWalletsController {
   async reject(@Param("id") id: string, @Body() dto: RejectPayoutDto) {
     await this.processPayoutUseCase.reject(id, dto.reason);
     return { id, status: "REJECTED" };
+  }
+
+  @Get("payouts/batch")
+  @RequirePermissions("payouts.execute")
+  @ApiOperation({ summary: "Lot de reversements approuvés « à payer », totaux par devise (ADM-23). Aucun virement exécuté." })
+  async payoutBatch() {
+    return this.exportPayoutBatchUseCase.execute();
+  }
+
+  @Get("payouts/batch.csv")
+  @RequirePermissions("payouts.execute")
+  @Header("Content-Type", "text/csv; charset=utf-8")
+  @Header("Content-Disposition", 'attachment; filename="reversements-a-payer.csv"')
+  @ApiOperation({ summary: "Export CSV du lot « à payer » (ADM-23)" })
+  async payoutBatchCsv() {
+    return payoutBatchToCsv(await this.exportPayoutBatchUseCase.execute());
   }
 
   @Get("payouts")

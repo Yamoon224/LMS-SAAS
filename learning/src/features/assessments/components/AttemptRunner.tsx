@@ -10,6 +10,7 @@ import type { SaveState } from "../hooks/useAnswerSaver";
 import { formatClock, useCountdown } from "../hooks/useCountdown";
 import type { Attempt, AttemptQuestion } from "../schemas/assessment.schema";
 
+import { InlineHtml } from "./RichAnswerText";
 import { SubmitDialog } from "./SubmitDialog";
 
 import { Button } from "@/components/ui/button";
@@ -140,7 +141,7 @@ function QuestionCard({
               >
                 {checked && <Check className="h-3 w-3" />}
               </span>
-              <span className="min-w-0 flex-1 break-words">{option.label}</span>
+              <InlineHtml html={option.label} className="min-w-0 flex-1 break-words" />
             </label>
           );
         })}

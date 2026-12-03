@@ -25,4 +25,10 @@ describe("validateImageFile", () => {
     expect(validateImageFile({ type: "image/png", size: 0 })).toMatch(/vide/);
     expect(validateImageFile({ type: "image/png", size: IMAGE_MAX_BYTES + 1 })).toMatch(/5 Mo/);
   });
+
+  it("accepte une limite personnalisée (logo : 2 Mo)", () => {
+    const twoMb = 2 * 1024 * 1024;
+    expect(validateImageFile({ type: "image/png", size: twoMb }, twoMb)).toBeNull();
+    expect(validateImageFile({ type: "image/png", size: twoMb + 1 }, twoMb)).toMatch(/2 Mo/);
+  });
 });

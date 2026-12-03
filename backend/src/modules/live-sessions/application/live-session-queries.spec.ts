@@ -62,7 +62,7 @@ describe("CancelLiveSessionUseCase", () => {
     await useCase.execute("s1", "t1");
     expect(session.status).toBe(LiveSessionStatus.CANCELED);
     expect(repo.save).toHaveBeenCalledWith(session);
-    expect(provider.cancelEvent).toHaveBeenCalledWith("g1");
+    expect(provider.cancelEvent).toHaveBeenCalledWith("g1", "t1");
   });
 
   it("n'appelle pas Google sans événement associé", async () => {

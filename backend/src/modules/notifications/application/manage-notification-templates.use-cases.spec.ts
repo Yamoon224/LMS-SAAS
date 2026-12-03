@@ -144,7 +144,8 @@ describe("SendNotificationUseCase et surcharges", () => {
     const users = {
       findById: jest.fn().mockResolvedValue({ id: "u1", email: "awa@example.com", phone: null }),
     } as unknown as UsersFacade;
-    const useCase = new SendNotificationUseCase(notifications, email, sms, buildRepository(overrides), users);
+    const whatsapp = { isEnabled: jest.fn(), send: jest.fn() };
+    const useCase = new SendNotificationUseCase(notifications, email, sms, whatsapp, buildRepository(overrides), users);
     return { useCase, email };
   }
 

@@ -68,9 +68,13 @@ export function resolveApprovedAmount(requestedAmount: number, approved?: number
 }
 
 /** Indicatif pour l'entreprise : la demande tombe-t-elle dans la fenêtre de remboursement intégral (section 9.5) ? */
-export function isWithinAutomaticWindow(paidAt: Date, now: Date = new Date()): boolean {
+export function isWithinAutomaticWindow(
+  paidAt: Date,
+  now: Date = new Date(),
+  windowDays: number = AUTOMATIC_REFUND_WINDOW_DAYS,
+): boolean {
   const elapsedMs = now.getTime() - paidAt.getTime();
-  return elapsedMs <= AUTOMATIC_REFUND_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+  return elapsedMs <= windowDays * 24 * 60 * 60 * 1000;
 }
 
 /** Vue d'une demande de remboursement, enrichie pour les écrans (entreprise, Admin). */

@@ -21,7 +21,10 @@ export class SentryExceptionFilter extends BaseExceptionFilter {
   override catch(exception: unknown, host: ArgumentsHost): void {
     if (shouldReportToSentry(exception)) {
       const request = host.switchToHttp().getRequest<Request | undefined>();
-      captureException(exception, request ? { method: request.method, url: request.originalUrl } : undefined);
+      captureException(
+        exception,
+        request ? { method: request.method, url: request.originalUrl } : undefined,
+      );
     }
     super.catch(exception, host);
   }

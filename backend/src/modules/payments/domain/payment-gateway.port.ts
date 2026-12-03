@@ -1,5 +1,7 @@
 import type {
   Checkout,
+  RecurringChargeRequest,
+  RecurringChargeResult,
   ParsedWebhookEvent,
   PaymentOrder,
   PaymentResult,
@@ -45,4 +47,15 @@ export interface RefundCapableGateway extends PaymentGateway, RefundCapable {}
 
 export function isRefundCapable(gateway: PaymentGateway): gateway is RefundCapableGateway {
   return typeof (gateway as Partial<RefundCapableGateway>).refund === "function";
+}
+
+/** ENT-03 : capacité optionnelle de prélèvement récurrent par carte mémorisée (Paystack). */
+export interface RecurringChargeCapable {
+  chargeAuthorization(request: RecurringChargeRequest): Promise<RecurringChargeResult>;
+}
+
+export interface RecurringChargeCapableGateway extends PaymentGateway, RecurringChargeCapable {}
+
+export function isRecurringChargeCapable(gateway: PaymentGateway): gateway is RecurringChargeCapableGateway {
+  return typeof (gateway as Partial<RecurringChargeCapableGateway>).chargeAuthorization === "function";
 }

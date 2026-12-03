@@ -54,6 +54,8 @@ export const quizSchema = z.object({
   shuffleAnswers: z.boolean(),
   resultsDisplay: resultsDisplaySchema,
   requireLiveAttendance: z.boolean(),
+  /** Poids dans la note finale de la formation (ENT-34). */
+  weight: z.number().optional(),
   questions: z.array(questionSchema),
 });
 export type Quiz = z.infer<typeof quizSchema>;
@@ -96,6 +98,8 @@ export const quizRulesSchema = z.object({
   shuffleAnswers: z.boolean(),
   resultsDisplay: resultsDisplaySchema,
   requireLiveAttendance: z.boolean(),
+  /** Poids dans la note finale de la formation (défaut 1 ; 0 = exclu du calcul). */
+  weight: intField(0, 100).optional(),
 });
 export type QuizRulesValues = z.infer<typeof quizRulesSchema>;
 
@@ -127,7 +131,7 @@ export const createQuestionSchema = z
     options: z
       .array(
         z.object({
-          label: z.string().trim().min(1, "Libellé requis.").max(500, "500 caractères maximum."),
+          label: z.string().trim().min(1, "Libellé requis.").max(1000, "1000 caractères maximum."),
           isCorrect: z.boolean(),
         }),
       )

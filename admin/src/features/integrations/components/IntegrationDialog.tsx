@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { useSaveIntegration, useSmtpTest } from "../hooks/useIntegrations";
+import { useAiProviderTest, useSaveIntegration, useSmtpTest } from "../hooks/useIntegrations";
 import { buildSaveBody, initialFormState } from "../schemas/integration.schema";
 import type { Integration, IntegrationField, IntegrationFormState } from "../schemas/integration.schema";
 
@@ -146,6 +146,36 @@ function SmtpTestBox() {
   );
 }
 
+/** Essai du fournisseur d'IA (texte ou images) avec la configuration DÉJÀ enregistrée. */
+function AiProviderTestBox({ target }: { target: "content" | "image" }) {
+  const test = useAiProviderTest();
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
+      <p className="text-sm font-medium">Tester la connexion</p>
+      <p className="text-xs text-muted-foreground">
+        Utilise la configuration enregistrée (enregistrez d&apos;abord vos modifications).
+        {target === "image" && " L'essai génère une vraie image : le fournisseur la facture à la plateforme."}
+      </p>
+      <div className="flex items-center gap-3">
+        <Button type="button" variant="outline" disabled={test.isPending} onClick={() => test.mutate(target)}>
+          {test.isPending && <Spinner />}
+          Tester
+        </Button>
+        {test.isSuccess && (
+          <span className="text-sm text-success" role="status">
+            Connexion réussie. {test.data.detail}
+          </span>
+        )}
+        {test.isError && (
+          <span className="text-sm text-danger" role="alert">
+            {test.error instanceof Error ? test.error.message : "L'essai a échoué."}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** Configuration d'une intégration. Les secrets ne sont jamais préremplis ni affichés. */
 export function IntegrationDialog({
   integration,
@@ -203,6 +233,8 @@ export function IntegrationDialog({
           ))}
         </form>
         {integration?.provider === "EMAIL_SMTP" && <SmtpTestBox />}
+        {integration?.provider === "AI_CONTENT" && <AiProviderTestBox target="content" />}
+        {integration?.provider === "AI_IMAGE" && <AiProviderTestBox target="image" />}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Annuler

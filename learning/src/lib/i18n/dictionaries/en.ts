@@ -531,6 +531,7 @@ export const en: Copy = {
     offlineHint: "Paid directly to the organization and validated by it.",
     openCourse: "Open the course",
     askRefund: "Request a refund",
+    invoice: "Invoice",
     status: {
       PENDING: "Payment pending",
       SUCCEEDED: "Paid",

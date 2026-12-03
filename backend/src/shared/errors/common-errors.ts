@@ -40,6 +40,14 @@ export class NotFoundDomainError extends DomainError {
 /** Base des erreurs de conflit d'état métier : l'API répond 409 avec le `code` de la sous-classe. */
 export abstract class ConflictDomainError extends DomainError {}
 
+/** Base des refus faute de crédits ou de solde : l'API répond 402. */
+export abstract class PaymentRequiredDomainError extends DomainError {}
+
+/** Base des refus de limitation de débit : l'API répond 429 et l'en-tête Retry-After (secondes). */
+export abstract class TooManyRequestsDomainError extends DomainError {
+  abstract readonly retryAfterSeconds: number;
+}
+
 /** Base des erreurs d'un service externe injoignable ou incohérent : l'API répond 502. */
 export abstract class BadGatewayDomainError extends DomainError {}
 

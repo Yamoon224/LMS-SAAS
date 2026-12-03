@@ -19,6 +19,10 @@ export interface ExamRepositoryPort {
   upsertForCourse(courseId: string, rules: SetExamRulesData): Promise<Exam>;
   addQuestion(examId: string, data: CreateQuestionData): Promise<void>;
   removeQuestion(questionId: string): Promise<void>;
+  /** Remplace le contenu d'une question (réponses mises à jour en place quand leur nombre est inchangé). */
+  updateQuestion(questionId: string, data: CreateQuestionData): Promise<void>;
+  /** Nombre de tentatives enregistrées qui ont tiré cette question. */
+  countAttemptsForQuestion(questionId: string): Promise<number>;
 }
 
 export const EXAM_REPOSITORY = Symbol("EXAM_REPOSITORY");

@@ -156,3 +156,64 @@ export class GenerateQuizDto {
   @IsIn(["append", "replace"])
   mode?: "append" | "replace";
 }
+
+/** Génération de tous les modules d'un plan validé, en une tâche d'arrière-plan. */
+export class GenerateCourseJobDto {
+  @ApiProperty({ type: [OutlineModuleDto], minItems: 1, maxItems: 8 })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(8)
+  @ValidateNested({ each: true })
+  @Type(() => OutlineModuleDto)
+  modules!: OutlineModuleDto[];
+
+  @ApiProperty({ required: false, example: "fr" })
+  @IsOptional()
+  @IsString()
+  @Length(2, 5)
+  language?: string;
+
+  @ApiProperty({ required: false, default: true })
+  @IsOptional()
+  @IsBoolean()
+  withQuiz?: boolean;
+
+  @ApiProperty({ required: false, default: true })
+  @IsOptional()
+  @IsBoolean()
+  withResources?: boolean;
+}
+
+/** Périmètre de « marquer comme relu » : aucun champ = tout le contenu IA de la formation. */
+export class MarkReviewedDto {
+  @ApiProperty({ required: false, description: "Identifiant du module relu" })
+  @IsOptional()
+  @IsString()
+  @Length(36, 36)
+  moduleId?: string;
+
+  @ApiProperty({ required: false, description: "Vrai pour valider l'examen" })
+  @IsOptional()
+  @IsBoolean()
+  exam?: boolean;
+}
+
+/** Image de couverture générée pour une formation (existante ou en cours de création). */
+export class GenerateCoverDto {
+  @ApiProperty({ example: "Leadership et management d'équipe" })
+  @IsString()
+  @Length(3, 150)
+  title!: string;
+
+  @ApiProperty({ required: false, maxLength: 200 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  subtitle?: string;
+
+  @ApiProperty({ required: false, maxLength: 60 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  category?: string;
+}

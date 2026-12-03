@@ -4,6 +4,8 @@ export interface CreateConferenceEventRequest {
   durationMinutes: number;
   timezone: string;
   attendeeEmails: string[];
+  /** ENT-53 : entreprise propriétaire ; son calendrier Google connecté est utilisé s'il existe. */
+  tenantId?: string;
 }
 
 export interface ConferenceEvent {
@@ -19,9 +21,9 @@ export interface ConferenceEvent {
  */
 export interface VideoConferenceProviderPort {
   createEvent(request: CreateConferenceEventRequest): Promise<ConferenceEvent>;
-  cancelEvent(providerEventId: string): Promise<void>;
+  cancelEvent(providerEventId: string, tenantId?: string): Promise<void>;
   /** ENT-55: ajoute des inscrits tardifs comme invités à un événement déjà créé. */
-  addAttendees(providerEventId: string, attendeeEmails: string[]): Promise<void>;
+  addAttendees(providerEventId: string, attendeeEmails: string[], tenantId?: string): Promise<void>;
 }
 
 export const VIDEO_CONFERENCE_PROVIDER = Symbol("VIDEO_CONFERENCE_PROVIDER");

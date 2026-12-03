@@ -20,12 +20,38 @@ export interface Checkout {
   isAsync: boolean;
 }
 
+/** ENT-03 : autorisation réutilisable (carte) renvoyée par le fournisseur après un paiement par carte réussi. */
+export interface ReusableAuthorization {
+  code: string;
+  customerEmail: string;
+  last4?: string;
+  brand?: string;
+}
+
 export interface PaymentResult {
   providerReference: string;
   status: "PENDING" | "SUCCEEDED" | "FAILED";
   amount: number;
   currency: string;
   providerFee: number;
+  /** Présente seulement si le fournisseur autorise le prélèvement récurrent sur cette carte. */
+  authorization?: ReusableAuthorization;
+}
+
+/** ENT-03 : prélèvement d'une carte mémorisée, sans action du payeur. */
+export interface RecurringChargeRequest {
+  reference: string;
+  amount: number;
+  currency: string;
+  authorizationCode: string;
+  customerEmail: string;
+  metadata: { tenantId: string; type: string; objectId: string };
+}
+
+export interface RecurringChargeResult {
+  providerReference: string;
+  /** SUCCEEDED / FAILED : issue immédiate ; PENDING : confirmation à venir (webhook ou sondage). */
+  status: "PENDING" | "SUCCEEDED" | "FAILED";
 }
 
 export interface RefundRequest {

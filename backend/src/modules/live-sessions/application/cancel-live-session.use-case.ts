@@ -28,7 +28,7 @@ export class CancelLiveSessionUseCase {
 
     const snapshot = session.toSnapshot();
     if (snapshot.googleEventId) {
-      await this.videoConferenceProvider.cancelEvent(snapshot.googleEventId);
+      await this.videoConferenceProvider.cancelEvent(snapshot.googleEventId, session.tenantId);
     }
   }
 }

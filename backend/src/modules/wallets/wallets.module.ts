@@ -5,6 +5,7 @@ import { PlatformSettingsModule } from "@modules/platform-settings/platform-sett
 import { TenantsModule } from "@modules/tenants/tenants.module";
 import { Module } from "@nestjs/common";
 
+import { ExportPayoutBatchUseCase } from "./application/export-payout-batch.use-case";
 import { GeneratePayoutStatementUseCase } from "./application/generate-payout-statement.use-case";
 import { GetPayoutUseCase } from "./application/get-payout.use-case";
 import { GetSalesBreakdownUseCase } from "./application/get-sales-breakdown.use-case";
@@ -42,6 +43,7 @@ import { WalletsScheduler } from "./wallets.scheduler";
     WalletsScheduler,
     ProcessPayoutUseCase,
     ListPayoutsUseCase,
+    ExportPayoutBatchUseCase,
     ListTransactionsUseCase,
     GeneratePayoutStatementUseCase,
     RecordOfflineSaleCommissionUseCase,

@@ -88,10 +88,16 @@ services:
       SEED_LEARNER_EMAIL: ${SEED_LEARNER_EMAIL:-}
       SEED_TENANT_SLUG: ${SEED_TENANT_SLUG:-}
       SEED_TENANT_NAME: ${SEED_TENANT_NAME:-}
+      # Hébergement des couvertures (prisma/migrate-cover-images.ts) : même stockage et même adresse publique que l'API.
+      LOGO_STORAGE_DIR: /data/uploads
+      PUBLIC_ASSETS_BASE_URL: https://api.${APP_BASE_DOMAIN:?APP_BASE_DOMAIN requis}/${API_PREFIX:-v1}/assets/logos
+      COVER_MIGRATION_HOSTS: ${COVER_MIGRATION_HOSTS:-}
+    volumes:
+      - uploads_data:/data/uploads
     depends_on:
       postgres: { condition: service_healthy }
     restart: "no"
-    networks: [data]
+    networks: [data, edge]
 
   admin:
     <<: *app

@@ -11,7 +11,12 @@ import {
   UnknownIntegrationError,
   validateConfig,
 } from "../domain/integration-catalog";
-import type { ConfigInput, ConfigSource, FieldKind, IntegrationProvider } from "../domain/integration-catalog";
+import type {
+  ConfigInput,
+  ConfigSource,
+  FieldKind,
+  IntegrationProvider,
+} from "../domain/integration-catalog";
 import { INTEGRATION_SETTING_REPOSITORY } from "../domain/integration-setting.repository.port";
 import type {
   IntegrationSettingRepositoryPort,
@@ -38,7 +43,10 @@ export class ResolveIntegrationUseCase {
   private readonly logger = new Logger(ResolveIntegrationUseCase.name);
   private readonly cache = new Map<string, { at: number; values: Record<string, string> }>();
 
-  constructor(@Inject(INTEGRATION_SETTING_REPOSITORY) private readonly repository: IntegrationSettingRepositoryPort) {}
+  constructor(
+    @Inject(INTEGRATION_SETTING_REPOSITORY)
+    private readonly repository: IntegrationSettingRepositoryPort,
+  ) {}
 
   async execute(providerName: string): Promise<Record<string, string>> {
     const provider = parseProvider(providerName);
@@ -63,7 +71,9 @@ export class ResolveIntegrationUseCase {
       try {
         merged[key] = decryptSecret(cipherText);
       } catch {
-        this.logger.error(`Secret « ${key} » de ${stored.provider} illisible : repli sur l'environnement.`);
+        this.logger.error(
+          `Secret « ${key} » de ${stored.provider} illisible : repli sur l'environnement.`,
+        );
       }
     }
     return merged;
@@ -93,13 +103,19 @@ export interface IntegrationView {
 
 @Injectable()
 export class ListIntegrationsUseCase {
-  constructor(@Inject(INTEGRATION_SETTING_REPOSITORY) private readonly repository: IntegrationSettingRepositoryPort) {}
+  constructor(
+    @Inject(INTEGRATION_SETTING_REPOSITORY)
+    private readonly repository: IntegrationSettingRepositoryPort,
+  ) {}
 
   async execute(): Promise<IntegrationView[]> {
     const rows = new Map((await this.repository.findAll()).map((row) => [row.provider, row]));
     return CATALOG.map((definition) => {
       const stored = rows.get(definition.provider);
-      const storedKeys = new Set([...Object.keys(stored?.values ?? {}), ...Object.keys(stored?.secrets ?? {})]);
+      const storedKeys = new Set([
+        ...Object.keys(stored?.values ?? {}),
+        ...Object.keys(stored?.secrets ?? {}),
+      ]);
       return {
         provider: definition.provider,
         label: definition.label,
@@ -133,7 +149,8 @@ export interface SaveIntegrationInput {
 @Injectable()
 export class SaveIntegrationUseCase {
   constructor(
-    @Inject(INTEGRATION_SETTING_REPOSITORY) private readonly repository: IntegrationSettingRepositoryPort,
+    @Inject(INTEGRATION_SETTING_REPOSITORY)
+    private readonly repository: IntegrationSettingRepositoryPort,
     private readonly resolver: ResolveIntegrationUseCase,
     private readonly events: EventEmitter2,
   ) {}
@@ -143,7 +160,12 @@ export class SaveIntegrationUseCase {
     const existing = await this.repository.find(provider);
     const existingSecrets = existing?.secrets ?? {};
 
-    const validated = validateConfig(provider, input.values, input.clearSecrets, new Set(Object.keys(existingSecrets)));
+    const validated = validateConfig(
+      provider,
+      input.values,
+      input.clearSecrets,
+      new Set(Object.keys(existingSecrets)),
+    );
 
     if (Object.keys(validated.newSecrets).length > 0 && !process.env.SECRETS_ENCRYPTION_KEY) {
       throw new InvalidIntegrationConfigError([
@@ -153,13 +175,26 @@ export class SaveIntegrationUseCase {
 
     const secrets: Record<string, string> = { ...existingSecrets };
     for (const key of validated.clearedSecrets) delete secrets[key];
-    for (const [key, plain] of Object.entries(validated.newSecrets)) secrets[key] = encryptSecret(plain);
+    for (const [key, plain] of Object.entries(validated.newSecrets))
+      secrets[key] = encryptSecret(plain);
 
-    await this.repository.save({ provider, values: validated.values, secrets, updatedBy: input.actorId });
+    await this.repository.save({
+      provider,
+      values: validated.values,
+      secrets,
+      updatedBy: input.actorId,
+    });
     this.resolver.invalidate(provider);
 
-    const changed = [...Object.keys(validated.values), ...Object.keys(validated.newSecrets), ...validated.clearedSecrets];
-    this.events.emit("integration.changed", new IntegrationChangedEvent(provider, input.actorId, "UPDATED", changed));
+    const changed = [
+      ...Object.keys(validated.values),
+      ...Object.keys(validated.newSecrets),
+      ...validated.clearedSecrets,
+    ];
+    this.events.emit(
+      "integration.changed",
+      new IntegrationChangedEvent(provider, input.actorId, "UPDATED", changed),
+    );
   }
 }
 
@@ -167,7 +202,8 @@ export class SaveIntegrationUseCase {
 @Injectable()
 export class ResetIntegrationUseCase {
   constructor(
-    @Inject(INTEGRATION_SETTING_REPOSITORY) private readonly repository: IntegrationSettingRepositoryPort,
+    @Inject(INTEGRATION_SETTING_REPOSITORY)
+    private readonly repository: IntegrationSettingRepositoryPort,
     private readonly resolver: ResolveIntegrationUseCase,
     private readonly events: EventEmitter2,
   ) {}
@@ -176,7 +212,10 @@ export class ResetIntegrationUseCase {
     const provider = parseProvider(providerName);
     await this.repository.delete(provider);
     this.resolver.invalidate(provider);
-    this.events.emit("integration.changed", new IntegrationChangedEvent(provider, actorId, "RESET", []));
+    this.events.emit(
+      "integration.changed",
+      new IntegrationChangedEvent(provider, actorId, "RESET", []),
+    );
   }
 }
 

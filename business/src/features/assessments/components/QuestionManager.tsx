@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Circle, HelpCircle, Trash2 } from "lucide-react";
+import { CheckCircle2, Circle, HelpCircle, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { useRemoveQuestion } from "../hooks/useAssessmentMutations";
@@ -8,17 +8,21 @@ import type { AssessmentScope, Question } from "../schemas/assessment.schema";
 import { QUESTION_TYPE_LABELS } from "../schemas/assessment.schema";
 
 import { AddQuestionDialog } from "./AddQuestionDialog";
+import { QuestionFormDialog } from "./QuestionFormDialog";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { RowActions } from "@/components/ui/row-actions";
+import { unwrapInlineHtml } from "@/features/rich-text/lib/inline-html";
 import { sanitizeEditorHtml } from "@/features/rich-text/lib/sanitize-html";
 
+const RICH_CLASS =
+  "[&_a]:text-brand [&_code]:bg-muted [&_a]:underline [&_code]:rounded [&_code]:px-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_p+p]:mt-1 [&_ul]:list-disc [&_ul]:pl-5";
+
 /**
- * Liste des questions d'un quiz ou d'un examen (ENT-27/ENT-34) : ajout et suppression.
- * Pas de modification en place : le backend n'expose aucune route d'édition de question.
+ * Liste des questions d'un quiz ou d'un examen (ENT-27/ENT-34) : ajout, modification (dialogue) et suppression.
  * `questions === null` = l'évaluation n'existe pas encore (règles non enregistrées).
  */
 export function QuestionManager({
@@ -30,6 +34,7 @@ export function QuestionManager({
 }) {
   const removeQuestion = useRemoveQuestion(scope);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Question | null>(null);
 
   return (
     <Card>
@@ -81,19 +86,29 @@ export function QuestionManager({
                           )}
                           <span
                             className={option.isCorrect ? "font-medium" : "text-muted-foreground"}
-                          >
-                            {option.label}
-                          </span>
+                            dangerouslySetInnerHTML={{
+                              __html: sanitizeEditorHtml(unwrapInlineHtml(option.label)),
+                            }}
+                          />
                         </li>
                       ))}
                     </ul>
                     {question.explanation && (
-                      <p className="text-muted-foreground mt-2 text-xs">
-                        Explication : {question.explanation}
-                      </p>
+                      <div className="text-muted-foreground mt-2 flex gap-1 text-xs">
+                        <span className="shrink-0">Explication :</span>
+                        <div
+                          className={`whitespace-pre-line [&_p]:whitespace-normal ${RICH_CLASS}`}
+                          dangerouslySetInnerHTML={{
+                            __html: sanitizeEditorHtml(question.explanation),
+                          }}
+                        />
+                      </div>
                     )}
                   </div>
                   <RowActions label={`Actions pour la question ${index + 1}`}>
+                    <DropdownMenuItem onSelect={() => setEditing(question)}>
+                      <Pencil /> Modifier
+                    </DropdownMenuItem>
                     <DropdownMenuItem destructive onSelect={() => setDeleteId(question.id)}>
                       <Trash2 /> Supprimer
                     </DropdownMenuItem>
@@ -104,6 +119,15 @@ export function QuestionManager({
           </ol>
         )}
       </CardContent>
+
+      {editing && (
+        <QuestionFormDialog
+          scope={scope}
+          question={editing}
+          open
+          onOpenChange={(open) => !open && setEditing(null)}
+        />
+      )}
 
       <ConfirmDialog
         open={deleteId !== null}

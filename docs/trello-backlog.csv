@@ -1,0 +1,44 @@
+﻿Liste,Titre,Description,Étiquette
+1. Production,Stockage S3,"Brancher AWS S3 ou autre stockage. Sans lui, pas d'upload de vidéos, PDF ni audio dans les leçons.",Bloquant
+1. Production,SMTP,"Configurer l'envoi d'e-mails : activation, mot de passe oublié, invitations, factures.",Bloquant
+1. Production,Paiements : clés Paystack et Pixel Innov,Renseigner les clés et tester les webhooks en conditions réelles.,Bloquant
+1. Production,Réactiver la 2FA,"Désactivée en production, contraire au cahier des charges.",Sécurité
+1. Production,Sauvegardes,"Sauvegarde automatique de la base et du volume uploads_data, avec test de restauration.",Bloquant
+1. Production,Rotation des secrets,"Régénérer la clé OpenRouter (collée dans le chat), supprimer la clé privée de déploiement et le mot de passe en clair sur le serveur.",Sécurité
+1. Production,Migration Prisma de référence,Le schéma est créé avec db push : créer une migration de référence.,Technique
+1. Production,File BullMQ : erreur Custom Id,Corriger l'avertissement « Custom Id cannot contain : ».,Technique
+1. Production,Supervision et alertes,"Sentry, alerte sur échec de déploiement, surveillance du cron des certificats.",Technique
+1. Production,Préproduction et retour arrière,Environnement de préproduction et procédure de retour arrière après un déploiement raté.,Technique
+1. Production,Message « Non sécurisé » sur lms.voxo.chat,"Non résolu côté navigateur, le serveur est correct.",Bug
+2. Qualité et CI,Rétablir des contrôles automatiques,"Le workflow CI a été supprimé. Le remettre ou le remplacer (format, lint, tests) et conditionner le déploiement à un CI vert.",Technique
+2. Qualité et CI,Formater le dépôt avec Prettier,Une grande partie du code n'est pas au format.,Technique
+2. Qualité et CI,Tests front et E2E,"Peu de tests front, E2E Playwright à écrire, couverture backend à mesurer.",Technique
+2. Qualité et CI,Hooks Husky actifs,Déclarés mais peut-être inactifs.,Technique À vérifier
+2. Qualité et CI,Purger les avertissements ESLint,"Fonctions trop longues, ordre des imports.",Technique
+3. IA,Facturer la génération IA,"Débiter les crédits IA du portefeuille, avec quotas et limitation de débit. Aujourd'hui la clé peut être consommée sans limite.",Bloquant
+3. IA,Génération asynchrone avec suivi,"File de traitement et progression, au lieu d'appels longs enchaînés.",Fonctionnalité
+3. IA,Ressources réelles,"Fiches PDF et supports téléchargeables générés (aujourd'hui texte seulement, sans fichiers ni liens).",Fonctionnalité
+3. IA,Images de couverture générées et modération,Génération des couvertures et contrôle du contenu généré.,Fonctionnalité
+3. IA,Relecture avant publication,Statut « brouillon IA » à valider avant mise en ligne.,Fonctionnalité
+3. IA,Tester avec la vraie API,La génération n'a été testée qu'avec un faux générateur.,Test
+3. IA,Traduction du contenu généré,"Traduire en plusieurs langues, et vérifier l'écran admin Intégrations pour l'IA.",Fonctionnalité
+4. Espace entreprise,Modifier une question,Aujourd'hui on peut seulement en ajouter ou supprimer.,Fonctionnalité
+4. Espace entreprise,Mise en forme des explications et réponses,Texte brut aujourd'hui ; adapter aussi l'affichage apprenant.,Fonctionnalité
+4. Espace entreprise,"Logo, bannière et favicon par entreprise",Téléversement dans l'espace entreprise et favicon propre à chaque entreprise.,Fonctionnalité
+4. Espace entreprise,Héberger les images de couverture,Celles du seed pointent vers Unsplash.,Technique
+4. Espace entreprise,Attestation de suivi,Pour les formations non certifiantes.,Fonctionnalité À vérifier
+4. Espace entreprise,Examens : pondération et export,Pondération des notes et export des tentatives.,Fonctionnalité À vérifier
+4. Espace entreprise,"Abonnement : plan, prorata, renouvellement","Changement de plan, prorata, renouvellement automatique par carte.",Fonctionnalité À vérifier
+4. Espace entreprise,Google Calendar par entreprise,"OAuth, pointage de présence, fichier .ics, rappels WhatsApp.",Fonctionnalité À vérifier
+5. Admin,Tableau de bord complet,"ARR, revenus crédits IA, entreprises en essai ou suspendues, alertes.",Fonctionnalité À vérifier
+5. Admin,Finances,"Rejeu des webhooks, rapprochement, reversements automatiques, factures de vente de formation.",Fonctionnalité À vérifier
+5. Admin,Gestion d'une entreprise,"Fiche détaillée, archivage, utilisateurs, remises.",Fonctionnalité À vérifier
+5. Admin,Traduire l'interface admin,3 langues sur 8 au dernier relevé.,Fonctionnalité À vérifier
+6. Vitrine apprenant,Visionneuse PDF et vidéo adaptative,Visionneuse intégrée et qualité vidéo adaptative.,Fonctionnalité
+6. Vitrine apprenant,Partage LinkedIn et ajout à l'agenda,Partage du certificat et ajout d'une session live à l'agenda.,Fonctionnalité
+6. Vitrine apprenant,SEO : sitemap et robots,Fichiers sitemap et robots.,Fonctionnalité À vérifier
+6. Vitrine apprenant,Certificat en arabe,Polices PDF adaptées : l'affichage actuel serait incorrect.,Bug
+6. Vitrine apprenant,Tableau de bord apprenant agrégé,Vue agrégée et rappel d'inactivité.,Fonctionnalité
+7. Conformité,TVA et facturation électronique,TVA paramétrable et facturation électronique DGI.,Conformité
+7. Conformité,Remboursements automatiques,"Contrôles : progression inférieure à 20 %, certificat, délais.",Conformité
+7. Conformité,Test d'intrusion et points juridiques,"Test d'intrusion, mandat d'encaissement, BCEAO : à traiter hors code.",Conformité

@@ -4,6 +4,7 @@ import {
   planChangePreviewSchema,
   publicPlanSchema,
   quotaUsageSchema,
+  savedCardSchema,
 } from "../schemas/subscription.schema";
 import type {
   ChangePlanValues,
@@ -12,6 +13,7 @@ import type {
   PlanChangePreview,
   PublicPlan,
   QuotaUsage,
+  SavedCard,
   SubscribeValues,
 } from "../schemas/subscription.schema";
 
@@ -33,13 +35,21 @@ export async function fetchQuotaUsage(): Promise<QuotaUsage[]> {
 }
 
 /** POST /business/subscription - souscription (ENT-01/ENT-02). */
-export async function subscribeToPlan(values: SubscribeValues): Promise<{ id: string; status: string }> {
-  return apiClient.post<{ id: string; status: string }, SubscribeValues>("/business/subscription", values);
+export async function subscribeToPlan(
+  values: SubscribeValues,
+): Promise<{ id: string; status: string }> {
+  return apiClient.post<{ id: string; status: string }, SubscribeValues>(
+    "/business/subscription",
+    values,
+  );
 }
 
 /** POST /business/subscription/change-plan - le backend décide de l'immédiateté (ENT-04). */
 export async function changePlan(values: ChangePlanValues): Promise<{ immediate: boolean }> {
-  return apiClient.post<{ immediate: boolean }, ChangePlanValues>("/business/subscription/change-plan", values);
+  return apiClient.post<{ immediate: boolean }, ChangePlanValues>(
+    "/business/subscription/change-plan",
+    values,
+  );
 }
 
 /** GET /business/subscription/change-plan/preview - prorata avant confirmation (ENT-04). */
@@ -58,9 +68,22 @@ export async function cancelPendingPlanChange(): Promise<void> {
 
 /** PATCH /business/subscription/auto-renew - interrupteur du renouvellement automatique (ENT-03). */
 export async function setAutoRenew(autoRenew: boolean): Promise<{ autoRenew: boolean }> {
-  return apiClient.patch<{ autoRenew: boolean }, { autoRenew: boolean }>("/business/subscription/auto-renew", {
-    autoRenew,
-  });
+  return apiClient.patch<{ autoRenew: boolean }, { autoRenew: boolean }>(
+    "/business/subscription/auto-renew",
+    {
+      autoRenew,
+    },
+  );
+}
+
+/** GET /business/billing/payment-method - carte mémorisée (ENT-03), null si aucune. */
+export async function fetchSavedCard(): Promise<SavedCard> {
+  return savedCardSchema.parse(await apiClient.get<unknown>("/business/billing/payment-method"));
+}
+
+/** DELETE /business/billing/payment-method - oublie la carte : le renouvellement passera par un lien de paiement. */
+export async function forgetSavedCard(): Promise<void> {
+  await apiClient.delete<void>("/business/billing/payment-method");
 }
 
 /** GET /business/billing/invoices - paiements encaissés (abonnements, crédits IA) (ENT-05). */

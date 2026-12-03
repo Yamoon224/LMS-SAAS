@@ -1,90 +1,129 @@
 import { IntegrationsFacade } from "@modules/integrations/integrations.facade";
-import { Injectable, Logger } from "@nestjs/common";
-import { google } from "googleapis";
-import { nanoid } from "nanoid";
+import { Inject, Injectable, Logger } from "@nestjs/common";
 
+import {
+  GOOGLE_CALENDAR_CLIENT_FACTORY,
+  GOOGLE_CALENDAR_CONNECTION_REPOSITORY,
+} from "../domain/google-calendar.ports";
+import type {
+  GoogleCalendarClient,
+  GoogleCalendarClientFactoryPort,
+  GoogleCalendarConnectionRepositoryPort,
+} from "../domain/google-calendar.ports";
 import type {
   ConferenceEvent,
   CreateConferenceEventRequest,
   VideoConferenceProviderPort,
 } from "../domain/video-conference-provider.port";
 
+interface CalendarTarget {
+  client: GoogleCalendarClient;
+  calendarId: string;
+}
+
+/** Autorisation retirée ou expirée côté Google (refresh token révoqué) : le calendrier de l'entreprise est inutilisable. */
+export function isGoogleAuthRevoked(error: unknown): boolean {
+  const candidate = error as {
+    message?: unknown;
+    response?: { data?: { error?: unknown } };
+  } | null;
+  return (
+    candidate?.response?.data?.error === "invalid_grant" ||
+    (typeof candidate?.message === "string" && candidate.message.includes("invalid_grant"))
+  );
+}
+
 /**
- * Adaptateur Google Calendar API (section 12.6) : crée un événement avec
- * visioconférence Google Meet (conferenceData) via un compte de service
- * unique de la plateforme - aucune connexion Google par tenant n'est
- * requise, cohérent avec le reste de l'intégration (section 4.1, module
- * Live Sessions).
+ * Adaptateur Google Calendar API (section 12.6) : événement avec visioconférence Google Meet (conferenceData).
+ *
+ * ENT-53 : si l'entreprise a connecté son compte Google (OAuth 2.0), l'événement et le lien Meet sont créés dans
+ * SON calendrier. Sinon (pas de connexion, identifiants OAuth de la plateforme absents, autorisation révoquée) on
+ * retombe sur le compte de service unique de la plateforme, comme avant. La configuration est relue à chaque appel
+ * (ADM-37).
  */
 @Injectable()
 export class GoogleCalendarVideoConferenceAdapter implements VideoConferenceProviderPort {
   private readonly logger = new Logger(GoogleCalendarVideoConferenceAdapter.name);
 
-  constructor(private readonly integrations: IntegrationsFacade) {}
+  constructor(
+    private readonly integrations: IntegrationsFacade,
+    @Inject(GOOGLE_CALENDAR_CONNECTION_REPOSITORY)
+    private readonly connections: GoogleCalendarConnectionRepositoryPort,
+    @Inject(GOOGLE_CALENDAR_CLIENT_FACTORY)
+    private readonly clients: GoogleCalendarClientFactoryPort,
+  ) {}
 
   async createEvent(request: CreateConferenceEventRequest): Promise<ConferenceEvent> {
-    const { calendar, calendarId } = await this.getCalendarClient();
-    const endAt = new Date(request.startAt);
-    endAt.setMinutes(endAt.getMinutes() + request.durationMinutes);
-
-    const response = await calendar.events.insert({
-      calendarId,
-      conferenceDataVersion: 1,
-      requestBody: {
-        summary: request.title,
-        start: { dateTime: request.startAt.toISOString(), timeZone: request.timezone },
-        end: { dateTime: endAt.toISOString(), timeZone: request.timezone },
-        attendees: request.attendeeEmails.map((email) => ({ email })),
-        conferenceData: {
-          createRequest: {
-            requestId: nanoid(16),
-            conferenceSolutionKey: { type: "hangoutsMeet" },
-          },
-        },
-      },
-    });
-
-    const providerEventId = response.data.id;
-    const meetLink = response.data.hangoutLink;
-    if (!providerEventId || !meetLink) {
-      throw new Error("Google Calendar n'a pas renvoyé de lien Google Meet.");
-    }
-
-    return { providerEventId, meetLink };
+    return this.withCalendar(request.tenantId, (target) =>
+      target.client.createEvent(target.calendarId, request),
+    );
   }
 
-  async cancelEvent(providerEventId: string): Promise<void> {
-    const { calendar, calendarId } = await this.getCalendarClient();
+  async cancelEvent(providerEventId: string, tenantId?: string): Promise<void> {
     try {
-      await calendar.events.delete({ calendarId, eventId: providerEventId });
+      await this.withCalendar(tenantId, (target) =>
+        target.client.cancelEvent(target.calendarId, providerEventId),
+      );
     } catch (error) {
-      this.logger.error(`Échec de la suppression de l'événement Google Calendar ${providerEventId}`, error);
+      this.logger.error(
+        `Échec de la suppression de l'événement Google Calendar ${providerEventId}`,
+        error,
+      );
     }
   }
 
-  async addAttendees(providerEventId: string, attendeeEmails: string[]): Promise<void> {
-    const { calendar, calendarId } = await this.getCalendarClient();
-    const event = await calendar.events.get({ calendarId, eventId: providerEventId });
-    const existingAttendees = event.data.attendees ?? [];
-
-    await calendar.events.patch({
-      calendarId,
-      eventId: providerEventId,
-      requestBody: {
-        attendees: [...existingAttendees, ...attendeeEmails.map((email) => ({ email }))],
-      },
-    });
+  async addAttendees(
+    providerEventId: string,
+    attendeeEmails: string[],
+    tenantId?: string,
+  ): Promise<void> {
+    await this.withCalendar(tenantId, (target) =>
+      target.client.addAttendees(target.calendarId, providerEventId, attendeeEmails),
+    );
   }
 
-  /** Configuration relue à chaque appel (ADM-37) : Admin > environnement. */
-  private async getCalendarClient() {
-    const config = await this.integrations.resolve("GOOGLE_CALENDAR");
-    const auth = new google.auth.JWT({
-      email: config.serviceAccountEmail,
-      key: (config.privateKey ?? "").replace(/\\n/g, "\n"),
-      scopes: ["https://www.googleapis.com/auth/calendar"],
-    });
+  /** Calendrier de l'entreprise s'il est connecté et utilisable, sinon compte de service (repli). */
+  private async withCalendar<T>(
+    tenantId: string | undefined,
+    operation: (target: CalendarTarget) => Promise<T>,
+  ): Promise<T> {
+    const tenantTarget = tenantId ? await this.tenantTarget(tenantId) : null;
+    if (tenantTarget) {
+      try {
+        return await operation(tenantTarget);
+      } catch (error) {
+        if (!isGoogleAuthRevoked(error)) throw error;
+        this.logger.warn(
+          `Autorisation Google de l'entreprise ${tenantId} révoquée ou expirée : repli sur le compte de service de la plateforme.`,
+        );
+      }
+    }
+    return operation(await this.platformTarget());
+  }
 
-    return { calendar: google.calendar({ version: "v3", auth }), calendarId: config.calendarId ?? "primary" };
+  private async tenantTarget(tenantId: string): Promise<CalendarTarget | null> {
+    const connection = await this.connections.find(tenantId);
+    if (!connection) return null;
+    const { oauthClientId, oauthClientSecret, oauthRedirectUri } =
+      await this.integrations.resolve("GOOGLE_CALENDAR");
+    if (!oauthClientId || !oauthClientSecret || !oauthRedirectUri) return null;
+    return {
+      client: this.clients.forRefreshToken(
+        { clientId: oauthClientId, clientSecret: oauthClientSecret, redirectUri: oauthRedirectUri },
+        connection.refreshToken,
+      ),
+      calendarId: connection.calendarId,
+    };
+  }
+
+  private async platformTarget(): Promise<CalendarTarget> {
+    const config = await this.integrations.resolve("GOOGLE_CALENDAR");
+    return {
+      client: this.clients.forServiceAccount({
+        email: config.serviceAccountEmail ?? "",
+        privateKey: config.privateKey ?? "",
+      }),
+      calendarId: config.calendarId || "primary",
+    };
   }
 }

@@ -70,6 +70,23 @@ export async function addQuestion(scope: AssessmentScope, values: CreateQuestion
   return apiClient.post(`${basePath(scope)}/questions`, body);
 }
 
+/** Résultat d'une modification de question : `answersAffected` = réponses changées alors que des tentatives existent. */
+export interface UpdateQuestionResult {
+  questionId: string;
+  attemptsCount: number;
+  answersAffected: boolean;
+}
+
+/** PUT .../questions/:questionId : remplacement complet de la question (quiz ou examen). */
+export async function updateQuestion(
+  scope: AssessmentScope,
+  questionId: string,
+  values: CreateQuestionValues,
+): Promise<UpdateQuestionResult> {
+  const body = { ...values, explanation: values.explanation?.trim() ? values.explanation : undefined };
+  return apiClient.put<UpdateQuestionResult>(`${basePath(scope)}/questions/${questionId}`, body);
+}
+
 /** DELETE .../questions/:questionId. */
 export async function removeQuestion(scope: AssessmentScope, questionId: string): Promise<unknown> {
   return apiClient.delete(`${basePath(scope)}/questions/${questionId}`);

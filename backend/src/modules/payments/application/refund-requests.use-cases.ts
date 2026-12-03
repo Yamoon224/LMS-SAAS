@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger, Optional } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { NotFoundDomainError } from "@shared/errors";
 
@@ -15,6 +15,7 @@ import { REFUND_REQUEST_REPOSITORY } from "../domain/refund-request.repository.p
 import type { RefundRequestRepositoryPort } from "../domain/refund-request.repository.port";
 import { RefundRequestDecidedEvent, RefundRequestedEvent } from "../payments.events";
 
+import { GetComplianceSettingsUseCase } from "./compliance-settings.use-cases";
 import { RefundPaymentUseCase } from "./refund-payment.use-case";
 
 /** ENT-70 / section 9.5 : l'apprenant demande le remboursement intégral d'une formation achetée en ligne. */
@@ -26,6 +27,8 @@ export class RequestRefundUseCase {
     @Inject(REFUND_REQUEST_REPOSITORY) private readonly repository: RefundRequestRepositoryPort,
     private readonly eventEmitter: EventEmitter2,
     @Inject(REFUND_ELIGIBILITY_DATA) private readonly eligibilityData: RefundEligibilityDataPort,
+    /** Seuils paramétrables par l'Admin ; absent (tests, ancien câblage) : seuils par défaut de la politique. */
+    @Optional() private readonly complianceSettings?: GetComplianceSettingsUseCase,
   ) {}
 
   async execute(input: { userId: string; enrollmentId: string; reason?: string }): Promise<RefundRequest> {
@@ -85,7 +88,11 @@ export class RequestRefundUseCase {
     if (!request.enrollmentId) return null;
     try {
       const data = await this.eligibilityData.load(request.enrollmentId);
-      return evaluateRefundEligibility({ paidAt: request.paidAt, requestedAt: request.requestedAt, ...data });
+      const rules = this.complianceSettings ? (await this.complianceSettings.execute()).refund : undefined;
+      return evaluateRefundEligibility(
+        { paidAt: request.paidAt, requestedAt: request.requestedAt, ...data },
+        rules && { maxDays: rules.maxDays, maxProgressPercent: rules.maxProgressPercent },
+      );
     } catch (error) {
       this.logger.warn(`Éligibilité du remboursement ${request.id} non évaluée (circuit manuel) : ${String(error)}`);
       return null;

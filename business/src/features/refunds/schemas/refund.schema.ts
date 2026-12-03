@@ -31,11 +31,33 @@ export interface EligibilityCriterion {
 export function eligibilityCriteria(eligibility: RefundEligibility): EligibilityCriterion[] {
   return [
     { label: "Achat de 7 jours au plus", met: eligibility.withinWindow },
-    { label: `Progression inférieure à 20 % (actuelle : ${eligibility.progressPercent} %)`, met: eligibility.progressBelowLimit },
+    {
+      label: `Progression inférieure à 20 % (actuelle : ${eligibility.progressPercent} %)`,
+      met: eligibility.progressBelowLimit,
+    },
     { label: "Aucun quiz ni examen soumis", met: eligibility.noAssessmentSubmitted },
     { label: "Aucun certificat délivré", met: eligibility.noCertificate },
   ];
 }
+
+/**
+ * Aide à la décision calculée à la volée par le serveur (règles Admin : délai, progression, évaluations, certificat,
+ * plafond par apprenant, paiement confirmé, montant). Jamais exécutée automatiquement.
+ */
+export const refundAdviceSchema = z.object({
+  recommendation: z.enum(["APPROUVER", "REFUSER", "REVUE_MANUELLE"]),
+  checks: z.array(
+    z.object({ code: z.string(), ok: z.boolean(), blocking: z.boolean(), detail: z.string() }),
+  ),
+  failedReasons: z.array(z.string()),
+});
+export type RefundAdvice = z.infer<typeof refundAdviceSchema>;
+
+export const REFUND_RECOMMENDATION_LABELS: Record<RefundAdvice["recommendation"], string> = {
+  APPROUVER: "Approuver",
+  REFUSER: "Refuser",
+  REVUE_MANUELLE: "Revue manuelle",
+};
 
 /** GET /business/refunds - demandes de remboursement des apprenants (ENT-70). */
 export const refundRequestSchema = z.object({
@@ -56,12 +78,18 @@ export const refundRequestSchema = z.object({
   eligibility: refundEligibilitySchema.nullish(),
   /** Acceptée automatiquement (conditions remplies) : il ne reste que l'exécution par l'administrateur. */
   autoAccepted: z.boolean().default(false),
+  /** Recommandation automatique ; absente pour une demande déjà tranchée. */
+  advice: refundAdviceSchema.nullish(),
 });
 export type RefundRequest = z.infer<typeof refundRequestSchema>;
 
 /** Refus : motif obligatoire (ENT-70). */
 export const rejectRefundSchema = z.object({
-  note: z.string().trim().min(1, "Le motif du refus est obligatoire.").max(1000, "1000 caractères maximum."),
+  note: z
+    .string()
+    .trim()
+    .min(1, "Le motif du refus est obligatoire.")
+    .max(1000, "1000 caractères maximum."),
 });
 export type RejectRefundValues = z.infer<typeof rejectRefundSchema>;
 
@@ -76,7 +104,8 @@ export function parseAcceptedAmount(
   // \s couvre déjà l'espace insécable et l'espace fine insécable.
   const trimmed = text.replace(/\s/g, "");
   if (trimmed === "") return { ok: true, amount: undefined };
-  if (!/^\d+$/.test(trimmed)) return { ok: false, error: "Saisissez un montant entier, sans décimale." };
+  if (!/^\d+$/.test(trimmed))
+    return { ok: false, error: "Saisissez un montant entier, sans décimale." };
   const amount = Number(trimmed);
   if (amount <= 0) return { ok: false, error: "Le montant doit être supérieur à zéro." };
   if (amount > max) return { ok: false, error: "Le montant ne peut pas dépasser le montant payé." };

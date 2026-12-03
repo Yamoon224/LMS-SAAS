@@ -6,11 +6,13 @@ import {
   ForbiddenActionError,
   InvalidStateTransitionError,
   NotFoundDomainError,
+  PaymentRequiredDomainError,
   QuotaExceededError,
   ServiceUnavailableDomainError,
   SubscriptionRequiredError,
   TenantMismatchError,
   TenantNotResolvedError,
+  TooManyRequestsDomainError,
 } from "@shared/errors";
 import { DomainError } from "@shared/errors/domain-error";
 import type { Response } from "express";
@@ -39,6 +41,8 @@ export class DomainErrorFilter implements ExceptionFilter {
 
   /** Familles d'erreurs (classes de base) : un module déclare une sous-classe sans toucher à ce filtre. */
   private static statusByBase(exception: DomainError): HttpStatus {
+    if (exception instanceof PaymentRequiredDomainError) return HttpStatus.PAYMENT_REQUIRED;
+    if (exception instanceof TooManyRequestsDomainError) return HttpStatus.TOO_MANY_REQUESTS;
     if (exception instanceof ConflictDomainError) return HttpStatus.CONFLICT;
     if (exception instanceof BadGatewayDomainError) return HttpStatus.BAD_GATEWAY;
     if (exception instanceof ServiceUnavailableDomainError) return HttpStatus.SERVICE_UNAVAILABLE;
@@ -54,10 +58,15 @@ export class DomainErrorFilter implements ExceptionFilter {
 
     this.logger.warn(`${exception.code}: ${exception.message}`);
 
+    const retryAfter =
+      exception instanceof TooManyRequestsDomainError ? exception.retryAfterSeconds : undefined;
+    if (retryAfter !== undefined) response.setHeader("Retry-After", String(retryAfter));
+
     response.status(status).json({
       statusCode: status,
       code: exception.code,
       message: exception.message,
+      ...(retryAfter !== undefined ? { retryAfterSeconds: retryAfter } : {}),
     });
   }
 }

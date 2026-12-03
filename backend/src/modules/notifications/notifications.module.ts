@@ -15,6 +15,7 @@ import { EnrollmentActivatedListener } from "./application/enrollment-activated.
 import { EnrollmentInactivityListener } from "./application/enrollment-inactivity.listener";
 import { EnrollmentRefusedListener } from "./application/enrollment-refused.listener";
 import { ListNotificationsUseCase } from "./application/list-notifications.use-case";
+import { LiveSessionReminderListener } from "./application/live-session-reminder.listener";
 import { LiveSessionScheduledListener } from "./application/live-session-scheduled.listener";
 import {
   ListNotificationTemplatesUseCase,
@@ -35,12 +36,14 @@ import { EMAIL_SENDER } from "./domain/email-sender.port";
 import { NOTIFICATION_QUEUE } from "./domain/notification-queue.port";
 import { NOTIFICATION_REPOSITORY } from "./domain/notification.repository.port";
 import { SMS_SENDER } from "./domain/sms-sender.port";
+import { WHATSAPP_SENDER } from "./domain/whatsapp-sender.port";
 import { TEMPLATE_OVERRIDE_REPOSITORY } from "./domain/template-override.repository.port";
 import {
   BullMqNotificationQueueAdapter,
   NOTIFICATIONS_QUEUE_NAME,
 } from "./infrastructure/bullmq-notification-queue.adapter";
 import { HttpSmsSenderAdapter } from "./infrastructure/http-sms-sender.adapter";
+import { HttpWhatsappSenderAdapter } from "./infrastructure/http-whatsapp-sender.adapter";
 import { NodemailerEmailSenderAdapter } from "./infrastructure/nodemailer-email-sender.adapter";
 import { NotificationPrismaRepository } from "./infrastructure/notification.prisma-repository";
 import { NotificationProcessor } from "./infrastructure/notification.processor";
@@ -84,12 +87,14 @@ import { NotificationsController } from "./presentation/notifications.controller
     EnrollmentInactivityListener,
     EnrollmentRefusedListener,
     LiveSessionScheduledListener,
+    LiveSessionReminderListener,
     NotificationProcessor,
     NotificationsFacade,
     { provide: NOTIFICATION_REPOSITORY, useClass: NotificationPrismaRepository },
     { provide: NOTIFICATION_QUEUE, useClass: BullMqNotificationQueueAdapter },
     { provide: EMAIL_SENDER, useClass: NodemailerEmailSenderAdapter },
     { provide: SMS_SENDER, useClass: HttpSmsSenderAdapter },
+    { provide: WHATSAPP_SENDER, useClass: HttpWhatsappSenderAdapter },
   ],
   exports: [NotificationsFacade],
 })

@@ -33,6 +33,16 @@ export class NodemailerEmailSenderAdapter implements EmailSenderPort {
       };
     }
 
-    await this.cached.transporter.sendMail({ from, to: request.to, subject: request.subject, text: request.body });
+    await this.cached.transporter.sendMail({
+      from,
+      to: request.to,
+      subject: request.subject,
+      text: request.body,
+      attachments: request.attachments?.map((attachment) => ({
+        filename: attachment.filename,
+        content: attachment.content,
+        contentType: attachment.contentType,
+      })),
+    });
   }
 }

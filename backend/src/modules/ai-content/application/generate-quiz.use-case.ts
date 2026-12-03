@@ -7,15 +7,19 @@ import { AI_CONTENT_REPOSITORY } from "../domain/ai-content.repository.port";
 import type { AiContentRepositoryPort } from "../domain/ai-content.repository.port";
 import { CONTENT_GENERATOR } from "../domain/content-generator.port";
 import type { ContentGeneratorPort } from "../domain/content-generator.port";
+import { PROMPT_INPUT_LIMITS } from "../domain/content-moderation";
 import { buildQuizPrompt, buildSystemPrompt } from "../domain/content-prompts";
 import { parseQuestions } from "../domain/content-validation";
 import type { QuizMode } from "../domain/generated-content";
 
-import { generateJson } from "./generate-json";
+import { AiGenerationBilling, chargeThenSave } from "./ai-generation-billing.service";
+import { assertSafePromptInput, generateJson } from "./generate-json";
 
 export interface GenerateQuizInput {
   moduleId: string;
   tenantId: string;
+  /** Utilisateur qui lance la génération (limitation de débit par utilisateur). */
+  userId: string;
   language?: string;
   questionsCount?: number;
   mode?: QuizMode;
@@ -29,6 +33,7 @@ export class GenerateQuizUseCase {
     private readonly courses: CoursesFacade,
     @Inject(CONTENT_GENERATOR) private readonly generator: ContentGeneratorPort,
     @Inject(AI_CONTENT_REPOSITORY) private readonly repository: AiContentRepositoryPort,
+    private readonly billing: AiGenerationBilling,
   ) {}
 
   async execute(input: GenerateQuizInput): Promise<{ quizId: string; questions: number }> {
@@ -45,6 +50,10 @@ export class GenerateQuizUseCase {
       throw new QuizHasAttemptsError();
     }
 
+    assertSafePromptInput("titre de la formation", course.title, PROMPT_INPUT_LIMITS.title);
+    assertSafePromptInput("titre du module", digest.title, PROMPT_INPUT_LIMITS.moduleTitle);
+
+    const ticket = await this.billing.open("quiz", input);
     const json = await generateJson(this.generator, {
       system: buildSystemPrompt(input.language ?? course.sourceLocale),
       user: buildQuizPrompt(course.title, { title: digest.title, lessons }, questionsCount),
@@ -58,6 +67,8 @@ export class GenerateQuizUseCase {
       max: questionsCount,
     });
 
-    return this.repository.saveQuizQuestions(input.moduleId, questions, mode);
+    return chargeThenSave(ticket, digest.title, () =>
+      this.repository.saveQuizQuestions(input.moduleId, questions, mode),
+    );
   }
 }

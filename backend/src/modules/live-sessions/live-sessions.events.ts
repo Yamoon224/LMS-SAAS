@@ -25,5 +25,23 @@ export class LiveSessionScheduledEvent {
     public readonly title: string,
     public readonly startAt: Date,
     public readonly meetLink: string,
+    /** ENT-56 : invitation .ics à joindre à l'e-mail. */
+    public readonly ics?: { filename: string; content: string },
+    /** Fuseau de la session, pour afficher l'heure locale dans les messages. */
+    public readonly timezone?: string,
+  ) {}
+}
+
+/** ENT-56 : rappel programmé J-1 / H-1, consommé par le module notifications (e-mail + WhatsApp). */
+export class LiveSessionReminderEvent {
+  constructor(
+    public readonly liveSessionId: string,
+    public readonly courseId: string,
+    public readonly title: string,
+    public readonly startAt: Date,
+    public readonly meetLink: string,
+    public readonly kind: "DAY_BEFORE" | "HOUR_BEFORE",
+    public readonly timezone: string,
+    public readonly ics: { filename: string; content: string },
   ) {}
 }

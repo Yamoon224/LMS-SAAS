@@ -56,8 +56,15 @@ export class CourseLocalePrismaRepository implements CourseLocaleRepositoryPort 
     return result;
   }
 
-  async setStatus(courseId: string, locale: string, status: "DRAFT" | "PUBLISHED"): Promise<boolean> {
-    const result = await this.prisma.courseLocale.updateMany({ where: { courseId, locale }, data: { status } });
+  async setStatus(
+    courseId: string,
+    locale: string,
+    status: "DRAFT" | "PUBLISHED",
+  ): Promise<boolean> {
+    const result = await this.prisma.courseLocale.updateMany({
+      where: { courseId, locale },
+      data: { status },
+    });
     return result.count > 0;
   }
 }

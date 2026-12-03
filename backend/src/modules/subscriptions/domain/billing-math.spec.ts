@@ -82,6 +82,31 @@ describe("computeProration", () => {
     expect(result.amountDue).toBe(1_250);
   });
 
+  it("changement le jour même du début de période : la période entière est facturée au tarif différentiel", () => {
+    const result = computeProration({
+      current: monthly(10_000),
+      next: monthly(25_000),
+      periodEnd,
+      now: day("2026-11-01"),
+    });
+    expect(result).toMatchObject({ totalDays: 30, remainingDays: 30, creditAmount: 10_000, chargeAmount: 25_000, amountDue: 15_000 });
+  });
+
+  it("un jour avant l'échéance : un seul jour restant est dû, en entiers XOF", () => {
+    const result = computeProration({
+      current: monthly(10_000),
+      next: monthly(25_000),
+      periodEnd,
+      now: new Date("2026-11-30T08:00:00.000Z"),
+    });
+    expect(result.remainingDays).toBe(1);
+    // crédit 10 000 / 30 arrondi à l'inférieur (333), coût 25 000 / 30 arrondi au supérieur (834)
+    expect(result).toMatchObject({ creditAmount: 333, chargeAmount: 834, amountDue: 501 });
+    for (const value of [result.creditAmount, result.chargeAmount, result.amountDue]) {
+      expect(Number.isInteger(value)).toBe(true);
+    }
+  });
+
   it("à l'échéance (0 jour restant) rien n'est dû", () => {
     const result = computeProration({ current: monthly(10_000), next: monthly(25_000), periodEnd, now: periodEnd });
     expect(result.remainingDays).toBe(0);

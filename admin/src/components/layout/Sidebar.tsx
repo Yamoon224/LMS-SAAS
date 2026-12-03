@@ -10,6 +10,7 @@ import { UserMenu } from "./UserMenu";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePermissions } from "@/features/session/hooks/useSession";
+import { navGroupLabel, navItemLabel, useCopy } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 interface SidebarNavProps {
@@ -24,6 +25,8 @@ type NavEntry = (typeof NAV_GROUPS)[number]["items"][number];
 function NavLink({ item, isActive, collapsed, onNavigate }: { item: NavEntry; isActive: boolean; collapsed: boolean; onNavigate?: () => void }) {
   const [tip, setTip] = useState<number | null>(null);
   const Icon = item.icon;
+  const copy = useCopy();
+  const label = navItemLabel(copy, item.href, item.label);
   const show = (el: HTMLElement) => {
     if (collapsed) {
       const rect = el.getBoundingClientRect();
@@ -36,7 +39,7 @@ function NavLink({ item, isActive, collapsed, onNavigate }: { item: NavEntry; is
         href={item.href}
         onClick={onNavigate}
         aria-current={isActive ? "page" : undefined}
-        aria-label={collapsed ? item.label : undefined}
+        aria-label={collapsed ? label : undefined}
         onMouseEnter={(e) => show(e.currentTarget)}
         onMouseLeave={() => setTip(null)}
         onFocus={(e) => show(e.currentTarget)}
@@ -48,7 +51,7 @@ function NavLink({ item, isActive, collapsed, onNavigate }: { item: NavEntry; is
         )}
       >
         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-        {!collapsed && <span className="truncate">{item.label}</span>}
+        {!collapsed && <span className="truncate">{label}</span>}
       </Link>
       {collapsed && tip !== null && (
         <span
@@ -56,7 +59,7 @@ function NavLink({ item, isActive, collapsed, onNavigate }: { item: NavEntry; is
           style={{ top: tip, left: 72 }}
           className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground shadow-md"
         >
-          {item.label}
+          {label}
         </span>
       )}
     </>
@@ -67,6 +70,7 @@ function NavLink({ item, isActive, collapsed, onNavigate }: { item: NavEntry; is
 export function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
   const pathname = usePathname();
   const { can, isLoading } = usePermissions();
+  const copy = useCopy();
   const groups = NAV_GROUPS.map((group) => ({
     ...group,
     items: group.items.filter((item) => !item.permission || can(item.permission)),
@@ -83,7 +87,7 @@ export function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
         )}
       </div>
 
-      <nav aria-label="Navigation principale" className={cn("flex-1 overflow-y-auto p-3", collapsed ? "space-y-3" : "space-y-5")}>
+      <nav aria-label={copy.nav.main} className={cn("flex-1 overflow-y-auto p-3", collapsed ? "space-y-3" : "space-y-5")}>
         {isLoading && (
           <div className="space-y-2 px-1" role="status" aria-label="Chargement du menu">
             {Array.from({ length: 5 }, (_, index) => (
@@ -95,7 +99,7 @@ export function SidebarNav({ collapsed = false, onNavigate }: SidebarNavProps) {
           <div key={group.label ?? index} className="space-y-1">
             {group.label && !collapsed && (
               <p className="px-3 pb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {group.label}
+                {navGroupLabel(copy, group.label)}
               </p>
             )}
             {collapsed && index > 0 && <hr className="mx-3 mb-2 border-border" />}

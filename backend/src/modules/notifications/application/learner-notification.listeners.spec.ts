@@ -9,6 +9,7 @@ import { CertificateIssuedListener } from "./certificate-issued.listener";
 import { EnrollmentActivatedListener } from "./enrollment-activated.listener";
 import { EnrollmentInactivityListener } from "./enrollment-inactivity.listener";
 import { EnrollmentRefusedListener } from "./enrollment-refused.listener";
+import { formatSessionStart } from "./format-session-start";
 import { LiveSessionScheduledListener } from "./live-session-scheduled.listener";
 import { NotifyUserUseCase } from "./notify-user.use-case";
 import { RefundRequestDecidedListener } from "./refund-request-decided.listener";
@@ -124,7 +125,7 @@ describe("learner notification listeners", () => {
 
       expect(enrollments.listForCourse).toHaveBeenCalledWith("c1");
       expect(notify.execute).toHaveBeenCalledTimes(2);
-      const payload = { sessionTitle: "Q&A", startAt: startAt.toLocaleString("fr-FR"), meetLink: "https://meet/x" };
+      const payload = { sessionTitle: "Q&A", startAt: formatSessionStart(startAt), meetLink: "https://meet/x" };
       expect(notify.execute).toHaveBeenCalledWith({ userId: "u1", templateKey: "live-session.scheduled", payload });
       expect(notify.execute).toHaveBeenCalledWith({ userId: "u3", templateKey: "live-session.scheduled", payload });
     });

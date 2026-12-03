@@ -121,6 +121,7 @@ describe("MarkNotificationReadUseCase", () => {
 describe("NotifyUserUseCase", () => {
   let enqueue: { execute: jest.Mock };
   let users: { findById: jest.Mock };
+  let whatsapp: { isEnabled: jest.Mock; send: jest.Mock };
   let useCase: NotifyUserUseCase;
 
   beforeEach(() => {
@@ -128,7 +129,12 @@ describe("NotifyUserUseCase", () => {
     users = {
       findById: jest.fn().mockResolvedValue({ tenantId: "t1", fullName: "Awa Diop", locale: "fr" }),
     };
-    useCase = new NotifyUserUseCase(enqueue as unknown as EnqueueNotificationUseCase, users as unknown as UsersFacade);
+    whatsapp = { isEnabled: jest.fn().mockResolvedValue(true), send: jest.fn() };
+    useCase = new NotifyUserUseCase(
+      enqueue as unknown as EnqueueNotificationUseCase,
+      users as unknown as UsersFacade,
+      whatsapp as never,
+    );
   });
 
   it("enqueues an e-mail by default with the first name merged into the payload", async () => {
@@ -170,6 +176,7 @@ describe("SendNotificationUseCase", () => {
   let notifications: { findById: jest.Mock; save: jest.Mock };
   let email: { send: jest.Mock };
   let sms: { send: jest.Mock };
+  let whatsapp: { send: jest.Mock };
   let overrides: { find: jest.Mock };
   let users: { findById: jest.Mock };
   let useCase: SendNotificationUseCase;
@@ -178,12 +185,14 @@ describe("SendNotificationUseCase", () => {
     notifications = { findById: jest.fn(), save: jest.fn().mockResolvedValue(undefined) };
     email = { send: jest.fn().mockResolvedValue(undefined) };
     sms = { send: jest.fn().mockResolvedValue(undefined) };
+    whatsapp = { send: jest.fn().mockResolvedValue(undefined) };
     overrides = { find: jest.fn().mockResolvedValue(null) };
     users = { findById: jest.fn().mockResolvedValue({ id: "u1", email: "awa@example.com", phone: "+22100000" }) };
     useCase = new SendNotificationUseCase(
       notifications as never,
       email as never,
       sms as never,
+      whatsapp as never,
       overrides as never,
       users as unknown as UsersFacade,
     );

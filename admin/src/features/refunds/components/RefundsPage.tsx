@@ -4,19 +4,56 @@ import { Undo2 } from "lucide-react";
 import { useState } from "react";
 
 import { useExecuteRefund, useRefundsByStatus } from "../hooks/useRefunds";
-import { REFUND_STATUS_LABELS, REFUND_STATUS_ORDER } from "../schemas/refund.schema";
+import {
+  REFUND_RECOMMENDATION_LABELS,
+  REFUND_STATUS_LABELS,
+  REFUND_STATUS_ORDER,
+} from "../schemas/refund.schema";
 import type { RefundRequest, RefundStatus } from "../schemas/refund.schema";
 
 import { DataTable } from "@/components/data-table";
 import type { DataTableColumn } from "@/components/data-table";
 import { EmptyState } from "@/components/feedback/EmptyState";
+import { Badge } from "@/components/ui/badge";
+import type { BadgeProps } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useSession } from "@/features/session/hooks/useSession";
 import { useTenants } from "@/features/tenants/hooks/useTenants";
 import { formatDate, formatNumber } from "@/lib/format";
 
-function StatusFilter({ value, onChange }: { value: RefundStatus; onChange: (status: RefundStatus) => void }) {
+const ADVICE_VARIANTS: Record<
+  NonNullable<RefundRequest["advice"]>["recommendation"],
+  BadgeProps["variant"]
+> = {
+  APPROUVER: "success",
+  REFUSER: "danger",
+  REVUE_MANUELLE: "warning",
+};
+
+function AdviceCell({ refund }: { refund: RefundRequest }) {
+  if (!refund.advice) return <span className="text-muted-foreground text-xs">-</span>;
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <Badge variant={ADVICE_VARIANTS[refund.advice.recommendation]}>
+        {REFUND_RECOMMENDATION_LABELS[refund.advice.recommendation]}
+      </Badge>
+      {refund.advice.failedReasons.map((reason) => (
+        <span key={reason} className="text-muted-foreground text-xs">
+          {reason}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function StatusFilter({
+  value,
+  onChange,
+}: {
+  value: RefundStatus;
+  onChange: (status: RefundStatus) => void;
+}) {
   return (
     <div role="group" aria-label="Statut des demandes" className="inline-flex flex-wrap gap-1">
       {REFUND_STATUS_ORDER.map((status) => (
@@ -43,7 +80,8 @@ export function RefundsPage() {
   const { data: tenants } = useTenants();
   const { data: session } = useSession();
   const execute = useExecuteRefund();
-  const canExecute = status === "ACCEPTED" && (session?.permissions ?? []).includes("payments.refund");
+  const canExecute =
+    status === "ACCEPTED" && (session?.permissions ?? []).includes("payments.refund");
   const tenantName = (id: string) => tenants?.find((tenant) => tenant.id === id)?.name ?? id;
 
   async function confirmExecute() {
@@ -62,7 +100,9 @@ export function RefundsPage() {
       header: "Demandée le",
       accessor: (refund) => refund.requestedAt,
       exportValue: (refund) => formatDate(refund.requestedAt),
-      cell: (refund) => <span className="text-muted-foreground">{formatDate(refund.requestedAt)}</span>,
+      cell: (refund) => (
+        <span className="text-muted-foreground">{formatDate(refund.requestedAt)}</span>
+      ),
       mobile: "secondary",
     },
     {
@@ -81,7 +121,7 @@ export function RefundsPage() {
       cell: (refund) => (
         <div className="flex flex-col">
           <span className="font-medium">{refund.learnerName}</span>
-          <span className="text-xs text-muted-foreground">{refund.courseTitle}</span>
+          <span className="text-muted-foreground text-xs">{refund.courseTitle}</span>
         </div>
       ),
     },
@@ -100,9 +140,24 @@ export function RefundsPage() {
       cell: (refund) => (
         <div className="flex flex-col text-sm">
           <span>{refund.reason ?? "-"}</span>
-          {refund.decisionNote && <span className="text-xs text-muted-foreground">Entreprise : {refund.decisionNote}</span>}
+          {refund.decisionNote && (
+            <span className="text-muted-foreground text-xs">
+              Entreprise : {refund.decisionNote}
+            </span>
+          )}
         </div>
       ),
+    },
+    {
+      id: "advice",
+      header: "Recommandation",
+      accessor: (refund) =>
+        refund.advice ? REFUND_RECOMMENDATION_LABELS[refund.advice.recommendation] : "",
+      exportValue: (refund) =>
+        refund.advice
+          ? `${REFUND_RECOMMENDATION_LABELS[refund.advice.recommendation]} ${refund.advice.failedReasons.join(" ; ")}`.trim()
+          : "",
+      cell: (refund) => <AdviceCell refund={refund} />,
     },
     {
       id: "actions",

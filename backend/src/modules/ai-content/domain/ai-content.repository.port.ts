@@ -1,4 +1,6 @@
 import type {
+  AiReviewScope,
+  AiReviewStatus,
   CourseContentDigest,
   GeneratedQuestion,
   ModuleDigest,
@@ -42,6 +44,10 @@ export interface AiContentRepositoryPort {
     questions: GeneratedQuestion[],
     mode: QuizMode,
   ): Promise<{ examId: string; questions: number }>;
+  /** Contenu généré par IA non encore relu (modules, leçons, quiz et examen de la formation). */
+  readReviewStatus(courseId: string): Promise<AiReviewStatus>;
+  /** Marque comme relu le périmètre demandé (tout si vide) ; renvoie le nombre d'éléments mis à jour. */
+  markReviewed(courseId: string, scope: AiReviewScope): Promise<number>;
 }
 
 export const AI_CONTENT_REPOSITORY = Symbol("AI_CONTENT_REPOSITORY");

@@ -1,6 +1,7 @@
 import { PrismaClient, type Prisma } from "@prisma/client";
 
 import { COMMUNICATION } from "./seed-data/communication";
+import { runCoverMigration } from "./migrate-cover-images";
 import { DECISION_PROBLEMES } from "./seed-data/decision-problemes";
 import { ENTREPRENEURIAT } from "./seed-data/entrepreneuriat";
 import { FINANCE_NON_FINANCIERS } from "./seed-data/finance-non-financiers";
@@ -174,6 +175,28 @@ async function main(): Promise<void> {
     console.log("+ modèle de certificat par défaut créé");
   }
   for (const { course, cover } of COURSES) await seedCourse(tenant.id, course, cover);
+  await hostCovers(tenant.id);
+}
+
+/**
+ * Les couvertures du seed sont d'abord des photos Unsplash : on les héberge ensuite sur notre propre stockage (aucune
+ * dépendance à un site tiers à l'affichage). Non bloquant : sans réseau ou sans stockage, l'adresse Unsplash reste en
+ * place et le script peut être relancé seul (prisma/migrate-cover-images.ts). SEED_HOST_COVERS=0 désactive l'étape.
+ */
+async function hostCovers(tenantId: string): Promise<void> {
+  if (process.env.SEED_HOST_COVERS === "0") return;
+  try {
+    const report = await runCoverMigration(prisma, { tenantId, log: console.log });
+    if (report.failed.length > 0)
+      console.warn(
+        `! ${report.failed.length} couverture(s) non hébergée(s) (adresse d'origine conservée).`,
+      );
+  } catch (error) {
+    console.warn(
+      "! hébergement des couvertures ignoré :",
+      error instanceof Error ? error.message : error,
+    );
+  }
 }
 
 main()

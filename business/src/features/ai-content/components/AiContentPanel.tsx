@@ -1,6 +1,7 @@
 "use client";
 
 import { Sparkles } from "lucide-react";
+import Link from "next/link";
 
 import { useAiStatus } from "../hooks/useAiContent";
 import { useAiGeneration } from "../hooks/useAiGeneration";
@@ -10,6 +11,8 @@ import { normalizePlan } from "../lib/plan-edit";
 import { AI_LEVEL_LABELS } from "../schemas/ai-content.schema";
 import type { AiOutline } from "../schemas/ai-content.schema";
 
+import { AiActiveJobNotice } from "./AiActiveJobNotice";
+import { AiCostLine } from "./AiCostLine";
 import { AiOptionsForm } from "./AiOptionsForm";
 import { AiPlanEditor } from "./AiPlanEditor";
 import { AiProgressList } from "./AiProgressList";
@@ -84,6 +87,7 @@ function OutlineSuggestions({ outline, courseId }: { outline: AiOutline; courseI
 function GenerationFlow({ course }: { course: CourseDetail }) {
   const modules = useModules(course.id);
   const gen = useAiGeneration(course);
+  const status = useAiStatus(course.id);
   const finished = isFinished(gen.steps);
 
   return (
@@ -92,6 +96,13 @@ function GenerationFlow({ course }: { course: CourseDetail }) {
         La génération ajoute des modules à la formation sans rien supprimer. Le contenu produit par
         l&apos;IA doit être relu et corrigé avant publication.
       </Notice>
+      {gen.steps.length === 0 && <AiActiveJobNotice courseId={course.id} />}
+      {gen.steps.length === 0 && !gen.outline && (
+        <AiCostLine status={status.data} kind="outline" label="Proposition de plan" />
+      )}
+      {gen.outline && gen.steps.length === 0 && (
+        <AiCostLine status={status.data} kind="module" label="Génération de chaque module" />
+      )}
       {gen.steps.length === 0 && (
         <AiOptionsForm
           options={gen.options}
@@ -121,7 +132,8 @@ function GenerationFlow({ course }: { course: CourseDetail }) {
               Générer le contenu
             </Button>
             <span className="text-muted-foreground text-xs">
-              Chaque module prend 30 à 60 secondes. Gardez cette page ouverte.
+              Chaque module prend 30 à 60 secondes. La génération continue sur le serveur même si
+              vous quittez la page.
             </span>
           </div>
         </>
@@ -136,8 +148,14 @@ function GenerationFlow({ course }: { course: CourseDetail }) {
           />
           {finished && (
             <Notice tone="info">
-              Génération terminée. Relisez le contenu ci-dessous (modules, leçons, quiz, examen
-              final) avant de publier.
+              Génération terminée. Le contenu est marqué « Brouillon IA » : relisez-le (modules,
+              leçons, quiz, examen final, fiches PDF) puis marquez-le comme relu avant de publier.
+              Pour proposer la formation dans d&apos;autres langues, utilisez{" "}
+              <Link href="/ai-translation" className="text-brand underline">
+                Traduction IA
+              </Link>{" "}
+              (leçons et fiche de la formation ; les questions des quiz restent dans la langue
+              source).
             </Notice>
           )}
           {!gen.running && (

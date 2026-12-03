@@ -2,11 +2,13 @@ import { Injectable } from "@nestjs/common";
 import type { LiveSession as PrismaLiveSession } from "@prisma/client";
 import { PrismaService } from "@shared/prisma/prisma.service";
 
+import type { LiveSessionReminderKind } from "../domain/live-session-reminders";
 import { LiveSessionStatus } from "../domain/live-session-status";
 import { LiveSession } from "../domain/live-session.entity";
 import type {
   CreateLiveSessionData,
   LiveSessionRepositoryPort,
+  ReminderCandidate,
 } from "../domain/live-session.repository.port";
 
 @Injectable()
@@ -61,6 +63,32 @@ export class LiveSessionPrismaRepository implements LiveSessionRepositoryPort {
     return records
       .map((record) => this.toDomain(record))
       .filter((session) => this.endsAt(session) <= cutoff);
+  }
+
+  async listReminderCandidates(now: Date): Promise<ReminderCandidate[]> {
+    const horizon = new Date(now.getTime() + 24 * 3_600_000);
+    const records = await this.prisma.liveSession.findMany({
+      where: {
+        status: "SCHEDULED",
+        startAt: { gt: now, lte: horizon },
+        OR: [{ reminderDayBeforeSentAt: null }, { reminderHourBeforeSentAt: null }],
+      },
+      orderBy: { startAt: "asc" },
+    });
+    return records.map((record) => ({
+      session: this.toDomain(record),
+      dayBeforeSent: record.reminderDayBeforeSentAt !== null,
+      hourBeforeSent: record.reminderHourBeforeSentAt !== null,
+    }));
+  }
+
+  async claimReminder(liveSessionId: string, kind: LiveSessionReminderKind, now: Date): Promise<boolean> {
+    const field = kind === "DAY_BEFORE" ? "reminderDayBeforeSentAt" : "reminderHourBeforeSentAt";
+    const { count } = await this.prisma.liveSession.updateMany({
+      where: { id: liveSessionId, status: "SCHEDULED", [field]: null },
+      data: { [field]: now },
+    });
+    return count === 1;
   }
 
   async create(data: CreateLiveSessionData): Promise<LiveSession> {

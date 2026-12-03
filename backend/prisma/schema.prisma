@@ -460,6 +460,24 @@ model Payment {
   @@map("payments")
 }
 
+/// ENT-03 : carte mémorisée d'une entreprise pour le renouvellement automatique par prélèvement (Paystack
+/// `authorization_code`, chiffré avec le chiffrement de secrets). Une seule carte par entreprise et fournisseur.
+/// `tenantId` sans clé étrangère (ajout additif) ; la ligne est supprimée à l'oubli de la carte.
+model TenantPaymentAuthorization {
+  id                         String   @id @default(uuid())
+  tenantId                   String   @map("tenant_id")
+  providerCode               String   @map("provider_code")
+  encryptedAuthorizationCode String   @map("encrypted_authorization_code")
+  customerEmail              String   @map("customer_email")
+  last4                      String?
+  brand                      String?
+  createdAt                  DateTime @default(now()) @map("created_at")
+  updatedAt                  DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, providerCode])
+  @@map("tenant_payment_authorizations")
+}
+
 enum CommissionScope {
   GLOBAL
   PLAN
@@ -713,6 +731,8 @@ model Module {
   description String?
   order       Int
   estimatedDurationMinutes Int? @map("estimated_duration_minutes")
+  /// Contenu généré par IA, à relire avant publication de la formation (null = relu ou rédigé à la main).
+  aiDraftAt   DateTime? @map("ai_draft_at")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
@@ -745,6 +765,8 @@ model Lesson {
   isMandatory    Boolean      @default(true) @map("is_mandatory")
   completionCriteria Json?    @map("completion_criteria") // ex: { videoWatchedPercent: 90 }
   downloadAllowed Boolean     @default(false) @map("download_allowed")
+  /// Leçon générée par IA, à relire (null = relue ou rédigée à la main).
+  aiDraftAt      DateTime?    @map("ai_draft_at")
   createdAt      DateTime     @default(now()) @map("created_at")
   updatedAt      DateTime     @updatedAt @map("updated_at")
 
@@ -826,6 +848,8 @@ model Quiz {
   requireLiveAttendance Boolean @default(false) @map("require_live_attendance")
   /// ENT-34 : poids du quiz du module dans la note finale de la formation (défaut 1).
   weight          Int      @default(1)
+  /// Questions générées par IA, à relire (null = relu ou rédigé à la main).
+  aiDraftAt       DateTime? @map("ai_draft_at")
   createdAt       DateTime @default(now()) @map("created_at")
 
   questions Question[]
@@ -846,6 +870,8 @@ model Exam {
   allowReentry    Boolean  @default(false) @map("allow_reentry")
   /// ENT-34 : poids de l'examen final dans la note finale de la formation (défaut 1).
   weight          Int      @default(1)
+  /// Questions générées par IA, à relire (null = relu ou rédigé à la main).
+  aiDraftAt       DateTime? @map("ai_draft_at")
   createdAt       DateTime @default(now()) @map("created_at")
 
   questions Question[]
@@ -1143,6 +1169,9 @@ model LiveSession {
   capacity       Int?
   replayUrl      String?           @map("replay_url")
   createdAt      DateTime          @default(now()) @map("created_at")
+  /// ENT-56 : rappels J-1 / H-1 déjà envoyés (idempotence du planificateur).
+  reminderDayBeforeSentAt  DateTime? @map("reminder_day_before_sent_at")
+  reminderHourBeforeSentAt DateTime? @map("reminder_hour_before_sent_at")
 
   attendances Attendance[]
 
@@ -1175,6 +1204,7 @@ enum NotificationChannel {
   EMAIL
   SMS
   IN_APP
+  WHATSAPP
 }
 
 enum NotificationStatus {
@@ -1374,6 +1404,21 @@ model IntegrationSetting {
 /// Table clé/valeur versionnée par date d'effet : un changement INSÈRE une ligne (jamais de mise à jour), la valeur
 /// en vigueur est la ligne la plus récente dont `effectiveFrom` est passée. Clés : RETENTION_DAYS,
 /// MINIMUM_PAYOUT_THRESHOLD, PAYOUT_FREQUENCY, TRANSACTION_FEE_BEARER. Aucune valeur secrète.
+/// ENT-53 : connexion Google Calendar (OAuth 2.0) d'une entreprise. Le refresh token est chiffré (secrets-cipher).
+/// `tenantId` sans clé étrangère (ajout additif). Absente : repli sur le compte de service de la plateforme.
+model TenantGoogleCalendarConnection {
+  id                    String   @id @default(uuid())
+  tenantId              String   @unique @map("tenant_id")
+  accountEmail          String?  @map("account_email")
+  calendarId            String   @default("primary") @map("calendar_id")
+  encryptedRefreshToken String   @map("encrypted_refresh_token")
+  connectedById         String?  @map("connected_by_id")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  @@map("tenant_google_calendar_connections")
+}
+
 model PlatformSetting {
   id              String   @id @default(uuid())
   key             String
@@ -1384,4 +1429,102 @@ model PlatformSetting {
 
   @@index([key, effectiveFrom])
   @@map("platform_settings")
+}
+
+/// Conformité : statut de transmission d'une facture électronique (DGI). Échafaudage : aucune certification.
+/// NOT_TRANSMITTED = non transmise, PENDING = en attente, ACCEPTED = acceptée, REJECTED = rejetée ou abandonnée.
+enum EInvoiceStatus {
+  NOT_TRANSMITTED
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+/// Facture de VENTE DE FORMATION émise à l'apprenant à la confirmation du paiement (distincte des factures d'abonnement
+/// et de crédits, calculées à la volée depuis `payments`). Les montants et identités sont figés à l'émission.
+/// `tenantId`, `paymentId` et `buyerUserId` sans clé étrangère (ajout additif). Numérotation sans trou par entreprise et
+/// par année via `SaleInvoiceCounter`, incrémentée dans la même transaction que la création.
+model SaleInvoice {
+  id             String   @id @default(uuid())
+  tenantId       String   @map("tenant_id")
+  paymentId      String   @unique @map("payment_id")
+  enrollmentId   String?  @map("enrollment_id")
+  buyerUserId    String?  @map("buyer_user_id")
+  year           Int
+  sequence       Int
+  number         String
+  issuedAt       DateTime @default(now()) @map("issued_at")
+  currency       String
+  netAmount      Int      @map("net_amount")
+  vatAmount      Int      @map("vat_amount")
+  vatRateBp      Int      @map("vat_rate_bp")
+  vatMode        String   @map("vat_mode")
+  vatLegalNote   String?  @map("vat_legal_note")
+  totalAmount    Int      @map("total_amount")
+  description    String
+  sellerName     String   @map("seller_name")
+  sellerTaxId    String?  @map("seller_tax_id")
+  sellerRccm     String?  @map("seller_rccm")
+  sellerAddress  String?  @map("seller_address")
+  buyerName      String   @map("buyer_name")
+  buyerEmail     String?  @map("buyer_email")
+  buyerTaxId     String?  @map("buyer_tax_id")
+  einvoiceStatus        EInvoiceStatus @default(NOT_TRANSMITTED) @map("einvoice_status")
+  einvoiceReference     String?        @map("einvoice_reference")
+  einvoiceError         String?        @map("einvoice_error")
+  einvoiceAttempts      Int            @default(0) @map("einvoice_attempts")
+  einvoiceNextAttemptAt DateTime?      @map("einvoice_next_attempt_at")
+  einvoiceSubmittedAt   DateTime?      @map("einvoice_submitted_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@unique([tenantId, year, sequence])
+  @@unique([tenantId, number])
+  @@index([buyerUserId])
+  @@index([tenantId, issuedAt])
+  @@index([einvoiceStatus, einvoiceNextAttemptAt])
+  @@map("sale_invoices")
+}
+
+/// Compteur de numérotation des factures de vente : une ligne par entreprise et par année.
+model SaleInvoiceCounter {
+  tenantId   String @map("tenant_id")
+  year       Int
+  lastNumber Int    @default(0) @map("last_number")
+
+  @@id([tenantId, year])
+  @@map("sale_invoice_counters")
+}
+
+enum AiGenerationJobStatus {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
+}
+
+/// Tâche de génération IA exécutée en arrière-plan : suivie par l'entreprise (statut, progression, résultat ou erreur).
+model AiGenerationJob {
+  id           String                   @id @default(uuid())
+  tenantId     String                   @map("tenant_id")
+  userId       String                   @map("user_id")
+  courseId     String?                  @map("course_id")
+  /// course | outline | module | quiz | exam
+  type         String
+  status       AiGenerationJobStatus    @default(QUEUED)
+  /// Nombre d'étapes terminées sur `total` (modules pour « course », 1 sinon).
+  progress     Int                      @default(0)
+  total        Int                      @default(1)
+  /// Libellé de l'étape en cours (affiché à l'utilisateur).
+  stepLabel    String?                  @map("step_label")
+  input        Json
+  result       Json?
+  errorCode    String?                  @map("error_code")
+  errorMessage String?                  @map("error_message")
+  createdAt    DateTime                 @default(now()) @map("created_at")
+  startedAt    DateTime?                @map("started_at")
+  finishedAt   DateTime?                @map("finished_at")
+
+  @@index([tenantId, courseId, createdAt])
+  @@index([status])
+  @@map("ai_generation_jobs")
 }

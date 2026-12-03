@@ -14,7 +14,11 @@ import type { BadgeProps } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { useRefunds } from "@/features/refunds/hooks/useRefunds";
-import { eligibilityCriteria, REFUND_STATUS_LABELS } from "@/features/refunds/schemas/refund.schema";
+import {
+  eligibilityCriteria,
+  REFUND_RECOMMENDATION_LABELS,
+  REFUND_STATUS_LABELS,
+} from "@/features/refunds/schemas/refund.schema";
 import type { RefundRequest, RefundStatus } from "@/features/refunds/schemas/refund.schema";
 import { formatAmount, formatDate } from "@/lib/format";
 
@@ -25,11 +29,45 @@ const STATUS_VARIANTS: Record<RefundStatus, BadgeProps["variant"]> = {
   REJECTED: "danger",
 };
 
+const ADVICE_VARIANTS: Record<
+  NonNullable<RefundRequest["advice"]>["recommendation"],
+  BadgeProps["variant"]
+> = {
+  APPROUVER: "success",
+  REFUSER: "danger",
+  REVUE_MANUELLE: "warning",
+};
+
+/** Recommandation automatique et contrôles en échec : une aide, la décision reste la vôtre. */
+function AdviceDetail({ refund }: { refund: RefundRequest }) {
+  if (!refund.advice) return null;
+  return (
+    <div className="mt-1 flex flex-col items-start gap-1">
+      <Badge variant={ADVICE_VARIANTS[refund.advice.recommendation]}>
+        Recommandation : {REFUND_RECOMMENDATION_LABELS[refund.advice.recommendation]}
+      </Badge>
+      {refund.advice.failedReasons.length > 0 && (
+        <ul
+          className="text-muted-foreground flex flex-col gap-0.5 text-xs"
+          aria-label="Contrôles non satisfaits"
+        >
+          {refund.advice.failedReasons.map((reason) => (
+            <li key={reason}>{reason}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /** Détail des critères de la politique (section 9.5) : remplis / non remplis. */
 function EligibilityDetail({ refund }: { refund: RefundRequest }) {
   if (!refund.eligibility) return null;
   return (
-    <ul className="mt-1 flex flex-col gap-0.5 text-xs" aria-label="Critères de la politique de remboursement">
+    <ul
+      className="mt-1 flex flex-col gap-0.5 text-xs"
+      aria-label="Critères de la politique de remboursement"
+    >
       {eligibilityCriteria(refund.eligibility).map((criterion) => (
         <li key={criterion.label} className={criterion.met ? "text-success" : "text-danger"}>
           <span aria-hidden="true">{criterion.met ? "✓" : "✗"}</span>{" "}
@@ -51,7 +89,9 @@ function buildColumns(
       header: "Demandée le",
       accessor: (refund) => refund.requestedAt,
       exportValue: (refund) => formatDate(refund.requestedAt),
-      cell: (refund) => <span className="text-muted-foreground">{formatDate(refund.requestedAt)}</span>,
+      cell: (refund) => (
+        <span className="text-muted-foreground">{formatDate(refund.requestedAt)}</span>
+      ),
       mobile: "secondary",
     },
     {
@@ -62,7 +102,7 @@ function buildColumns(
       cell: (refund) => (
         <div className="flex flex-col">
           <span className="font-medium">{refund.learnerName}</span>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-muted-foreground text-xs">
             {refund.courseTitle} · {refund.learnerEmail}
           </span>
         </div>
@@ -85,9 +125,12 @@ function buildColumns(
         <div className="flex flex-col gap-1">
           <span>{refund.reason ?? "-"}</span>
           {!refund.eligibility && refund.withinAutomaticWindow && refund.status === "REQUESTED" && (
-            <span className="text-xs text-success">Dans les 7 jours : remboursement intégral recommandé</span>
+            <span className="text-success text-xs">
+              Dans les 7 jours : remboursement intégral recommandé
+            </span>
           )}
           <EligibilityDetail refund={refund} />
+          <AdviceDetail refund={refund} />
         </div>
       ),
     },
@@ -98,14 +141,16 @@ function buildColumns(
       exportValue: (refund) => REFUND_STATUS_LABELS[refund.status],
       cell: (refund) => (
         <div className="flex flex-col items-start gap-1">
-          <Badge variant={STATUS_VARIANTS[refund.status]}>{REFUND_STATUS_LABELS[refund.status]}</Badge>
+          <Badge variant={STATUS_VARIANTS[refund.status]}>
+            {REFUND_STATUS_LABELS[refund.status]}
+          </Badge>
           {refund.autoAccepted && (
-            <span className="text-xs text-muted-foreground">
+            <span className="text-muted-foreground text-xs">
               Acceptée automatiquement (politique remplie) : vous ne pouvez plus la refuser.
             </span>
           )}
           {refund.status === "REJECTED" && refund.decisionNote && (
-            <span className="text-xs text-muted-foreground">{refund.decisionNote}</span>
+            <span className="text-muted-foreground text-xs">{refund.decisionNote}</span>
           )}
         </div>
       ),
@@ -155,7 +200,10 @@ export function RefundsPage() {
         emptyState={<EmptyState icon={Undo2} message="Aucune demande de remboursement." />}
       />
       <AcceptRefundDialog refund={accepting} onOpenChange={(open) => !open && setAccepting(null)} />
-      <RejectRefundDialog refundId={rejectingId} onOpenChange={(open) => !open && setRejectingId(null)} />
+      <RejectRefundDialog
+        refundId={rejectingId}
+        onOpenChange={(open) => !open && setRejectingId(null)}
+      />
     </div>
   );
 }

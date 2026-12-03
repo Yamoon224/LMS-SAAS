@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm } from "react-hook-form";
 
-import type { CreateQuestionValues, QuestionType } from "../schemas/assessment.schema";
+import type { CreateQuestionValues, Question, QuestionType } from "../schemas/assessment.schema";
 import { createQuestionSchema } from "../schemas/assessment.schema";
 
 const TRUE_FALSE_OPTIONS = [
@@ -24,14 +24,25 @@ const DEFAULT_VALUES: CreateQuestionValues = {
   options: EMPTY_OPTIONS,
 };
 
+/** Valeurs de formulaire d'une question existante (mode modification). */
+function toFormValues(question: Question): CreateQuestionValues {
+  return {
+    type: question.type,
+    statementHtml: question.statementHtml,
+    explanation: question.explanation ?? "",
+    points: question.points,
+    options: question.options.map((option) => ({ label: option.label, isCorrect: option.isCorrect })),
+  };
+}
+
 /**
- * Formulaire de création de question : état RHF + règles propres au type (vrai/faux = options
+ * Formulaire de création ou de modification (`initial`) de question : état RHF + règles propres au type (vrai/faux = options
  * fixes, choix unique = une seule bonne réponse cochée, choix multiple = cases libres).
  */
-export function useQuestionForm() {
+export function useQuestionForm(initial?: Question) {
   const form = useForm<CreateQuestionValues>({
     resolver: zodResolver(createQuestionSchema),
-    defaultValues: DEFAULT_VALUES,
+    defaultValues: initial ? toFormValues(initial) : DEFAULT_VALUES,
   });
   const { control, setValue, getValues } = form;
   const { fields, append, remove } = useFieldArray({ control, name: "options" });
@@ -72,6 +83,7 @@ export function useQuestionForm() {
     control,
     handleSubmit: form.handleSubmit,
     watch: form.watch,
+    setValue: form.setValue,
     reset: () => form.reset(DEFAULT_VALUES),
     errors: form.formState.errors,
     isSubmitting: form.formState.isSubmitting,

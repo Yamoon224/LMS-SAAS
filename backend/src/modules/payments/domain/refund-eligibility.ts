@@ -1,10 +1,21 @@
-import { isWithinAutomaticWindow } from "./refund-request";
+import { AUTOMATIC_REFUND_WINDOW_DAYS, isWithinAutomaticWindow } from "./refund-request";
 
 /** Progression strictement inférieure à ce pourcentage pour un remboursement intégral automatique (section 9.5). */
 export const AUTOMATIC_REFUND_MAX_PROGRESS_PERCENT = 20;
 
 /** Note enregistrée sur une demande acceptée automatiquement. */
 export const AUTO_ACCEPT_NOTE = "acceptation automatique : conditions de la politique remplies";
+
+/** Seuils de la politique, paramétrables par l'Admin (défauts : section 9.5). */
+export interface RefundThresholds {
+  maxDays: number;
+  maxProgressPercent: number;
+}
+
+export const DEFAULT_REFUND_THRESHOLDS: RefundThresholds = {
+  maxDays: AUTOMATIC_REFUND_WINDOW_DAYS,
+  maxProgressPercent: AUTOMATIC_REFUND_MAX_PROGRESS_PERCENT,
+};
 
 export interface RefundEligibilityInput {
   /** Date de l'achat en ligne. */
@@ -39,11 +50,14 @@ export interface RefundEligibility {
  * ET (aucune tentative de quiz/examen soumise) ET (aucun certificat délivré). Règle pure. La comparaison de la
  * progression se fait en entiers (completed × 100 < 20 × total) : aucun arrondi flottant ne peut franchir la limite.
  */
-export function evaluateRefundEligibility(input: RefundEligibilityInput): RefundEligibility {
+export function evaluateRefundEligibility(
+  input: RefundEligibilityInput,
+  thresholds: RefundThresholds = DEFAULT_REFUND_THRESHOLDS,
+): RefundEligibility {
   const completed = Math.max(0, input.completedLessons);
   const total = Math.max(0, input.totalLessons);
-  const progressBelowLimit = total === 0 || completed * 100 < AUTOMATIC_REFUND_MAX_PROGRESS_PERCENT * total;
-  const withinWindow = isWithinAutomaticWindow(input.paidAt, input.requestedAt);
+  const progressBelowLimit = total === 0 || completed * 100 < thresholds.maxProgressPercent * total;
+  const withinWindow = isWithinAutomaticWindow(input.paidAt, input.requestedAt, thresholds.maxDays);
   const noAssessmentSubmitted = input.submittedAssessmentAttempts <= 0;
   const noCertificate = !input.certificateIssued;
 

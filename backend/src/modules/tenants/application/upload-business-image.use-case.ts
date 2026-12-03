@@ -13,11 +13,14 @@ import type { LogoStoragePort } from "../domain/logo-storage.port";
 export class UploadBusinessImageUseCase {
   constructor(@Inject(LOGO_STORAGE) private readonly storage: LogoStoragePort) {}
 
-  async execute(content: Buffer | undefined): Promise<{ url: string }> {
+  async execute(
+    content: Buffer | undefined,
+    maxBytes: number = IMAGE_MAX_BYTES,
+  ): Promise<{ url: string }> {
     if (!content || content.length === 0) throw new InvalidImageFileError("Aucun fichier reçu.");
-    if (content.length > IMAGE_MAX_BYTES) {
+    if (content.length > maxBytes) {
       throw new InvalidImageFileError(
-        `L'image ne peut pas dépasser ${IMAGE_MAX_BYTES / (1024 * 1024)} Mo.`,
+        `L'image ne peut pas dépasser ${maxBytes / (1024 * 1024)} Mo.`,
       );
     }
     const image = detectImage(content);

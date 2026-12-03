@@ -7,6 +7,8 @@ import {
   fetchInvoices,
   fetchPublicPlans,
   fetchQuotaUsage,
+  fetchSavedCard,
+  forgetSavedCard,
   previewPlanChange,
   setAutoRenew,
   subscribeToPlan,
@@ -72,6 +74,21 @@ export function useCancelPendingPlanChange() {
   return useMutation({
     meta: { successMessage: "Changement de plan annulé." },
     mutationFn: cancelPendingPlanChange,
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: SUBSCRIPTION_KEY }),
+  });
+}
+
+export function useSavedCard() {
+  return useQuery({ queryKey: [...SUBSCRIPTION_KEY, "saved-card"], queryFn: fetchSavedCard });
+}
+
+export function useForgetSavedCard() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    meta: {
+      successMessage: "Carte oubliée. Le prochain renouvellement passera par un lien de paiement.",
+    },
+    mutationFn: () => forgetSavedCard(),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: SUBSCRIPTION_KEY }),
   });
 }

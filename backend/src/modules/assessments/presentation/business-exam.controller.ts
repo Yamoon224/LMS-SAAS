@@ -95,6 +95,23 @@ export class BusinessExamController {
     return { courseId };
   }
 
+  @Put("questions/:questionId")
+  @RequirePermissions("courses.manage")
+  @ApiOperation({
+    summary:
+      "Modifier une question d'examen (remplacement complet). Réponse: attemptsCount et answersAffected (réponses changées alors que des tentatives existent).",
+  })
+  async updateQuestion(
+    @CurrentTenant() tenantId: string,
+    @Param("courseId") courseId: string,
+    @Param("questionId") questionId: string,
+    @Body() dto: CreateQuestionDto,
+  ) {
+    await this.coursesFacade.assertCourseInTenant(courseId, tenantId);
+    const examId = await this.resolveExamId(courseId);
+    return this.manageExamQuestionsUseCase.updateQuestion(examId, questionId, dto);
+  }
+
   @Delete("questions/:questionId")
   @RequirePermissions("courses.manage")
   @ApiOperation({ summary: "Supprimer une question d'examen" })

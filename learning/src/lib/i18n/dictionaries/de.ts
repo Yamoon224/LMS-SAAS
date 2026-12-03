@@ -559,6 +559,7 @@ export const de: Copy = {
     offlineHint: "Direkt bei der Einrichtung bezahlt und von ihr bestätigt.",
     openCourse: "Kurs öffnen",
     askRefund: "Erstattung beantragen",
+    invoice: "Rechnung",
     status: {
       PENDING: "Zahlung ausstehend",
       SUCCEEDED: "Bezahlt",

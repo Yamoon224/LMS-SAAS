@@ -59,7 +59,9 @@ export class AdminIntegrationsController {
 
   @Delete(":provider")
   @RequirePermissions("integrations.manage")
-  @ApiOperation({ summary: "Supprimer la configuration saisie : retour aux variables d'environnement" })
+  @ApiOperation({
+    summary: "Supprimer la configuration saisie : retour aux variables d'environnement",
+  })
   async reset(@Param("provider") provider: string, @CurrentUser() user: AuthenticatedUser) {
     await this.resetIntegrationUseCase.execute(provider, user.userId);
     return { provider, reset: true };

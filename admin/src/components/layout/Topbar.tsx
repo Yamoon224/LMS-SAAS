@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { quickLinkItems } from "./nav-items";
 import { UserMenu } from "./UserMenu";
 
@@ -137,6 +138,7 @@ export function Topbar({ collapsed, onOpenMenu, onToggleCollapsed }: TopbarProps
             {session.roles.join(", ")}
           </span>
         )}
+        <LanguageSwitcher />
         <AlertsBell />
         <Button
           variant="ghost"
