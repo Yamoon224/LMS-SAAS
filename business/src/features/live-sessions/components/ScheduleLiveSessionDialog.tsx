@@ -157,16 +157,16 @@ export function ScheduleLiveSessionDialog({ courseId, onSchedule }: ScheduleLive
             />
           </div>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-md border border-border bg-surface-muted/50 p-3">
-            <Checkbox className="mt-0.5" {...register("autoRegister")} />
-            <span className="flex flex-col gap-0.5 text-sm">
+          <div className="flex items-start gap-3 rounded-md border border-border bg-surface-muted/50 p-3">
+            <Checkbox id="live-auto-register" className="mt-0.5" {...register("autoRegister")} />
+            <Label htmlFor="live-auto-register" className="flex cursor-pointer flex-col gap-0.5 text-sm font-normal">
               <span className="font-medium">Inscrire automatiquement les apprenants déjà inscrits</span>
               <span className="text-xs text-muted-foreground">
                 Ils apparaissent dans la liste des participants (dans la limite de la capacité). Tous les apprenants de la
                 formation reçoivent l’invitation et peuvent rejoindre la session, inscrits ou non.
               </span>
-            </span>
-          </label>
+            </Label>
+          </div>
 
           {submitError && <p className="text-xs text-danger">{submitError}</p>}
 
