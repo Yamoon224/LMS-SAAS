@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/ui/page-header";
 import { RowActions } from "@/components/ui/row-actions";
 import { CourseSelect } from "@/features/courses/components/CourseSelect";
+import { fetchModeratorJoinUrl } from "@/features/live-sessions/api/live-sessions.api";
 import {
   useLiveSessionActions,
   useLiveSessions,
@@ -53,21 +54,35 @@ function CourseSessions({ courseId }: { courseId: string }) {
 
   type Session = LiveSessionItem;
 
+  /** Ouvre la salle avec le jeton modérateur ; si la session n'est pas rejoignable (T-15 min), retombe sur le lien brut. */
+  async function openAsModerator(session: Session) {
+    const tab = window.open("about:blank", "_blank");
+    if (tab) tab.opener = null;
+    let target = session.meetLink ?? "";
+    try {
+      target = (await fetchModeratorJoinUrl(session.id)) ?? target;
+    } catch {
+      // Hors fenêtre ou erreur : lien d'origine.
+    }
+    if (!/^https?:\/\//.test(target)) return tab?.close();
+    if (tab) tab.location.href = target;
+    else window.location.assign(target);
+  }
+
   function renderLinks(session: Session) {
     if (!session.meetLink && !session.replayUrl)
       return <span className="text-muted-foreground">-</span>;
     return (
       <div className="flex flex-col gap-1 text-xs">
         {session.meetLink && (
-          <a
-            href={session.meetLink}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={() => openAsModerator(session)}
             className="text-brand inline-flex items-center gap-1 hover:underline"
           >
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            Google Meet
-          </a>
+            Rejoindre (animateur)
+          </button>
         )}
         {session.replayUrl && (
           <a

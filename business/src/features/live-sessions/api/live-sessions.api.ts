@@ -32,6 +32,12 @@ export async function scheduleLiveSession(
   );
 }
 
+/** GET /business/live-sessions/:id/join-url - lien de connexion du formateur (modérateur Jitsi, jeton signé). */
+export async function fetchModeratorJoinUrl(liveSessionId: string): Promise<string | null> {
+  const data = await apiClient.get<{ joinUrl: string | null }>(`/business/live-sessions/${liveSessionId}/join-url`);
+  return data.joinUrl;
+}
+
 /** POST /business/live-sessions/:id/cancel (ENT-56). */
 export async function cancelLiveSession(liveSessionId: string): Promise<{ liveSessionId: string }> {
   return apiClient.post<{ liveSessionId: string }>(`/business/live-sessions/${liveSessionId}/cancel`);

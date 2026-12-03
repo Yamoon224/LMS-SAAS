@@ -25,9 +25,16 @@ export function SessionJoinActions({ session }: Props) {
 
   function handleJoin() {
     if (!meet) return;
-    // Présence best-effort : n'empêche jamais d'ouvrir la session.
-    join.mutate(session.id);
-    window.open(meet, "_blank", "noopener,noreferrer");
+    // Onglet ouvert tout de suite (anti-bloqueur de fenêtres) puis dirigé vers le lien personnel (jeton) renvoyé
+    // par le serveur. Présence best-effort : en cas d'échec on retombe sur le lien de la session.
+    const tab = window.open("about:blank", "_blank");
+    if (tab) tab.opener = null;
+    const go = (url: string | null | undefined) => {
+      const target = safeUrl(url) ?? meet;
+      if (tab) tab.location.href = target;
+      else window.location.assign(target);
+    };
+    join.mutate(session.id, { onSuccess: (data) => go(data?.joinUrl), onError: () => go(meet) });
   }
 
   const hint =
