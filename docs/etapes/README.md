@@ -41,6 +41,9 @@ Un fichier par étape d'implémentation. Règle de fond : **chaque composant (`b
 | 35 | [Attestation de suivi](35-attestation-de-suivi.md) | ENT-44 |
 | 36 | [Admin : gestion des entreprises](36-admin-gestion-entreprises.md) | ADM-06, ADM-09, ADM-13, ADM-03 |
 | 37 | [Polices arabe et chinois, RTL (écran et PDF)](37-polices-arabe-chinois-rtl.md) | PUB-15, 12.4 |
+| 38 | [Examens et sessions live](38-examens-et-sessions-live.md) | ENT-52 à ENT-58 |
+| 39 | [Accessibilité et charge](39-accessibilite-et-charge.md) | section 14 |
+| 40 | [Visioconférence Jitsi](40-visioconference-jitsi.md) | sessions live |
 
 ## Actions à mener hors du code (cumul des étapes)
 
