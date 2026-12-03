@@ -46,19 +46,10 @@ export class ScheduleLiveSessionUseCase {
   async execute(input: ScheduleLiveSessionInput): Promise<LiveSession> {
     const course = await this.coursesFacade.findById(input.courseId);
 
-    const session = await this.liveSessionRepository.create({
-      tenantId: course.tenantId,
-      courseId: input.courseId,
-      moduleId: input.moduleId,
-      title: input.title,
-      startAt: input.startAt,
-      durationMinutes: input.durationMinutes,
-      timezone: input.timezone,
-      capacity: input.capacity,
-    });
-
     const attendeeEmails = await this.resolveActiveLearnerEmails(input.courseId);
 
+    // L'événement est créé AVANT la séance : si le fournisseur échoue (identifiants absents, service indisponible),
+    // rien n'est enregistré et on ne laisse pas de séance sans lien dans le calendrier.
     const event = await this.videoConferenceProvider.createEvent({
       title: input.title,
       startAt: input.startAt,
@@ -67,6 +58,24 @@ export class ScheduleLiveSessionUseCase {
       attendeeEmails,
       tenantId: course.tenantId,
     });
+
+    let session: LiveSession;
+    try {
+      session = await this.liveSessionRepository.create({
+        tenantId: course.tenantId,
+        courseId: input.courseId,
+        moduleId: input.moduleId,
+        title: input.title,
+        startAt: input.startAt,
+        durationMinutes: input.durationMinutes,
+        timezone: input.timezone,
+        capacity: input.capacity,
+      });
+    } catch (error) {
+      // Compensation : l'événement du fournisseur n'a plus de séance associée.
+      await this.videoConferenceProvider.cancelEvent(event.providerEventId, course.tenantId).catch(() => undefined);
+      throw error;
+    }
 
     session.attachGoogleMeet(event.meetLink, event.providerEventId);
     await this.liveSessionRepository.save(session);

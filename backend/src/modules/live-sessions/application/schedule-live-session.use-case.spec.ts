@@ -28,6 +28,7 @@ describe("ScheduleLiveSessionUseCase", () => {
     } as unknown as LiveSessionRepositoryPort;
     const provider = {
       createEvent: jest.fn().mockResolvedValue({ meetLink: "https://meet/x", providerEventId: "g1" }),
+      cancelEvent: jest.fn().mockResolvedValue(undefined),
     } as unknown as VideoConferenceProviderPort;
     const courses = { findById: jest.fn().mockResolvedValue({ tenantId: "t1" }) } as unknown as CoursesFacade;
     const enrollmentsFacade = {
@@ -97,5 +98,27 @@ describe("ScheduleLiveSessionUseCase", () => {
     const { useCase, provider } = build([], {});
     await useCase.execute(input);
     expect(provider.createEvent).toHaveBeenCalledWith(expect.objectContaining({ attendeeEmails: [] }));
+  });
+  it("n'enregistre aucune session quand le fournisseur de visioconférence échoue", async () => {
+    const { useCase, provider, repo, emitter } = build([], {});
+    (provider.createEvent as jest.Mock).mockRejectedValue(new Error("No key or keyFile set."));
+    await expect(useCase.execute(input)).rejects.toThrow("No key or keyFile set.");
+    expect(repo.create).not.toHaveBeenCalled();
+    expect(repo.save).not.toHaveBeenCalled();
+    expect(emitter.emit).not.toHaveBeenCalled();
+  });
+
+  it("annule l'événement du fournisseur quand l'enregistrement de la session échoue", async () => {
+    const { useCase, provider, repo } = build([], {});
+    (repo.create as jest.Mock).mockRejectedValue(new Error("base indisponible"));
+    await expect(useCase.execute(input)).rejects.toThrow("base indisponible");
+    expect(provider.cancelEvent).toHaveBeenCalledWith("g1", "t1");
+  });
+
+  it("propage l'erreur d'origine même si l'annulation de compensation échoue", async () => {
+    const { useCase, provider, repo } = build([], {});
+    (provider.cancelEvent as jest.Mock).mockRejectedValue(new Error("annulation impossible"));
+    (repo.create as jest.Mock).mockRejectedValue(new Error("base indisponible"));
+    await expect(useCase.execute(input)).rejects.toThrow("base indisponible");
   });
 });
