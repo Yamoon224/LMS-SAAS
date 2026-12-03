@@ -6,6 +6,7 @@ import type { Response } from "express";
 
 import { AuthorizeLearnerLiveSessionUseCase } from "../application/authorize-learner-live-session.use-case";
 import { GetLiveSessionCalendarUseCase } from "../application/get-live-session-calendar.use-case";
+import { GetLiveSessionJoinUrlUseCase } from "../application/get-live-session-join-url.use-case";
 import { ListLiveSessionsUseCase } from "../application/list-live-sessions.use-case";
 import { RecordAttendanceUseCase } from "../application/record-attendance.use-case";
 import { RegisterForLiveSessionUseCase } from "../application/register-for-live-session.use-case";
@@ -20,6 +21,7 @@ export class PublicLiveSessionsController {
     private readonly registerForLiveSessionUseCase: RegisterForLiveSessionUseCase,
     private readonly recordAttendanceUseCase: RecordAttendanceUseCase,
     private readonly getLiveSessionCalendarUseCase: GetLiveSessionCalendarUseCase,
+    private readonly getLiveSessionJoinUrlUseCase: GetLiveSessionJoinUrlUseCase,
   ) {}
 
   @Get("courses/:courseId")
@@ -75,7 +77,7 @@ export class PublicLiveSessionsController {
 
   @Post(":liveSessionId/join")
   @RequirePermissions("learner.take-lesson")
-  @ApiOperation({ summary: "Signale la connexion effective à la session (suivi de présence, RG-08b)" })
+  @ApiOperation({ summary: "Signale la connexion effective (présence, RG-08b) et renvoie le lien de connexion personnel" })
   async join(
     @Param("liveSessionId") liveSessionId: string,
     @CurrentUser() user: AuthenticatedUser,
@@ -83,7 +85,8 @@ export class PublicLiveSessionsController {
   ) {
     await this.authorizeLearnerLiveSessionUseCase.assertSessionAccess(liveSessionId, user.userId, tenantId);
     await this.recordAttendanceUseCase.recordJoin(liveSessionId, user.userId);
-    return { liveSessionId };
+    const { joinUrl } = await this.getLiveSessionJoinUrlUseCase.execute(liveSessionId, user.userId, { moderator: false });
+    return { liveSessionId, joinUrl };
   }
 
   @Post(":liveSessionId/leave")

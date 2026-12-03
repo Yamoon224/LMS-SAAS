@@ -17,6 +17,7 @@ describe("BusinessLiveSessionsController", () => {
   const calendar = { executeForTenant: jest.fn() };
   const courses = { assertCourseInTenant: jest.fn() };
   const content = { assertModuleInTenant: jest.fn() };
+  const joinUrl = { execute: jest.fn() };
   const controller = new BusinessLiveSessionsController(
     schedule as never,
     cancel as never,
@@ -26,6 +27,7 @@ describe("BusinessLiveSessionsController", () => {
     calendar as never,
     courses as never,
     content as never,
+    joinUrl as never,
   );
   const sessionRow = {
     id: "s1",
@@ -140,6 +142,17 @@ describe("BusinessLiveSessionsController", () => {
     expect(attendance.list).toHaveBeenCalledWith("s1", "t1");
   });
 
+  it("joinUrl : vérifie le tenant puis renvoie le lien modérateur", async () => {
+    attendance.list.mockResolvedValue([]);
+    joinUrl.execute.mockResolvedValue({ joinUrl: "https://v.test/r?jwt=x" });
+    await expect(controller.joinUrl("t1", { userId: "admin" } as never, "s1")).resolves.toEqual({
+      liveSessionId: "s1",
+      joinUrl: "https://v.test/r?jwt=x",
+    });
+    expect(attendance.list).toHaveBeenCalledWith("s1", "t1");
+    expect(joinUrl.execute).toHaveBeenCalledWith("s1", "admin", { moderator: true });
+  });
+
   it("markAttendance transmet l'auteur du pointage et renvoie le statut", async () => {
     attendance.mark.mockResolvedValue("PRESENT");
     const res = await controller.markAttendance("t1", { userId: "admin" } as never, "s1", {
@@ -186,12 +199,14 @@ describe("PublicLiveSessionsController", () => {
   const register = { execute: jest.fn() };
   const record = { recordJoin: jest.fn(), recordLeave: jest.fn() };
   const calendar = { execute: jest.fn() };
+  const joinUrl = { execute: jest.fn().mockResolvedValue({ joinUrl: "https://meet.test/room" }) };
   const controller = new PublicLiveSessionsController(
     authorize as never,
     list as never,
     register as never,
     record as never,
     calendar as never,
+    joinUrl as never,
   );
   const user = { userId: "u1" } as never;
 
@@ -242,9 +257,11 @@ describe("PublicLiveSessionsController", () => {
   });
 
   it("register / join / leave : autorisent la session avant d'agir", async () => {
+    joinUrl.execute.mockResolvedValue({ joinUrl: "https://meet.test/room" });
     expect(await controller.register("s1", user, "t1")).toEqual({ liveSessionId: "s1", registered: true });
     expect(register.execute).toHaveBeenCalledWith("s1", "u1");
-    expect(await controller.join("s1", user, "t1")).toEqual({ liveSessionId: "s1" });
+    expect(await controller.join("s1", user, "t1")).toEqual({ liveSessionId: "s1", joinUrl: "https://meet.test/room" });
+    expect(joinUrl.execute).toHaveBeenCalledWith("s1", "u1", { moderator: false });
     expect(record.recordJoin).toHaveBeenCalledWith("s1", "u1");
     expect(await controller.leave("s1", user, "t1")).toEqual({ liveSessionId: "s1" });
     expect(record.recordLeave).toHaveBeenCalledWith("s1", "u1");

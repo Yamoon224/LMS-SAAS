@@ -83,6 +83,10 @@ export class LiveSession {
     return this.props.capacity;
   }
 
+  get googleEventId(): string | null {
+    return this.props.googleEventId;
+  }
+
   get replayUrl(): string | null {
     return this.props.replayUrl;
   }

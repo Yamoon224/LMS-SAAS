@@ -15,6 +15,7 @@ export const RESERVED_SLUGS = [
   "docs",
   "status",
   "support",
+  "visio",
 ] as const;
 
 export const BACKOFFICE_SUFFIX = "-backoffice";

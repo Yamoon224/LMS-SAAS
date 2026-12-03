@@ -9,6 +9,7 @@ import type { Response } from "express";
 
 import { CancelLiveSessionUseCase } from "../application/cancel-live-session.use-case";
 import { GetLiveSessionCalendarUseCase } from "../application/get-live-session-calendar.use-case";
+import { GetLiveSessionJoinUrlUseCase } from "../application/get-live-session-join-url.use-case";
 import { ListLiveSessionsUseCase } from "../application/list-live-sessions.use-case";
 import { ManageSessionAttendanceUseCase } from "../application/manage-session-attendance.use-case";
 import { ScheduleLiveSessionUseCase } from "../application/schedule-live-session.use-case";
@@ -31,6 +32,7 @@ export class BusinessLiveSessionsController {
     private readonly getLiveSessionCalendarUseCase: GetLiveSessionCalendarUseCase,
     private readonly coursesFacade: CoursesFacade,
     private readonly courseContentFacade: CourseContentFacade,
+    private readonly getLiveSessionJoinUrlUseCase: GetLiveSessionJoinUrlUseCase,
   ) {}
 
   /** Formation du tenant + (optionnel) module qui doit appartenir à cette formation: 404 sinon. */
@@ -89,6 +91,19 @@ export class BusinessLiveSessionsController {
       meetLink: session.meetLink,
       replayUrl: session.replayUrl,
     }));
+  }
+
+  @Get(":liveSessionId/join-url")
+  @RequirePermissions("live-sessions.manage")
+  @ApiOperation({ summary: "Lien de connexion du formateur à la session (modérateur Jitsi)" })
+  async joinUrl(
+    @CurrentTenant() tenantId: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("liveSessionId") liveSessionId: string,
+  ) {
+    await this.manageSessionAttendanceUseCase.list(liveSessionId, tenantId); // 404 si la session n'est pas du tenant
+    const { joinUrl } = await this.getLiveSessionJoinUrlUseCase.execute(liveSessionId, user.userId, { moderator: true });
+    return { liveSessionId, joinUrl };
   }
 
   @Get(":liveSessionId/attendance")

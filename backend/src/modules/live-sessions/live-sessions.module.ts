@@ -32,6 +32,9 @@ import {
   OAUTH_STATE_SIGNER,
 } from "./domain/google-calendar.ports";
 import { LIVE_SESSION_REPOSITORY } from "./domain/live-session.repository.port";
+import { GetLiveSessionJoinUrlUseCase } from "./application/get-live-session-join-url.use-case";
+import { JitsiVideoConferenceAdapter } from "./infrastructure/jitsi-video-conference.adapter";
+import { VideoConferenceRouterAdapter } from "./infrastructure/video-conference-router.adapter";
 import { VIDEO_CONFERENCE_PROVIDER } from "./domain/video-conference-provider.port";
 import { AttendancePrismaRepository } from "./infrastructure/attendance.prisma-repository";
 import { GoogleApisCalendarClientFactory } from "./infrastructure/google-apis-calendar-client.factory";
@@ -67,11 +70,14 @@ import { PublicLiveSessionsController } from "./presentation/public-live-session
     StartGoogleCalendarConnectionUseCase,
     CompleteGoogleCalendarConnectionUseCase,
     DisconnectGoogleCalendarUseCase,
+    GetLiveSessionJoinUrlUseCase,
     LiveSessionsFacade,
     LiveSessionsScheduler,
     { provide: LIVE_SESSION_REPOSITORY, useClass: LiveSessionPrismaRepository },
     { provide: ATTENDANCE_REPOSITORY, useClass: AttendancePrismaRepository },
-    { provide: VIDEO_CONFERENCE_PROVIDER, useClass: GoogleCalendarVideoConferenceAdapter },
+    GoogleCalendarVideoConferenceAdapter,
+    JitsiVideoConferenceAdapter,
+    { provide: VIDEO_CONFERENCE_PROVIDER, useClass: VideoConferenceRouterAdapter },
     { provide: GOOGLE_CALENDAR_CLIENT_FACTORY, useClass: GoogleApisCalendarClientFactory },
     { provide: GOOGLE_CALENDAR_CONNECTION_REPOSITORY, useClass: GoogleCalendarConnectionPrismaRepository },
     { provide: GOOGLE_OAUTH, useClass: GoogleApisOAuthAdapter },
