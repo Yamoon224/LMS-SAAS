@@ -64,6 +64,7 @@ export class BusinessLiveSessionsController {
       durationMinutes: dto.durationMinutes,
       timezone: dto.timezone,
       capacity: dto.capacity,
+      autoRegister: dto.autoRegister,
     });
     return { id: session.id, meetLink: session.meetLink, status: session.status };
   }

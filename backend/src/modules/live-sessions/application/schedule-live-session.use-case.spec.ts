@@ -1,3 +1,4 @@
+import type { AttendanceRepositoryPort } from "../domain/attendance.repository.port";
 import type { CoursesFacade } from "@modules/courses/courses.facade";
 import type { EnrollmentsFacade } from "@modules/enrollments/enrollments.facade";
 import type { UsersFacade } from "@modules/users/users.facade";
@@ -37,12 +38,32 @@ describe("ScheduleLiveSessionUseCase", () => {
         .mockResolvedValue(enrollments.map((e) => ({ userId: e.userId, hasContentAccess: () => e.access }))),
     } as unknown as EnrollmentsFacade;
     const usersFacade = {
-      findById: jest.fn().mockImplementation((id: string) => Promise.resolve(users[id] ?? null)),
+      findById: jest.fn().mockImplementation((id: string) => Promise.resolve(users[id] ? { id, ...users[id] } : null)),
     } as unknown as UsersFacade;
     const emitter = { emit: jest.fn() } as unknown as EventEmitter2;
-    const useCase = new ScheduleLiveSessionUseCase(repo, provider, courses, enrollmentsFacade, usersFacade, emitter);
-    return { useCase, session, repo, provider, courses, usersFacade, emitter };
+    const attendance = { register: jest.fn().mockResolvedValue(undefined) } as unknown as AttendanceRepositoryPort;
+    const useCase = new ScheduleLiveSessionUseCase(repo, provider, courses, enrollmentsFacade, usersFacade, emitter, attendance);
+    return { useCase, session, repo, provider, courses, usersFacade, emitter, attendance };
   }
+
+  it("inscrit d'office les apprenants actifs (défaut) et respecte la capacité", async () => {
+    const { useCase, attendance, session } = build(
+      [{ userId: "u1", access: true }, { userId: "u2", access: true }, { userId: "u3", access: true }],
+      { u1: { email: "a@ex.com" }, u2: { email: "b@ex.com" }, u3: { email: "c@ex.com" } },
+    );
+    jest.spyOn(session, "capacity", "get").mockReturnValue(2);
+    await useCase.execute({ ...input, capacity: 2 });
+    expect(attendance.register).toHaveBeenCalledTimes(2);
+    expect(attendance.register).toHaveBeenCalledWith(session.id, "u1");
+    expect(attendance.register).toHaveBeenCalledWith(session.id, "u2");
+  });
+
+  it("n'inscrit personne quand autoRegister vaut false (les invitations partent quand même)", async () => {
+    const { useCase, attendance, provider } = build([{ userId: "u1", access: true }], { u1: { email: "a@ex.com" } });
+    await useCase.execute({ ...input, autoRegister: false });
+    expect(attendance.register).not.toHaveBeenCalled();
+    expect(provider.createEvent).toHaveBeenCalledWith(expect.objectContaining({ attendeeEmails: ["a@ex.com"] }));
+  });
 
   it("crée la session avec le tenant du cours, invite uniquement les inscrits actifs existants et publie l'événement", async () => {
     const { useCase, session, repo, provider, usersFacade, emitter } = build(

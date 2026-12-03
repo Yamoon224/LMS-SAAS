@@ -5,10 +5,12 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
+
 import type { ScheduleLiveSessionFormValues, ScheduleLiveSessionValues } from "../schemas/live-session.schema";
 import { NO_MODULE, scheduleLiveSessionSchema } from "../schemas/live-session.schema";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -58,6 +60,7 @@ export function ScheduleLiveSessionDialog({ courseId, onSchedule }: ScheduleLive
       timezone: defaultTimezone(),
       capacity: "",
       moduleId: NO_MODULE,
+      autoRegister: true,
     },
   });
 
@@ -153,6 +156,17 @@ export function ScheduleLiveSessionDialog({ courseId, onSchedule }: ScheduleLive
               )}
             />
           </div>
+
+          <label className="flex cursor-pointer items-start gap-3 rounded-md border border-border bg-surface-muted/50 p-3">
+            <Checkbox className="mt-0.5" {...register("autoRegister")} />
+            <span className="flex flex-col gap-0.5 text-sm">
+              <span className="font-medium">Inscrire automatiquement les apprenants déjà inscrits</span>
+              <span className="text-xs text-muted-foreground">
+                Ils apparaissent dans la liste des participants (dans la limite de la capacité). Tous les apprenants de la
+                formation reçoivent l’invitation et peuvent rejoindre la session, inscrits ou non.
+              </span>
+            </span>
+          </label>
 
           {submitError && <p className="text-xs text-danger">{submitError}</p>}
 

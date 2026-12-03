@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IsDateString, IsInt, IsOptional, IsPositive, IsString, Length } from "class-validator";
+import { IsBoolean, IsDateString, IsInt, IsOptional, IsPositive, IsString, Length } from "class-validator";
 
 export class ScheduleLiveSessionDto {
   @ApiPropertyOptional({ description: "Module associé - la présence y sera exigée si le quiz le configure (ENT-29)" })
@@ -30,4 +30,12 @@ export class ScheduleLiveSessionDto {
   @IsInt()
   @IsPositive()
   capacity?: number;
+
+  @ApiPropertyOptional({
+    description: "Inscrire d'office les apprenants déjà inscrits à la formation (défaut : oui), dans la limite de la capacité",
+    default: true,
+  })
+  @IsOptional()
+  @IsBoolean()
+  autoRegister?: boolean;
 }

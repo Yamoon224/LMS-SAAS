@@ -4,6 +4,8 @@ import { UsersFacade } from "@modules/users/users.facade";
 import { Inject, Injectable } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 
+import { ATTENDANCE_REPOSITORY } from "../domain/attendance.repository.port";
+import type { AttendanceRepositoryPort } from "../domain/attendance.repository.port";
 import type { LiveSession } from "../domain/live-session.entity";
 import { LIVE_SESSION_REPOSITORY } from "../domain/live-session.repository.port";
 import type { LiveSessionRepositoryPort } from "../domain/live-session.repository.port";
@@ -22,6 +24,8 @@ export interface ScheduleLiveSessionInput {
   durationMinutes: number;
   timezone: string;
   capacity?: number;
+  /** Inscrit d'office les apprenants déjà inscrits à la formation (défaut : oui), dans la limite de la capacité. */
+  autoRegister?: boolean;
 }
 
 /**
@@ -41,12 +45,14 @@ export class ScheduleLiveSessionUseCase {
     private readonly enrollmentsFacade: EnrollmentsFacade,
     private readonly usersFacade: UsersFacade,
     private readonly eventEmitter: EventEmitter2,
+    @Inject(ATTENDANCE_REPOSITORY) private readonly attendanceRepository: AttendanceRepositoryPort,
   ) {}
 
   async execute(input: ScheduleLiveSessionInput): Promise<LiveSession> {
     const course = await this.coursesFacade.findById(input.courseId);
 
-    const attendeeEmails = await this.resolveActiveLearnerEmails(input.courseId);
+    const learners = await this.resolveActiveLearners(input.courseId);
+    const attendeeEmails = learners.map((learner) => learner.email);
 
     // L'événement est créé AVANT la séance : si le fournisseur échoue (identifiants absents, service indisponible),
     // rien n'est enregistré et on ne laisse pas de séance sans lien dans le calendrier.
@@ -80,6 +86,10 @@ export class ScheduleLiveSessionUseCase {
     session.attachGoogleMeet(event.meetLink, event.providerEventId);
     await this.liveSessionRepository.save(session);
 
+    if (input.autoRegister ?? true) {
+      await this.registerLearners(session, learners.map((learner) => learner.id));
+    }
+
     this.eventEmitter.emit(
       "live-session.scheduled",
       new LiveSessionScheduledEvent(
@@ -96,7 +106,15 @@ export class ScheduleLiveSessionUseCase {
     return session;
   }
 
-  private async resolveActiveLearnerEmails(courseId: string): Promise<string[]> {
+  /** Inscrit les apprenants à la séance, sans dépasser la capacité ; un échec isolé n'annule pas la planification. */
+  private async registerLearners(session: LiveSession, userIds: string[]): Promise<void> {
+    const seats = session.capacity ?? userIds.length;
+    for (const userId of userIds.slice(0, Math.max(0, seats))) {
+      await this.attendanceRepository.register(session.id, userId).catch(() => undefined);
+    }
+  }
+
+  private async resolveActiveLearners(courseId: string): Promise<Array<{ id: string; email: string }>> {
     const enrollments = await this.enrollmentsFacade.listForCourse(courseId);
     const activeEnrollments = enrollments.filter((enrollment) => enrollment.hasContentAccess());
 
@@ -106,6 +124,6 @@ export class ScheduleLiveSessionUseCase {
 
     return users
       .filter((user): user is NonNullable<typeof user> => user !== null)
-      .map((user) => user.email);
+      .map((user) => ({ id: user.id, email: user.email }));
   }
 }

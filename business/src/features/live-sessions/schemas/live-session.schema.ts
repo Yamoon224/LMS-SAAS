@@ -43,6 +43,8 @@ export const scheduleLiveSessionSchema = z.object({
     .union([z.literal(""), z.coerce.number().int("Nombre entier requis.").positive("Capacité positive requise.")])
     .optional(),
   moduleId: z.string(),
+  /** Inscrire d'office les apprenants déjà inscrits à la formation. */
+  autoRegister: z.boolean(),
 });
 export type ScheduleLiveSessionFormValues = z.input<typeof scheduleLiveSessionSchema>;
 export type ScheduleLiveSessionValues = z.output<typeof scheduleLiveSessionSchema>;
@@ -55,6 +57,7 @@ export function toScheduleBody(values: ScheduleLiveSessionValues) {
     durationMinutes: values.durationMinutes,
     timezone: values.timezone,
     ...(typeof values.capacity === "number" ? { capacity: values.capacity } : {}),
+    autoRegister: values.autoRegister,
     ...(values.moduleId && values.moduleId !== NO_MODULE ? { moduleId: values.moduleId } : {}),
   };
 }
