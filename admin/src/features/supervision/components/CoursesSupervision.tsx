@@ -3,6 +3,7 @@
 import { BookOpen } from "lucide-react";
 import { useState } from "react";
 
+import { CourseCardsView, CoursesViewToggle, useCoursesView } from "./CourseCardsView";
 import { TenantFilter } from "./TenantFilter";
 
 import { DataTable } from "@/components/data-table";
@@ -81,24 +82,32 @@ const COLUMNS: DataTableColumn<SupervisedCourse>[] = [
 /** ADM-29 : liste globale des formations (toutes entreprises) avec statut et langues. */
 export function CoursesSupervision() {
   const [tenantId, setTenantId] = useState<string | undefined>();
+  const [view, setView] = useCoursesView();
   const { data, isLoading, isError, error, refetch } = useSupervisedCourses(tenantId);
 
   return (
     <div className="flex flex-col gap-4">
-      <TenantFilter value={tenantId} onChange={setTenantId} />
-      <DataTable
-        data={data}
-        columns={COLUMNS}
-        getRowId={(course) => course.id}
-        isLoading={isLoading}
-        error={isError ? error : undefined}
-        onRetry={() => void refetch()}
-        title="formations"
-        stateKey="supervision-courses"
-        searchPlaceholder="Rechercher une formation ou une entreprise…"
-        initialSort={{ columnId: "createdAt", direction: "desc" }}
-        emptyState={<EmptyState icon={BookOpen} message="Aucune formation." />}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <TenantFilter value={tenantId} onChange={setTenantId} />
+        <CoursesViewToggle value={view} onChange={setView} />
+      </div>
+      {view === "cards" ? (
+        <CourseCardsView courses={data} isLoading={isLoading} error={isError ? error : undefined} onRetry={() => void refetch()} />
+      ) : (
+        <DataTable
+          data={data}
+          columns={COLUMNS}
+          getRowId={(course) => course.id}
+          isLoading={isLoading}
+          error={isError ? error : undefined}
+          onRetry={() => void refetch()}
+          title="formations"
+          stateKey="supervision-courses"
+          searchPlaceholder="Rechercher une formation ou une entreprise…"
+          initialSort={{ columnId: "createdAt", direction: "desc" }}
+          emptyState={<EmptyState icon={BookOpen} message="Aucune formation." />}
+        />
+      )}
     </div>
   );
 }
