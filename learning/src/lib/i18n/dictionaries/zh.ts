@@ -743,6 +743,8 @@ export const zh: Copy = {
       label: "分页",
       previous: "上一页",
       next: "下一页",
+      first: "首页",
+      last: "末页",
       page: (page: number, total: number) => `第 ${page} 页，共 ${total} 页`,
     },
     catalogue: { reloadHint: "请刷新页面重试。" },

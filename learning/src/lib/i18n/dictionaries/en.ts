@@ -773,6 +773,8 @@ export const en: Copy = {
       label: "Pagination",
       previous: "Previous",
       next: "Next",
+      first: "First page",
+      last: "Last page",
       page: (page: number, total: number) => `Page ${page} of ${total}`,
     },
     catalogue: { reloadHint: "Reload the page to try again." },

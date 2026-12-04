@@ -790,6 +790,8 @@ export const es: Copy = {
       label: "Paginación",
       previous: "Anterior",
       next: "Siguiente",
+      first: "Primera página",
+      last: "Última página",
       page: (page: number, total: number) => `Página ${page} de ${total}`,
     },
     catalogue: { reloadHint: "Vuelva a cargar la página para intentarlo de nuevo." },

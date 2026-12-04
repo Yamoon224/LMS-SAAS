@@ -789,6 +789,8 @@ export const ru: Copy = {
       label: "Постраничная навигация",
       previous: "Назад",
       next: "Далее",
+      first: "Первая страница",
+      last: "Последняя страница",
       page: (page: number, total: number) => `Страница ${page} из ${total}`,
     },
     catalogue: { reloadHint: "Перезагрузите страницу, чтобы повторить попытку." },

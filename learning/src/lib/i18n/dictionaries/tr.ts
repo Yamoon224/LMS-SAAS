@@ -770,6 +770,8 @@ export const tr: Copy = {
       label: "Sayfalama",
       previous: "Önceki",
       next: "Sonraki",
+      first: "İlk sayfa",
+      last: "Son sayfa",
       page: (page: number, total: number) => `Sayfa ${page} / ${total}`,
     },
     catalogue: { reloadHint: "Yeniden denemek için sayfayı yenileyin." },

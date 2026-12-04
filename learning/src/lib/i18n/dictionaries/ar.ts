@@ -875,6 +875,8 @@ export const ar: Copy = {
       label: "ترقيم الصفحات",
       previous: "السابق",
       next: "التالي",
+      first: "الصفحة الأولى",
+      last: "الصفحة الأخيرة",
       page: (page: number, total: number) => `الصفحة ${page} من ${total}`,
     },
     catalogue: { reloadHint: "أعيدوا تحميل الصفحة للمحاولة مجددًا." },

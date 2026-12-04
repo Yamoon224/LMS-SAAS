@@ -804,6 +804,8 @@ export const de: Copy = {
       label: "Seitennavigation",
       previous: "Zurück",
       next: "Weiter",
+      first: "Erste Seite",
+      last: "Letzte Seite",
       page: (page: number, total: number) => `Seite ${page} von ${total}`,
     },
     catalogue: { reloadHint: "Laden Sie die Seite neu, um es erneut zu versuchen." },

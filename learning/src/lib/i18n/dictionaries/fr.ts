@@ -790,6 +790,8 @@ export const fr = {
       label: "Pagination",
       previous: "Précédent",
       next: "Suivant",
+      first: "Première page",
+      last: "Dernière page",
       page: (page: number, total: number) => `Page ${page} sur ${total}`,
     },
     catalogue: { reloadHint: "Rechargez la page pour réessayer." },
