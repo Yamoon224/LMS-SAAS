@@ -185,7 +185,7 @@ export default async function HomePage() {
     getCatalogue(filters, FEATURED_COUNT),
   ]);
   const t = copy.vitrine.home;
-  // Les facettes sont triées par ordre alphabétique : l'accueil met en avant les catégories les mieux fournies.
+  // Les facettes sont triÃ©es par ordre alphabÃ©tique : l'accueil met en avant les catÃ©gories les mieux fournies.
   const categories = featured.ok ? [...featured.data.facets.categories].sort((a, b) => b.count - a.count) : [];
   const rows = await Promise.all(
     categories.slice(0, CATEGORY_ROWS).map(async (category) => {
