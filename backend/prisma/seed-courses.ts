@@ -1,5 +1,10 @@
 import { PrismaClient, type Prisma } from "@prisma/client";
 
+import { BUSINESS_FINANCE_COURSES } from "./seed-data/catalogue/business-finance";
+import { CREATIVITE_DESIGN_COURSES } from "./seed-data/catalogue/creativite-design";
+import { DEVELOPPEMENT_SANTE_METIERS_COURSES } from "./seed-data/catalogue/developpement-sante-metiers";
+import { LANGUES_COMMUNICATION_COURSES } from "./seed-data/catalogue/langues-communication";
+import { TECHNOLOGIE_COURSES } from "./seed-data/catalogue/technologie";
 import { COMMUNICATION } from "./seed-data/communication";
 import { runCoverMigration } from "./migrate-cover-images";
 import { DECISION_PROBLEMES } from "./seed-data/decision-problemes";
@@ -38,6 +43,59 @@ const COURSES: Array<{ course: SeedCourse; cover: string }> = [
   { course: ENTREPRENEURIAT, cover: photo("1556761175-5973dc0f32e7") },
 ];
 
+/** Couverture stable par formation (picsum.photos, graine = titre) ; hébergée ensuite sur notre stockage (hostCovers). */
+const slug = (title: string): string =>
+  title.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const seededCover = (title: string): string => `https://picsum.photos/seed/${slug(title)}/1200/675`;
+
+/** 50 formations de démonstration supplémentaires (prix, objectifs et prérequis renseignés). */
+const CATALOGUE: Array<{ course: SeedCourse; cover: string }> = [
+  ...TECHNOLOGIE_COURSES,
+  ...BUSINESS_FINANCE_COURSES,
+  ...LANGUES_COMMUNICATION_COURSES,
+  ...CREATIVITE_DESIGN_COURSES,
+  ...DEVELOPPEMENT_SANTE_METIERS_COURSES,
+].map((course) => ({ course, cover: seededCover(course.title) }));
+
+/** Formateurs de démonstration (sans mot de passe : ils ne se connectent pas) avec bio et photo. */
+const INSTRUCTORS: Array<{ firstName: string; lastName: string; bio: string }> = [
+  { firstName: "Aminata", lastName: "Koné", bio: "Consultante en transformation numérique, Aminata accompagne depuis 12 ans des équipes dans l'adoption des outils digitaux. Elle forme aussi bien des débutants que des cadres dirigeants." },
+  { firstName: "Moussa", lastName: "Diallo", bio: "Ingénieur logiciel puis formateur, Moussa rend la technique accessible : exemples concrets, exercices progressifs et beaucoup de pratique." },
+  { firstName: "Fatou", lastName: "Traoré", bio: "Experte-comptable et enseignante, Fatou explique la finance et la gestion avec des cas tirés du terrain des petites entreprises africaines." },
+  { firstName: "Ibrahim", lastName: "Camara", bio: "Designer et directeur artistique, Ibrahim enseigne la création visuelle et la narration de marque à partir de projets réels." },
+  { firstName: "Nadia", lastName: "Ben Salah", bio: "Coach certifiée et formatrice en communication, Nadia aide les professionnels à gagner en aisance, en clarté et en confiance." },
+  { firstName: "Yao", lastName: "Kouassi", bio: "Spécialiste du développement des compétences, Yao conçoit des parcours courts et pratiques pour les équipes et les indépendants." },
+];
+
+async function ensureInstructors(tenantId: string): Promise<string[]> {
+  const ids: string[] = [];
+  for (const [i, person] of INSTRUCTORS.entries()) {
+    const email = `${slug(person.firstName)}.${slug(person.lastName)}@formateurs.demo.local`;
+    const existing = await prisma.user.findFirst({ where: { tenantId, email }, select: { id: true } });
+    if (existing) {
+      ids.push(existing.id);
+      continue;
+    }
+    const created = await prisma.user.create({
+      data: {
+        tenantId,
+        type: "COMPANY_USER",
+        email,
+        firstName: person.firstName,
+        lastName: person.lastName,
+        bio: person.bio,
+        avatarUrl: `https://i.pravatar.cc/300?img=${12 + i * 7}`,
+        status: "ACTIVE",
+        emailVerifiedAt: new Date(),
+      },
+      select: { id: true },
+    });
+    ids.push(created.id);
+  }
+  console.log(`= formateurs de démonstration : ${ids.length}`);
+  return ids;
+}
+
 const escapeHtml = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -62,7 +120,7 @@ function questionData(
   } as never;
 }
 
-async function seedCourse(tenantId: string, c: SeedCourse, cover: string): Promise<void> {
+async function seedCourse(tenantId: string, c: SeedCourse, cover: string, instructorId?: string): Promise<void> {
   const exists = await prisma.course.findFirst({
     where: { tenantId, title: c.title },
     select: { id: true },
@@ -90,11 +148,15 @@ async function seedCourse(tenantId: string, c: SeedCourse, cover: string): Promi
         status: "PUBLISHED",
         progressionMode: "SEQUENTIAL",
         sourceLocale: "fr",
-        price: 0,
+        price: c.price ?? 0,
+        compareAtPrice: c.compareAtPrice ?? null,
         currency: "XOF",
         coverImageUrl: cover,
         category: c.category,
         level: c.level,
+        learningObjectives: (c.objectives ?? c.modules.slice(0, 6).map((m) => m.title)).map((o) => o.slice(0, 200)),
+        requirements: c.requirements ?? ["Aucun prérequis : une connexion internet suffit."],
+        ...(instructorId ? { instructors: { create: [{ userId: instructorId }] } } : {}),
         estimatedDurationMinutes: c.minutes,
         publishedAt: new Date(),
         certificateTemplateId: template?.id ?? null,
@@ -175,6 +237,9 @@ async function main(): Promise<void> {
     console.log("+ modèle de certificat par défaut créé");
   }
   for (const { course, cover } of COURSES) await seedCourse(tenant.id, course, cover);
+  const instructorIds = await ensureInstructors(tenant.id);
+  for (const [i, { course, cover }] of CATALOGUE.entries())
+    await seedCourse(tenant.id, course, cover, instructorIds[i % instructorIds.length]);
   await hostCovers(tenant.id);
 }
 

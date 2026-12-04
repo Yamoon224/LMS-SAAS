@@ -33,6 +33,12 @@ export interface SeedCourse {
   category: string;
   level: "beginner" | "intermediate" | "advanced";
   minutes: number;
+  /** Prix en XOF (0 ou omis = gratuit) et prix barré optionnel. */
+  price?: number;
+  compareAtPrice?: number;
+  /** « Ce que vous allez apprendre » et prérequis (sinon repli : titres des modules / mention générique). */
+  objectives?: string[];
+  requirements?: string[];
   modules: SeedModule[];
   /** Examen final : questions couvrant l'ensemble de la formation. */
   exam: SeedQuestion[];
