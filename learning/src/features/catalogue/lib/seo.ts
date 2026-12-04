@@ -35,6 +35,25 @@ export function courseJsonLd(input: JsonLdCourseInput): Record<string, unknown> 
   };
 }
 
+export interface JsonLdPersonInput {
+  name: string;
+  url: string;
+  description?: string | null;
+  imageUrl?: string | null;
+}
+
+/** Données structurées `Person` de la page formateur. */
+export function personJsonLd(input: JsonLdPersonInput): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: input.name,
+    url: input.url,
+    ...(input.description ? { description: input.description.slice(0, 500) } : {}),
+    ...(input.imageUrl ? { image: input.imageUrl } : {}),
+  };
+}
+
 /** JSON sûr à injecter dans une balise <script> : `<`, `>` et `&` échappés (aucune sortie de balise possible). */
 export function serializeJsonLd(data: unknown): string {
   return JSON.stringify(data)

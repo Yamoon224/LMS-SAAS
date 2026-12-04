@@ -17,6 +17,13 @@ export const catalogueCourseSchema = z.object({
   language: z.string().nullish(),
   languages: z.array(z.string()),
   publishedAt: z.string().nullish(),
+  /** Formateurs (nom d'affichage seulement) ; absent = non fourni par l'API. */
+  instructors: z.array(z.object({ id: z.string(), name: z.string() })).optional(),
+  /** Inscrits avec accès actif ou terminé. */
+  studentCount: z.number().optional(),
+  ratingAverage: z.number().nullish(),
+  ratingCount: z.number().optional(),
+  badges: z.array(z.enum(["BESTSELLER", "NEW"])).optional(),
 });
 export type CatalogueCourse = z.infer<typeof catalogueCourseSchema>;
 
@@ -34,6 +41,8 @@ export const cataloguePageSchema = z.object({
     categories: z.array(facetSchema),
     languages: z.array(facetSchema),
     levels: z.array(facetSchema),
+    /** Prix : valeurs `free` et `paid` avec compteurs. */
+    prices: z.array(facetSchema).optional(),
   }),
 });
 export type CataloguePage = z.infer<typeof cataloguePageSchema>;
@@ -45,7 +54,15 @@ export const courseDetailSchema = catalogueCourseSchema.extend({
   accessDurationDays: z.number().nullish(),
   progressionMode: z.enum(["SEQUENTIAL", "FREE"]).nullish(),
   certifying: z.boolean(),
-  instructors: z.array(z.object({ name: z.string() })),
+  /** Formateurs : bio et photo optionnelles (liste blanche côté API, jamais d'e-mail). */
+  instructors: z.array(
+    z.object({
+      id: z.string().optional(),
+      name: z.string(),
+      bio: z.string().nullish(),
+      avatarUrl: z.string().nullish(),
+    }),
+  ),
   syllabus: z
     .array(
       z.object({
@@ -54,6 +71,9 @@ export const courseDetailSchema = catalogueCourseSchema.extend({
       }),
     )
     ,
+  /** « Ce que vous allez apprendre » et « Prérequis » saisis par l'entreprise (absents des anciennes réponses). */
+  learningObjectives: z.array(z.string()).optional(),
+  requirements: z.array(z.string()).optional(),
   modulesCount: z.number(),
   lessonsCount: z.number(),
   upcomingSessions: z
@@ -61,3 +81,17 @@ export const courseDetailSchema = catalogueCourseSchema.extend({
     ,
 });
 export type CourseDetail = z.infer<typeof courseDetailSchema>;
+
+/** Page formateur : GET /public/instructors/:id (liste blanche, jamais d'e-mail ni de téléphone). */
+export const instructorProfileSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  bio: z.string().nullish(),
+  avatarUrl: z.string().nullish(),
+  courseCount: z.number(),
+  studentCount: z.number(),
+  ratingAverage: z.number().nullish(),
+  ratingCount: z.number(),
+  courses: z.array(catalogueCourseSchema),
+});
+export type InstructorProfile = z.infer<typeof instructorProfileSchema>;

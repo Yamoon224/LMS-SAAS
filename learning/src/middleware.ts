@@ -16,6 +16,7 @@ const PROTECTED_PREFIXES = [
   "/certificates",
   "/notifications",
   "/purchases",
+  "/wishlist",
   "/profile",
 ];
 

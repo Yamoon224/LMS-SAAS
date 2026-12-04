@@ -22,11 +22,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl(origin, "/courses"), changeFrequency: "daily", priority: 0.9 },
   ];
 
+  const instructorIds = new Set<string>();
   const { filters } = parseCatalogueFilters({});
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const result = await getCatalogue({ ...filters, page }, PAGE_SIZE);
     if (!result.ok) break;
     for (const course of result.data.items) {
+      for (const instructor of course.instructors ?? []) instructorIds.add(instructor.id);
       const path = `/courses/${encodeURIComponent(course.id)}`;
       const languages = course.languages.length > 1
         ? Object.fromEntries(course.languages.map((code) => [code, absoluteUrl(origin, `${path}?lang=${encodeURIComponent(code)}`)]))
@@ -40,6 +42,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
     }
     if (page >= result.data.totalPages) break;
+  }
+  for (const id of instructorIds) {
+    entries.push({ url: absoluteUrl(origin, `/instructors/${encodeURIComponent(id)}`), changeFrequency: "monthly", priority: 0.5 });
   }
   return entries;
 }

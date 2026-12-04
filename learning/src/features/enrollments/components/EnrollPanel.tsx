@@ -26,6 +26,7 @@ import type { PaymentChoiceValue } from "@/features/payments/components/PaymentP
 import { usePaymentMethods } from "@/features/payments/hooks/usePayments";
 import type { PaymentMethod } from "@/features/payments/schemas/payment.schema";
 import { OfflineInstructionsBox } from "@/features/tenant/components/OfflineInstructions";
+import { WishlistButton } from "@/features/wishlist/components/WishlistButton";
 import { useCopy } from "@/lib/i18n/client";
 import type { Copy } from "@/lib/i18n/types";
 import { safeUrl } from "@/lib/url";
@@ -44,7 +45,7 @@ function ExistingEnrollment({ existing, methods, methodsLoading }: { existing: E
       </p>
       {existing.status === "PENDING_VALIDATION" && <OfflineInstructionsBox />}
       {pendingPayment && !methodsLoading && <PaymentPanel enrollmentId={existing.id} methods={methods} />}
-      <Button asChild size="lg" variant={pendingPayment ? "outline" : "default"} className="w-full">
+      <Button asChild size="lg" variant={pendingPayment ? "outline" : "default"} className="min-h-[52px] w-full text-base font-bold">
         <Link href={`/my-learning/${existing.id}`}>{copy.enroll.goToCourse}</Link>
       </Button>
     </div>
@@ -106,7 +107,7 @@ function EnrollForm({ course, methods, methodsLoading }: { course: CourseDetail;
           {effective === OFFLINE && <OfflineInstructionsBox />}
         </>
       )}
-      <Button type="button" size="lg" className="w-full" disabled={pending || (!isFree && methodsLoading)} onClick={handleEnroll}>
+      <Button type="button" size="lg" className="min-h-[52px] w-full text-base font-bold" disabled={pending || (!isFree && methodsLoading)} onClick={handleEnroll}>
         {pending && <Spinner />}
         {pending ? copy.enroll.submitting : ctaLabel(copy, isFree, effective)}
       </Button>
@@ -125,7 +126,7 @@ export function EnrollPanel({ course, authenticated }: { course: CourseDetail; a
   let body: React.ReactNode;
   if (!authenticated) {
     body = (
-      <Button asChild size="lg" className="w-full">
+      <Button asChild size="lg" className="min-h-[52px] w-full text-base font-bold">
         <Link href={`/login?from=${encodeURIComponent(`/courses/${course.id}`)}`}>{copy.enroll.loginToEnroll}</Link>
       </Button>
     );
@@ -141,6 +142,7 @@ export function EnrollPanel({ course, authenticated }: { course: CourseDetail; a
     <div className="flex flex-col gap-5">
       <CoursePrice course={course} large />
       {body}
+      {!existing && !enrollments.isLoading && <WishlistButton courseId={course.id} variant="button" className="w-full" />}
     </div>
   );
 }

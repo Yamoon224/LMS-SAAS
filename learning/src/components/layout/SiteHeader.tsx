@@ -1,66 +1,75 @@
 "use client";
 
+import { Heart, Search, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useState } from "react";
 
-import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
-import { TenantLogo } from "@/components/layout/TenantLogo";
+import { CategoriesMenu, MyLearningMenu } from "./HeaderMenus";
+import { HeaderSearch } from "./HeaderSearch";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+import { MobileMenu } from "./MobileMenu";
+import { TenantLogo } from "./TenantLogo";
+
 import { Button } from "@/components/ui/button";
 import { UserMenu } from "@/features/auth/components/UserMenu";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { useCopy } from "@/lib/i18n/client";
 import type { Locale } from "@/lib/i18n/locales";
-import { cn } from "@/lib/utils";
 
 interface SiteHeaderProps {
   tenantName: string;
   logoUrl?: string | null;
   authenticated: boolean;
   locales: Locale[];
+  /** Catégories (facettes du catalogue) proposées au méga-menu. */
+  categories?: string[];
 }
 
-export function SiteHeader({ tenantName, logoUrl = null, authenticated, locales }: SiteHeaderProps) {
+/** En-tête façon Udemy : logo, catégories, recherche centrale, apprentissage, notifications, compte. */
+export function SiteHeader({ tenantName, logoUrl = null, authenticated, locales, categories = [] }: SiteHeaderProps) {
   const copy = useCopy();
-  const pathname = usePathname();
-
-  const links = [
-    { href: "/courses", label: copy.nav.catalogue, match: (p: string) => p.startsWith("/courses") },
-    ...(authenticated
-      ? [
-          { href: "/my-learning", label: copy.nav.myLearning, match: (p: string) => p.startsWith("/my-learning") },
-          { href: "/certificates", label: copy.nav.certificates, match: (p: string) => p.startsWith("/certificates") },
-        ]
-      : []),
-  ];
+  const [searchOpen, setSearchOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-card/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-line bg-card shadow-sm">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3 sm:px-6">
+        <MobileMenu tenantName={tenantName} logoUrl={logoUrl} authenticated={authenticated} categories={categories} />
         <Link href="/" className="flex min-h-[44px] min-w-0 items-center gap-2.5 rounded-lg">
           <TenantLogo name={tenantName} logoUrl={logoUrl} />
-          <span className="min-w-0 max-w-[10rem] truncate font-display text-base font-bold tracking-tight sm:max-w-xs">{tenantName}</span>
+          <span className="hidden min-w-0 max-w-[10rem] truncate font-display text-base font-bold tracking-tight sm:block">{tenantName}</span>
         </Link>
 
-        <nav aria-label={copy.nav.main} className="hidden items-center gap-1 md:flex">
-          {links.map((link) => {
-            const active = link.match(pathname);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex min-h-[44px] items-center rounded-md border-b-2 border-transparent px-3 text-sm font-medium transition-colors hover:bg-ink/5",
-                  active ? "border-primary font-semibold text-primary" : "text-subtle",
-                )}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
+        <nav aria-label={copy.nav.main} className="hidden shrink-0 items-center lg:flex">
+          <CategoriesMenu categories={categories} />
         </nav>
 
+        <HeaderSearch className="mx-1 hidden flex-1 md:block" />
+        <div className="flex-1 md:hidden" />
+
         <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            aria-expanded={searchOpen}
+            aria-label={searchOpen ? copy.shell.closeSearch : copy.shell.openSearch}
+            onClick={() => setSearchOpen(!searchOpen)}
+            className="flex h-[44px] w-[44px] items-center justify-center rounded-full hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
+          >
+            {searchOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Search className="h-5 w-5" aria-hidden="true" />}
+          </button>
+          {authenticated && (
+            <div className="hidden lg:block">
+              <MyLearningMenu />
+            </div>
+          )}
+          {authenticated && (
+            <Link
+              href="/wishlist"
+              aria-label={copy.nav.wishlist}
+              className="hidden h-[44px] w-[44px] items-center justify-center rounded-full hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:flex"
+            >
+              <Heart className="h-5 w-5" aria-hidden="true" />
+            </Link>
+          )}
           <LanguageSwitcher locales={locales} />
           {authenticated ? (
             <>
@@ -68,12 +77,22 @@ export function SiteHeader({ tenantName, logoUrl = null, authenticated, locales 
               <UserMenu />
             </>
           ) : (
-            <Button asChild size="sm">
-              <Link href="/login">{copy.nav.login}</Link>
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button asChild size="sm" variant="outline">
+                <Link href="/login">{copy.nav.login}</Link>
+              </Button>
+              <Button asChild size="sm" className="hidden sm:inline-flex">
+                <Link href="/register">{copy.shell.signup}</Link>
+              </Button>
+            </div>
           )}
         </div>
       </div>
+      {searchOpen && (
+        <div className="border-t border-line px-4 py-3 md:hidden">
+          <HeaderSearch focusOnMount />
+        </div>
+      )}
     </header>
   );
 }

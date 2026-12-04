@@ -154,7 +154,7 @@ export function MediaPlayer({
     );
   }
   return (
-    <video {...common} playsInline className="aspect-video w-full rounded-md bg-ink shadow-card">
+    <video {...common} playsInline className="mx-auto aspect-video max-h-[calc(100dvh-8rem)] w-full bg-black">
       {copy.player.mediaError}
     </video>
   );

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 
 import { ErrorState } from "@/components/feedback/states";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { getCatalogue } from "@/features/catalogue/api/catalogue.server";
 import { CatalogueEmptyState } from "@/features/catalogue/components/CatalogueEmptyState";
 import { CatalogueFilters } from "@/features/catalogue/components/CatalogueFilters";
 import { CataloguePagination } from "@/features/catalogue/components/CataloguePagination";
-import { CourseCard } from "@/features/catalogue/components/CourseCard";
+import { CourseRow } from "@/features/catalogue/components/CourseRow";
+import { FiltersLayout } from "@/features/catalogue/components/FiltersLayout";
 import {
   hasActiveFilters,
   parseCatalogueFilters,
@@ -42,14 +42,16 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   };
 }
 
-/** Catalogue public : Server Component (SEO), filtres et pagination portés par l'URL. */
+/** Catalogue / résultats de recherche : Server Component (SEO), filtres et pagination portés par l'URL. */
 export default async function CataloguePage({ searchParams }: PageProps) {
   const { filters, invalid } = parseCatalogueFilters(await searchParams);
   const [result, copy] = await Promise.all([getCatalogue(filters), getCopy()]);
 
   return (
     <>
-      <PageHeader title={copy.catalogue.title} subtitle={copy.catalogue.subtitle} />
+      <h1 className="font-display mb-6 text-2xl font-bold tracking-tight sm:text-3xl">
+        {filters.q ? copy.shell.resultsFor(result.ok ? result.data.total : 0, filters.q) : copy.catalogue.title}
+      </h1>
       {invalid && (
         <p role="status" className="mb-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
           {copy.vitrine.filters.invalid}
@@ -61,19 +63,13 @@ export default async function CataloguePage({ searchParams }: PageProps) {
           detail={`${result.message} ${copy.vitrine.catalogue.reloadHint}`}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start">
-          <aside className="lg:sticky lg:top-24">
-            <CatalogueFilters
-              copy={copy}
-              filters={filters}
-              facets={result.data.facets}
-              total={result.data.total}
-            />
-          </aside>
-          <div className="flex min-w-0 flex-col gap-5">
-            <p className="text-subtle text-sm" aria-live="polite">
-              {copy.catalogue.resultCount(result.data.total)}
-            </p>
+        <FiltersLayout
+          filters={filters}
+          total={result.data.total}
+          heading={filters.q ? null : copy.catalogue.resultCount(result.data.total)}
+          sidebar={<CatalogueFilters filters={filters} facets={result.data.facets} />}
+        >
+          <div className="flex flex-col gap-5">
             {result.data.items.length === 0 ? (
               <CatalogueEmptyState
                 message={
@@ -86,9 +82,9 @@ export default async function CataloguePage({ searchParams }: PageProps) {
                 }
               />
             ) : (
-              <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="flex flex-col">
                 {result.data.items.map((course, index) => (
-                  <CourseCard key={course.id} course={course} priority={index < 3} />
+                  <CourseRow key={course.id} course={course} priority={index < 3} />
                 ))}
               </ul>
             )}
@@ -99,7 +95,7 @@ export default async function CataloguePage({ searchParams }: PageProps) {
               totalPages={result.data.totalPages}
             />
           </div>
-        </div>
+        </FiltersLayout>
       )}
     </>
   );

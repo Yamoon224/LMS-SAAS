@@ -111,4 +111,4 @@ async function handler(request: NextRequest, { params }: { params: Promise<{ pat
   return new NextResponse(body, { status: backendResponse.status, headers });
 }
 
-export { handler as GET, handler as POST, handler as PATCH };
+export { handler as GET, handler as POST, handler as PUT, handler as PATCH, handler as DELETE };

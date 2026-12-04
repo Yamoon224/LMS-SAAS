@@ -37,7 +37,7 @@ async function readError(response: Response): Promise<{ message: string; code?: 
   }
 }
 
-async function request<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
+async function request<T>(method: "GET" | "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> {
   const response = await fetch(`/api/backend${path}`, {
     method,
     headers: { "Content-Type": "application/json" },
@@ -74,6 +74,8 @@ async function request<T>(method: "GET" | "POST", path: string, body?: unknown):
 export const apiClient = {
   get: <T>(path: string) => request<T>("GET", path),
   post: <T, B = unknown>(path: string, body?: B) => request<T>("POST", path, body),
+  put: <T, B = unknown>(path: string, body?: B) => request<T>("PUT", path, body),
+  delete: <T = void>(path: string) => request<T>("DELETE", path),
 };
 
 /** Détail affichable d'une erreur : seulement les messages d'API (jamais une erreur de validation Zod brute). */

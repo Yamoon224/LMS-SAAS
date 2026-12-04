@@ -22,6 +22,13 @@ export const enrollmentSchema = z.object({
   completedAt: z.string().nullish(),
   courseTitle: z.string().nullish(),
   courseCoverImageUrl: z.string().nullish(),
+  /** Progression (optionnelle : tolérant si l'API ne la fournit pas). */
+  progressPercent: z.number().optional(),
+  completedLessons: z.number().optional(),
+  totalLessons: z.number().optional(),
+  /** Dernière leçon consultée : cible du bouton « Reprendre ». */
+  lastLessonId: z.string().nullish(),
+  lastAccessedAt: z.string().nullish(),
 });
 export type Enrollment = z.infer<typeof enrollmentSchema>;
 

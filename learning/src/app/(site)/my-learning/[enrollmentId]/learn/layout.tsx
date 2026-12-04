@@ -1,5 +1,7 @@
 import { PlayerShell } from "@/features/player/components/PlayerShell";
+import { getTenantProfile } from "@/features/tenant/tenant.server";
 
+/** Le lecteur s'affiche en plein écran, au-dessus de l'en-tête et du pied de page du site (voir PlayerShell). */
 export default async function LearnLayout({
   children,
   params,
@@ -7,6 +9,10 @@ export default async function LearnLayout({
   children: React.ReactNode;
   params: Promise<{ enrollmentId: string }>;
 }) {
-  const { enrollmentId } = await params;
-  return <PlayerShell enrollmentId={enrollmentId}>{children}</PlayerShell>;
+  const [{ enrollmentId }, tenant] = await Promise.all([params, getTenantProfile()]);
+  return (
+    <PlayerShell enrollmentId={enrollmentId} tenantName={tenant.name} logoUrl={tenant.logoUrl}>
+      {children}
+    </PlayerShell>
+  );
 }

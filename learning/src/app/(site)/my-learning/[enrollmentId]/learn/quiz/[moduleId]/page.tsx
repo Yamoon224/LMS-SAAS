@@ -10,5 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function QuizInfoPage({ params }: { params: Promise<{ enrollmentId: string; moduleId: string }> }) {
   const { enrollmentId, moduleId } = await params;
-  return <AssessmentInfoPanel enrollmentId={enrollmentId} target={{ kind: "quiz", moduleId }} />;
+  return (
+    <div className="mx-auto w-full max-w-3xl p-4 sm:p-6">
+      <AssessmentInfoPanel enrollmentId={enrollmentId} target={{ kind: "quiz", moduleId }} />
+    </div>
+  );
 }

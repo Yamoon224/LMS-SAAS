@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, BookOpen, Bell, LogOut, Receipt, Settings, UserRound } from "lucide-react";
+import { Award, BookOpen, Bell, Heart, LogOut, Receipt, Settings, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { logout } from "../api/auth.api";
@@ -27,6 +27,7 @@ export function UserMenu() {
 
   const links = [
     { href: "/my-learning", label: copy.nav.myLearning, icon: BookOpen },
+    { href: "/wishlist", label: copy.nav.wishlist, icon: Heart },
     { href: "/certificates", label: copy.nav.certificates, icon: Award },
     { href: "/purchases", label: copy.purchases.title, icon: Receipt },
     { href: "/notifications", label: copy.nav.notifications, icon: Bell },

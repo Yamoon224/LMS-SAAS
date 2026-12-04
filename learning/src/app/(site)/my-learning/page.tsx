@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { PageHeader } from "@/components/layout/PageHeader";
 import { LearnerDashboard } from "@/features/dashboard/components/LearnerDashboard";
+import { LearningBanner } from "@/features/enrollments/components/LearningTabs";
 import { MyLearningList } from "@/features/enrollments/components/MyLearningList";
 import { getCopy } from "@/lib/i18n/server";
 
@@ -15,14 +16,18 @@ export default async function MyLearningPage() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <PageHeader title={copy.learning.title} subtitle={copy.learning.subtitle} />
-        <LearnerDashboard />
+        <Suspense fallback={null}>
+          <LearningBanner />
+          <LearnerDashboard />
+        </Suspense>
       </div>
       <section aria-labelledby="all-courses" className="flex flex-col gap-4">
-        <h2 id="all-courses" className="text-lg font-semibold">
+        <h2 id="all-courses" className="font-display text-xl font-bold">
           {copy.vitrine.dashboard.allCourses}
         </h2>
-        <MyLearningList />
+        <Suspense fallback={null}>
+          <MyLearningList />
+        </Suspense>
       </section>
     </div>
   );

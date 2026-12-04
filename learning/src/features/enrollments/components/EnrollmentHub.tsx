@@ -17,6 +17,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toaster";
+import { CourseCover } from "@/features/catalogue/components/CourseCover";
 import { CertificateCard } from "@/features/certificates/components/CertificateCard";
 import { useCertificate } from "@/features/certificates/hooks/useCertificate";
 import { LiveSessionsSection } from "@/features/live-sessions/components/LiveSessionsSection";
@@ -222,6 +223,39 @@ function hubTitle(copy: Copy, enrollment: Enrollment, fetched: string | undefine
   return enrollment.courseTitle ?? fetched ?? copy.learning.courseUnavailable;
 }
 
+function HubHeader({ enrollment, title, coverFallback }: { enrollment: Enrollment; title: string; coverFallback?: string | null }) {
+  const copy = useCopy();
+  const granted = isAccessGranting(enrollment.status);
+  return (
+    <header className="flex flex-col gap-4">
+      <Link href="/my-learning" className="flex min-h-[44px] items-center self-start text-sm font-medium text-subtle hover:text-ink">
+        <span className="inline-block rtl:rotate-180">←</span> {copy.nav.myLearning}
+      </Link>
+      <div className="flex flex-col gap-5 rounded-md bg-slate-900 p-4 text-white sm:flex-row sm:items-center sm:p-6">
+        <CourseCover
+          src={enrollment.courseCoverImageUrl ?? coverFallback}
+          alt=""
+          sizes="(min-width: 640px) 288px, 100vw"
+          className="rounded-md sm:w-72 sm:shrink-0"
+        />
+        <div className="flex min-w-0 flex-col items-start gap-3">
+          <EnrollmentStatusBadge status={enrollment.status} />
+          <h1 className="break-words font-display text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+          <p className="max-w-2xl text-sm text-slate-300 sm:text-base">{copy.statusHelp[enrollment.status]}</p>
+          {granted && (
+            <Button asChild size="lg">
+              <Link href={`/my-learning/${enrollment.id}/learn`}>
+                <PlayCircle className="h-5 w-5" aria-hidden="true" />
+                {copy.player.resumeCourse}
+              </Link>
+            </Button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
+
 function HubNotFound() {
   const copy = useCopy();
   return (
@@ -251,22 +285,7 @@ export function EnrollmentHub({ enrollmentId }: { enrollmentId: string }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-3">
-        <Link href="/my-learning" className="flex min-h-[44px] items-center self-start text-sm font-medium text-subtle hover:text-ink">
-          <span className="inline-block rtl:rotate-180">←</span> {copy.nav.myLearning}
-        </Link>
-        <EnrollmentStatusBadge status={enrollment.status} />
-        <h1 className="break-words text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
-        <p className="max-w-2xl text-sm text-subtle sm:text-base">{copy.statusHelp[enrollment.status]}</p>
-        {granted && (
-          <Button asChild size="lg" className="self-start">
-            <Link href={`/my-learning/${enrollment.id}/learn`}>
-              <PlayCircle className="h-5 w-5" aria-hidden="true" />
-              {copy.player.resumeCourse}
-            </Link>
-          </Button>
-        )}
-      </header>
+      <HubHeader enrollment={enrollment} title={title} coverFallback={course.data?.coverImageUrl} />
 
       {enrollment.status === "PENDING_PAYMENT" && (
         <PaymentSection enrollment={enrollment} watching={watching} timedOut={timedOut} onAsyncStarted={start} onCheck={start} />

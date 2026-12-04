@@ -41,3 +41,22 @@ export function neighbours(lessons: FlatLesson[], lessonId: string): { previous?
   if (index === -1) return {};
   return { previous: accessible[index - 1], next: accessible[index + 1] };
 }
+
+/** Leçons terminées / total d'un module (en-tête de section). */
+export function moduleProgress(mod: OutlineModule): { done: number; total: number } {
+  return { done: mod.lessons.filter((lesson) => lesson.completed).length, total: mod.lessons.length };
+}
+
+/** Module qui contient la leçon dont l'URL est `.../learn/<leçon>` (ou celui du quiz `.../learn/quiz/<module>`). */
+export function moduleIdForPath(content: CourseContent, pathname: string): string | undefined {
+  const quiz = /\/learn\/quiz\/([^/]+)$/.exec(pathname);
+  if (quiz) return content.modules.find((mod) => mod.id === quiz[1])?.id;
+  const lesson = /\/learn\/([^/]+)$/.exec(pathname);
+  if (!lesson) return undefined;
+  return content.modules.find((mod) => mod.lessons.some((l) => l.id === lesson[1]))?.id;
+}
+
+/** Part de leçons terminées, 0-100 (anneau de progression). */
+export function progressPercent(done: number, total: number): number {
+  return total > 0 ? Math.round((done / total) * 100) : 0;
+}

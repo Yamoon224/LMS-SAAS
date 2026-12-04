@@ -1,233 +1,247 @@
-import Link from "next/link";
+"use client";
 
-import { catalogueHref } from "../lib/catalogue-filters";
+import { Check } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+
+import { catalogueHref, filtersToSearchParams, hasActiveFilters, toggleValue } from "../lib/catalogue-filters";
 import type { CatalogueFilters as Filters } from "../lib/catalogue-filters";
 import type { CataloguePage } from "../schemas/course.schema";
 
+import { useFiltersDrawer } from "./FiltersContext";
+
+import { useCopy } from "@/lib/i18n/client";
 import { LOCALE_NAMES, isLocale } from "@/lib/i18n/locales";
-import type { Copy } from "@/lib/i18n/types";
 import { cn } from "@/lib/utils";
 
 const fieldClass =
-  "min-h-[44px] w-full rounded-lg border border-line bg-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  "min-h-[44px] w-full rounded-md border border-ink/60 bg-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
-function Field({
-  label,
-  htmlFor,
-  children,
-}: {
+interface Option {
+  key: string;
   label: string;
-  htmlFor: string;
-  children: React.ReactNode;
-}) {
+  count?: number;
+  checked: boolean;
+  /** Nom du champ de formulaire (repli sans JavaScript : GET /courses). */
+  name: string;
+  onToggle: () => void;
+}
+
+/** Section repliable (<details>, sans JavaScript) : titre à plat façon Udemy, options en liste. */
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={htmlFor} className="text-subtle text-xs font-medium">
-        {label}
-      </label>
+    <details open className="group border-b border-line py-2">
+      <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-base font-bold [&::-webkit-details-marker]:hidden">
+        {title}
+        <span aria-hidden="true" className="text-lg transition-transform group-open:rotate-180 motion-reduce:transition-none">
+          ⌃
+        </span>
+      </summary>
       {children}
-    </div>
+    </details>
   );
 }
 
-function CategoryNav({
-  copy,
-  filters,
-  facets,
-  total,
-}: {
-  copy: Copy;
-  filters: Filters;
-  facets: CataloguePage["facets"];
-  total?: number;
-}) {
-  if (facets.categories.length === 0) return null;
+/** Liste de vraies cases à cocher (clavier, lecteurs d'écran) ; décocher une case retire le filtre. */
+function OptionList({ options }: { options: Option[] }) {
   return (
-    <nav aria-label={copy.catalogue.categoryLabel} className="p-2">
-      <p className="text-subtle px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider">
-        {copy.catalogue.categoryLabel}
-      </p>
-      <ul className="flex flex-col">
-        {[{ value: undefined, count: total }, ...facets.categories].map((item) => {
-          const active = filters.category === item.value;
-          return (
-            <li key={item.value ?? "all"}>
-              <Link
-                href={catalogueHref(filters, { category: item.value })}
-                aria-current={active ? "true" : undefined}
+    <ul className="pb-2">
+      {options.map((option) => (
+        <li key={option.key}>
+          <label
+            className={cn(
+              "flex min-h-[44px] cursor-pointer items-center gap-3 rounded-md text-sm hover:text-primary",
+              option.checked && "font-semibold",
+            )}
+          >
+            <span className="relative flex h-5 w-5 shrink-0 items-center justify-center">
+              <input
+                type="checkbox"
+                name={option.name}
+                value={option.key}
+                checked={option.checked}
+                onChange={option.onToggle}
+                className="peer absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0"
+              />
+              <span
+                aria-hidden="true"
                 className={cn(
-                  "group relative flex min-h-[44px] items-center justify-between gap-3 rounded-lg px-3 text-sm transition-colors",
-                  active
-                    ? "bg-primary/10 text-primary font-semibold"
-                    : "text-subtle hover:bg-primary/5 hover:text-ink",
+                  "flex h-5 w-5 items-center justify-center rounded-sm border text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-1",
+                  option.checked ? "border-primary bg-primary" : "border-ink/60",
                 )}
               >
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="bg-primary absolute inset-y-2 start-0 w-1 rounded-full"
-                  />
-                )}
-                <span className="truncate">{item.value ?? copy.catalogue.allCategories}</span>
-                {item.count !== undefined && (
-                  <span
-                    className={cn(
-                      "rounded-full px-2 py-0.5 text-xs tabular-nums",
-                      active ? "bg-primary text-primary-foreground" : "bg-line/60 text-subtle",
-                    )}
-                  >
-                    {item.count}
-                  </span>
-                )}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+                {option.checked && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+              </span>
+            </span>
+            <span className="min-w-0 flex-1 truncate">{option.label}</span>
+            {option.count !== undefined && <span className="text-xs tabular-nums text-subtle">({option.count})</span>}
+          </label>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 /**
- * Filtres du catalogue : formulaire GET natif (fonctionne sans JavaScript, état dans l'URL, liens partageables).
- * Composant serveur : aucune logique côté client.
+ * Barre latérale de filtres façon Udemy : sections repliables, vraies cases à cocher, état dans l'URL.
+ * Chaque case met à jour l'adresse sans rechargement (`router.replace`, transition, état optimiste) ; en tiroir
+ * mobile, les choix sont appliqués au bouton « Afficher N résultats ». Sans JavaScript, le formulaire GET (bouton
+ * « Appliquer ») prend le relais ; le rendu serveur reflète l'état de l'adresse.
  */
-export function CatalogueFilters({
-  copy,
-  filters,
-  facets,
-  total,
-}: {
-  copy: Copy;
-  filters: Filters;
-  facets: CataloguePage["facets"];
-  total?: number;
-}) {
+export function CatalogueFilters({ filters, facets }: { filters: Filters; facets: CataloguePage["facets"] }) {
+  const copy = useCopy();
   const t = copy.vitrine.filters;
-  const sorts: [string, string][] = [
-    ["recent", t.sortRecent],
-    ["price_asc", t.sortPriceAsc],
-    ["price_desc", t.sortPriceDesc],
-    ["title", t.sortTitle],
-    ["duration_asc", t.sortDurationAsc],
-    ["duration_desc", t.sortDurationDesc],
-  ];
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const { drawerOpen, setApply, setDraftFilters } = useFiltersDrawer();
+  const [draft, setDraft] = useState<Filters>(filters);
+  const draftRef = useRef(draft);
+  const drawerRef = useRef(drawerOpen);
+  drawerRef.current = drawerOpen;
+
+  // L'adresse fait foi : on resynchronise le brouillon quand elle change (navigation, « effacer »).
+  const serverKey = filtersToSearchParams(filters).toString();
+  useEffect(() => {
+    draftRef.current = filters;
+    setDraft(filters);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serverKey]);
+
+  const navigate = useCallback(
+    (next: Filters) => {
+      startTransition(() => {
+        router.replace(catalogueHref(next, { page: 1 }), { scroll: false });
+      });
+    },
+    [router],
+  );
+
+  useEffect(() => {
+    setApply(drawerOpen ? () => navigate(draftRef.current) : null);
+    return () => setApply(null);
+  }, [drawerOpen, navigate, setApply]);
+
+  function update(patch: Partial<Filters>) {
+    const next = { ...draftRef.current, ...patch };
+    draftRef.current = next;
+    setDraft(next);
+    if (drawerRef.current) setDraftFilters(next);
+    else navigate(next);
+  }
+
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const num = (name: string) => {
+      const raw = String(data.get(name) ?? "").trim();
+      return /^\d{1,10}$/.test(raw) ? Number(raw) : undefined;
+    };
+    const next = { ...draftRef.current, minPrice: num("minPrice"), maxPrice: num("maxPrice") };
+    draftRef.current = next;
+    setDraft(next);
+    navigate(next);
+  }
+
+  const toggleOne = (key: "category" | "price", value: string) =>
+    update({ [key]: draft[key] === value ? undefined : value } as Partial<Filters>);
+  const toggleMany = (key: "level" | "language", value: string) =>
+    update({ [key]: toggleValue(draft[key], value) } as Partial<Filters>);
+
+  const categories: Option[] = facets.categories.map((f) => ({
+    key: f.value,
+    label: f.value,
+    count: f.count,
+    checked: draft.category === f.value,
+    name: "category",
+    onToggle: () => toggleOne("category", f.value),
+  }));
+  const levels: Option[] = facets.levels.map((f) => ({
+    key: f.value,
+    label: copy.levels[f.value] ?? f.value,
+    count: f.count,
+    checked: draft.level?.includes(f.value) ?? false,
+    name: "level",
+    onToggle: () => toggleMany("level", f.value),
+  }));
+  const languages: Option[] = facets.languages.map((f) => ({
+    key: f.value,
+    label: isLocale(f.value) ? LOCALE_NAMES[f.value] : f.value.toUpperCase(),
+    count: f.count,
+    checked: draft.language?.includes(f.value) ?? false,
+    name: "language",
+    onToggle: () => toggleMany("language", f.value),
+  }));
+  const prices: Option[] = (["free", "paid"] as const).map((value) => ({
+    key: value,
+    label: value === "free" ? t.priceFree : t.pricePaid,
+    count: facets.prices?.find((f) => f.value === value)?.count,
+    checked: draft.price === value,
+    name: "price",
+    onToggle: () => toggleOne("price", value),
+  }));
 
   return (
-    <div className="border-line bg-card flex flex-col rounded-xl border">
-      <CategoryNav copy={copy} filters={filters} facets={facets} total={total} />
-
-      <form
-        action="/courses"
-        method="get"
-        role="search"
-        aria-label={t.title}
-        className="border-line grid grid-cols-1 gap-3 border-t p-4"
-      >
-        {filters.category && <input type="hidden" name="category" value={filters.category} />}
-        <div>
-          <Field label={copy.catalogue.searchLabel} htmlFor="f-q">
-            <input
-              id="f-q"
-              type="search"
-              name="q"
-              defaultValue={filters.q ?? ""}
-              maxLength={100}
-              placeholder={copy.catalogue.searchPlaceholder}
-              className={fieldClass}
-            />
-          </Field>
-        </div>
-        <Field label={t.language} htmlFor="f-language">
-          <select
-            id="f-language"
-            name="language"
-            defaultValue={filters.language ?? ""}
-            className={fieldClass}
-          >
-            <option value="">{t.allLanguages}</option>
-            {facets.languages.map((facet) => (
-              <option key={facet.value} value={facet.value}>
-                {isLocale(facet.value) ? LOCALE_NAMES[facet.value] : facet.value.toUpperCase()}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label={t.level} htmlFor="f-level">
-          <select
-            id="f-level"
-            name="level"
-            defaultValue={filters.level ?? ""}
-            className={fieldClass}
-          >
-            <option value="">{t.allLevels}</option>
-            {facets.levels.map((facet) => (
-              <option key={facet.value} value={facet.value}>
-                {copy.levels[facet.value] ?? facet.value}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label={t.price} htmlFor="f-price">
-          <select
-            id="f-price"
-            name="price"
-            defaultValue={filters.price ?? ""}
-            className={fieldClass}
-          >
-            <option value="">{t.priceAll}</option>
-            <option value="free">{t.priceFree}</option>
-            <option value="paid">{t.pricePaid}</option>
-          </select>
-        </Field>
-        <Field label={t.sort} htmlFor="f-sort">
-          <select id="f-sort" name="sort" defaultValue={filters.sort} className={fieldClass}>
-            {sorts.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label={t.minPrice} htmlFor="f-min">
-          <input
-            id="f-min"
-            placeholder={copy.placeholders.minPrice}
-            type="number"
-            name="minPrice"
-            min={0}
-            inputMode="numeric"
-            defaultValue={filters.minPrice ?? ""}
-            className={fieldClass}
-          />
-        </Field>
-        <Field label={t.maxPrice} htmlFor="f-max">
-          <input
-            id="f-max"
-            placeholder={copy.placeholders.maxPrice}
-            type="number"
-            name="maxPrice"
-            min={0}
-            inputMode="numeric"
-            defaultValue={filters.maxPrice ?? ""}
-            className={fieldClass}
-          />
-        </Field>
-        <div className="flex items-end gap-2 pt-1">
+    <form
+      action="/courses"
+      method="get"
+      onSubmit={onSubmit}
+      role="group"
+      aria-label={t.title}
+      aria-busy={pending}
+      className={cn("flex flex-col transition-opacity motion-reduce:transition-none", pending && "opacity-70")}
+    >
+      {filters.q && <input type="hidden" name="q" value={filters.q} />}
+      {filters.sort !== "recent" && <input type="hidden" name="sort" value={filters.sort} />}
+      {hasActiveFilters(filters) && (
+        <Link
+          href={catalogueHref({ sort: filters.sort, page: 1, q: filters.q })}
+          scroll={false}
+          className="flex min-h-[44px] items-center text-sm font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {copy.shell.clearFilters}
+        </Link>
+      )}
+      {categories.length > 0 && (
+        <Section title={copy.catalogue.categoryLabel}>
+          <OptionList options={categories} />
+        </Section>
+      )}
+      {levels.length > 0 && (
+        <Section title={t.level}>
+          <OptionList options={levels} />
+        </Section>
+      )}
+      {languages.length > 0 && (
+        <Section title={t.language}>
+          <OptionList options={languages} />
+        </Section>
+      )}
+      <Section title={t.price}>
+        <OptionList options={prices} />
+      </Section>
+      <Section title={copy.shell.priceRange}>
+        <div className="grid grid-cols-2 gap-2 pb-3">
+          <div className="flex flex-col gap-1">
+            <label htmlFor="f-min" className="text-xs text-subtle">
+              {t.minPrice}
+            </label>
+            <input id="f-min" type="number" name="minPrice" min={0} inputMode="numeric" placeholder={copy.placeholders.minPrice} defaultValue={filters.minPrice ?? ""} key={`min-${serverKey}`} className={fieldClass} />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="f-max" className="text-xs text-subtle">
+              {t.maxPrice}
+            </label>
+            <input id="f-max" type="number" name="maxPrice" min={0} inputMode="numeric" placeholder={copy.placeholders.maxPrice} defaultValue={filters.maxPrice ?? ""} key={`max-${serverKey}`} className={fieldClass} />
+          </div>
           <button
             type="submit"
-            className="bg-primary text-primary-foreground hover:bg-primary/90 min-h-[44px] rounded-lg px-5 text-sm font-semibold"
+            className="col-span-2 min-h-[44px] rounded-md border border-ink px-4 text-sm font-bold hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {t.apply}
           </button>
-          <Link
-            href="/courses"
-            className="border-line text-subtle hover:text-ink flex min-h-[44px] items-center rounded-lg border px-4 text-sm font-medium"
-          >
-            {t.reset}
-          </Link>
         </div>
-      </form>
-    </div>
+      </Section>
+    </form>
   );
 }

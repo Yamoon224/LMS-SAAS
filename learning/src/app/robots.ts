@@ -10,7 +10,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/courses"],
+        allow: ["/", "/courses", "/instructors"],
         disallow: [
           "/my-learning",
           "/profile",

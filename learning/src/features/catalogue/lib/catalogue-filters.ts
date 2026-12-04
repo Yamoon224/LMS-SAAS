@@ -4,7 +4,7 @@
  * source de vérité (il répond 400 à un paramètre invalide).
  */
 
-export const CATALOGUE_SORTS = ["recent", "price_asc", "price_desc", "title", "duration_asc", "duration_desc"] as const;
+export const CATALOGUE_SORTS = ["recent", "price_asc", "price_desc", "title", "duration_asc", "duration_desc", "popular", "rating"] as const;
 export type CatalogueSort = (typeof CATALOGUE_SORTS)[number];
 
 export const PRICE_FILTERS = ["free", "paid"] as const;
@@ -15,8 +15,9 @@ const MAX_TEXT = 100;
 
 export interface CatalogueFilters {
   category?: string;
-  language?: string;
-  level?: string;
+  /** Valeurs multiples (cases à cocher) ; absent = pas de filtre. */
+  language?: string[];
+  level?: string[];
   price?: PriceFilter;
   minPrice?: number;
   maxPrice?: number;
@@ -49,6 +50,65 @@ function integer(value: string | string[] | undefined, min: number, max: number)
   return parsed < min || parsed > max ? null : parsed;
 }
 
+const MAX_MULTI = 10;
+
+/**
+ * Valeur d'un champ à choix unique, tolérante au « plusieurs valeurs » : sans JavaScript, le formulaire GET envoie
+ * un paramètre répété quand on coche deux cases. Règle : on garde la première valeur non vide (l'interface n'en
+ * coche alors qu'une, de façon cohérente) ; une valeur hors règle reste rejetée (`null`).
+ */
+function firstText(value: string | string[] | undefined): string | undefined | null {
+  if (!Array.isArray(value)) return text(value);
+  if (value.length > MAX_MULTI) return null;
+  let first: string | undefined;
+  for (const entry of value) {
+    const parsed = text(entry);
+    if (parsed === null) return null;
+    if (first === undefined) first = parsed;
+  }
+  return first;
+}
+
+/**
+ * Prix : « gratuit » ET « payant » cochés ensemble s'annulent (aucun filtre de prix) ; sinon la valeur unique.
+ * Toute valeur hors liste blanche est rejetée (`null`).
+ */
+function priceValue(value: string | string[] | undefined): PriceFilter | undefined | null {
+  if (!Array.isArray(value)) return checked(text(value), asPrice);
+  if (value.length > MAX_MULTI) return null;
+  const found = new Set<PriceFilter>();
+  for (const entry of value) {
+    const parsed = checked(text(entry), asPrice);
+    if (parsed === null) return null;
+    if (parsed) found.add(parsed);
+  }
+  return found.size === 1 ? [...found][0] : undefined;
+}
+
+function asPrice(v: string): PriceFilter | undefined {
+  return (PRICE_FILTERS as readonly string[]).includes(v) ? (v as PriceFilter) : undefined;
+}
+
+/**
+ * Liste de valeurs : paramètre répété (`?level=A&level=B`) ou séparé par des virgules (`?level=A,B`), les deux
+ * pouvant être mêlés. Dédoublonnée ; `null` si une valeur est hors règle ou trop nombreuse.
+ */
+function list(value: string | string[] | undefined, accept: (v: string) => string | undefined): string[] | undefined | null {
+  if (value === undefined) return undefined;
+  const parts = (Array.isArray(value) ? value : [value]).flatMap((v) => v.split(","));
+  const out: string[] = [];
+  for (const raw of parts) {
+    const part = raw.trim();
+    if (!part) continue;
+    if (part.length > MAX_TEXT) return null;
+    const accepted = accept(part);
+    if (accepted === undefined) return null;
+    if (!out.includes(accepted)) out.push(accepted);
+  }
+  if (out.length > MAX_MULTI) return null;
+  return out.length > 0 ? out : undefined;
+}
+
 const LANGUAGE_PATTERN = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$/;
 const LEVEL_PATTERN = /^[A-Za-z0-9_-]{1,40}$/;
 
@@ -78,10 +138,10 @@ export function parseCatalogueFilters(params: RawSearchParams): ParsedFilters {
     take(integer(params.maxPrice, 0, 2_000_000_000)),
   );
   const filters: CatalogueFilters = {
-    category: take(text(params.category)),
-    language: take(checked(text(params.language), (v) => (LANGUAGE_PATTERN.test(v) ? v.toLowerCase() : undefined))),
-    level: take(checked(text(params.level), (v) => (LEVEL_PATTERN.test(v) ? v.toUpperCase() : undefined))),
-    price: take(checked(text(params.price), (v) => (PRICE_FILTERS as readonly string[]).includes(v) ? (v as PriceFilter) : undefined)),
+    category: take(firstText(params.category)),
+    language: take(list(params.language, (v) => (LANGUAGE_PATTERN.test(v) ? v.toLowerCase() : undefined))),
+    level: take(list(params.level, (v) => (LEVEL_PATTERN.test(v) ? v.toUpperCase() : undefined))),
+    price: take(priceValue(params.price)),
     minPrice: range.minPrice,
     maxPrice: range.maxPrice,
     q: take(text(params.q)),
@@ -98,8 +158,8 @@ export function filtersToSearchParams(filters: CatalogueFilters): URLSearchParam
   const params = new URLSearchParams();
   if (filters.q) params.set("q", filters.q);
   if (filters.category) params.set("category", filters.category);
-  if (filters.language) params.set("language", filters.language);
-  if (filters.level) params.set("level", filters.level);
+  if (filters.language?.length) params.set("language", filters.language.join(","));
+  if (filters.level?.length) params.set("level", filters.level.join(","));
   if (filters.price) params.set("price", filters.price);
   if (filters.minPrice !== undefined) params.set("minPrice", String(filters.minPrice));
   if (filters.maxPrice !== undefined) params.set("maxPrice", String(filters.maxPrice));
@@ -127,10 +187,17 @@ export function hasActiveFilters(filters: CatalogueFilters): boolean {
   return Boolean(
     filters.q ||
       filters.category ||
-      filters.language ||
-      filters.level ||
+      filters.language?.length ||
+      filters.level?.length ||
       filters.price ||
       filters.minPrice !== undefined ||
       filters.maxPrice !== undefined,
   );
+}
+
+/** Ajoute ou retire `value` de la liste (case à cocher) ; `undefined` si la liste devient vide. */
+export function toggleValue(list: string[] | undefined, value: string): string[] | undefined {
+  const current = list ?? [];
+  const next = current.includes(value) ? current.filter((v) => v !== value) : [...current, value];
+  return next.length > 0 ? next : undefined;
 }

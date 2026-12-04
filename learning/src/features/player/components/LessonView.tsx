@@ -12,6 +12,7 @@ import { flattenLessons, neighbours } from "../lib/outline";
 import type { Lesson } from "../schemas/player.schema";
 
 import { LessonActionBar } from "./LessonActionBar";
+import { LessonTabs } from "./LessonTabs";
 import { MediaPlayer } from "./MediaPlayer";
 import { NotTranslatedNote } from "./NotTranslatedNote";
 import { PdfViewer } from "./PdfViewer";
@@ -231,7 +232,38 @@ function LessonHeader({ lesson, position, total, completed }: { lesson: Lesson; 
   );
 }
 
-/** Lecteur d'une leçon : contenu assaini, média, suivi de consultation, navigation. */
+/** Ressources téléchargeables de la leçon (documents, PDF, images) lorsque le téléchargement est autorisé. */
+function ResourcesList({ lesson }: { lesson: Lesson }) {
+  const copy = useCopy();
+  const url = lesson.resource ? safeUrl(lesson.resource.url) : null;
+  const downloadable = ["PDF", "DOCUMENT", "IMAGE"].includes(lesson.resourceType);
+  if (!url || !lesson.downloadAllowed || !downloadable) return null;
+  return (
+    <section aria-labelledby="lesson-resources" className="flex flex-col gap-2">
+      <h2 id="lesson-resources" className="text-base font-bold">
+        {copy.playerUi.resources}
+      </h2>
+      <a
+        href={url}
+        download
+        className="flex min-h-[44px] items-center gap-2 rounded-md border border-line px-3 text-sm font-medium text-primary hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span className="min-w-0 truncate">{lesson.title}</span>
+      </a>
+    </section>
+  );
+}
+
+function LessonBody({ lesson }: { lesson: Lesson }) {
+  return (
+    <div lang={lesson.contentLocale || undefined} dir={textDirection(lesson.contentLocale)}>
+      <SafeHtml html={lesson.contentHtml ?? ""} />
+    </div>
+  );
+}
+
+/** Lecteur d'une leçon : scène (média sur fond noir 16:9), navigation, puis onglets Aperçu / Sessions live. */
 export function LessonView({ enrollmentId, lessonId }: { enrollmentId: string; lessonId: string }) {
   const copy = useCopy();
   const lessonQuery = useLesson(enrollmentId, lessonId);
@@ -247,36 +279,53 @@ export function LessonView({ enrollmentId, lessonId }: { enrollmentId: string; l
   if (lessonQuery.isLoading) {
     return (
       <div className="flex flex-col gap-4" role="status" aria-label={copy.common.loading}>
-        <Skeleton className="h-8 w-2/3" />
-        <Skeleton className="h-64" />
+        <Skeleton className="aspect-video w-full rounded-none" />
+        <Skeleton className="mx-4 h-8 w-2/3" />
       </div>
     );
   }
   if (lessonQuery.isError || !lesson) {
-    return <LessonError error={lessonQuery.error} enrollmentId={enrollmentId} onRetry={() => void lessonQuery.refetch()} />;
+    return (
+      <div className="p-4 sm:p-6">
+        <LessonError error={lessonQuery.error} enrollmentId={enrollmentId} onRetry={() => void lessonQuery.refetch()} />
+      </div>
+    );
   }
 
   const flat = content.data ? flattenLessons(content.data) : [];
   const position = flat.findIndex((l) => l.id === lessonId);
   const { previous, next } = neighbours(flat, lessonId);
   const hasBody = Boolean(lesson.contentHtml?.trim());
+  const isMedia = lesson.resourceType === "VIDEO" || lesson.resourceType === "AUDIO";
+  const isVideo = lesson.resourceType === "VIDEO";
+  const resource = (
+    <ResourceBody enrollmentId={enrollmentId} lesson={lesson} onOpened={tracking.markOpened} onProgress={tracking.sendProgress} onSourceError={tracking.refreshSource} />
+  );
 
   return (
-    <article className="flex flex-col gap-5 pb-24 md:pb-0" aria-labelledby="lesson-title">
-      <LessonHeader lesson={lesson} position={position} total={flat.length} completed={flat[position]?.completed ?? false} />
-      <NotTranslatedNote enrollmentId={enrollmentId} servedLocale={lesson.contentLocale} />
-      <ResourceBody enrollmentId={enrollmentId} lesson={lesson} onOpened={tracking.markOpened} onProgress={tracking.sendProgress} onSourceError={tracking.refreshSource} />
-      {hasBody && (
-        <div
-          lang={lesson.contentLocale || undefined}
-          dir={textDirection(lesson.contentLocale)}
-          className="rounded-md border border-line bg-card p-4 shadow-card sm:p-6"
-        >
-          <SafeHtml html={lesson.contentHtml ?? ""} />
-        </div>
-      )}
-      {!hasBody && !lesson.resource && <p className="text-sm text-subtle">{copy.player.noContent}</p>}
-      <LessonActionBar enrollmentId={enrollmentId} previous={previous} next={next} />
+    <article className="flex flex-col pb-24 md:pb-0" aria-labelledby="lesson-title">
+      {isVideo && lesson.resource ? <div className="bg-black">{resource}</div> : null}
+      <div className="flex flex-col gap-5 p-4 sm:p-6">
+        {!isVideo && resource}
+        {!isMedia && hasBody && (
+          <div className="rounded-md border border-line bg-card p-4 shadow-card sm:p-6">
+            <LessonBody lesson={lesson} />
+          </div>
+        )}
+        {!hasBody && !lesson.resource && <p className="text-sm text-subtle">{copy.player.noContent}</p>}
+        <NotTranslatedNote enrollmentId={enrollmentId} servedLocale={lesson.contentLocale} />
+        <LessonActionBar enrollmentId={enrollmentId} previous={previous} next={next} />
+        <LessonHeader lesson={lesson} position={position} total={flat.length} completed={flat[position]?.completed ?? false} />
+        <LessonTabs
+          courseId={content.data?.courseId}
+          overview={
+            <>
+              {isMedia && hasBody && <LessonBody lesson={lesson} />}
+              <ResourcesList lesson={lesson} />
+            </>
+          }
+        />
+      </div>
     </article>
   );
 }

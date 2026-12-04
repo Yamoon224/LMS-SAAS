@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { PageHeader } from "@/components/layout/PageHeader";
+import { LearningBanner } from "@/features/enrollments/components/LearningTabs";
 import { PurchasesPage } from "@/features/purchases/components/PurchasesPage";
 import { getCopy } from "@/lib/i18n/server";
 
@@ -13,7 +14,11 @@ export default async function Page() {
   const copy = await getCopy();
   return (
     <>
-      <PageHeader title={copy.purchases.title} subtitle={copy.purchases.subtitle} />
+      <Suspense fallback={null}>
+        <LearningBanner />
+      </Suspense>
+      <h2 className="font-display text-xl font-bold">{copy.purchases.title}</h2>
+      <p className="mb-6 mt-2 max-w-2xl text-sm text-subtle">{copy.purchases.subtitle}</p>
       <PurchasesPage />
     </>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { alternateLanguages, courseJsonLd, serializeJsonLd } from "./seo";
+import { alternateLanguages, courseJsonLd, personJsonLd, serializeJsonLd } from "./seo";
 
 describe("courseJsonLd", () => {
   it("décrit la formation en schema.org Course", () => {
@@ -54,5 +54,19 @@ describe("alternateLanguages", () => {
       fr: "/courses/1?lang=fr",
       en: "/courses/1?lang=en",
     });
+  });
+});
+
+describe("personJsonLd", () => {
+  it("décrit le formateur en schema.org Person, champs optionnels omis", () => {
+    expect(personJsonLd({ name: "Awa", url: "https://e.example/instructors/1" })).toEqual({
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: "Awa",
+      url: "https://e.example/instructors/1",
+    });
+    const full = personJsonLd({ name: "Awa", url: "u", description: "x".repeat(900), imageUrl: "https://cdn/a.png" });
+    expect(full.image).toBe("https://cdn/a.png");
+    expect(String(full.description)).toHaveLength(500);
   });
 });

@@ -2,39 +2,47 @@ import Link from "next/link";
 
 import type { CatalogueCourse } from "../schemas/course.schema";
 
+import { CourseBadges } from "./CourseBadges";
 import { CourseCover } from "./CourseCover";
-import { CourseMeta, CoursePrice } from "./CourseMeta";
+import { CourseInstructors, CourseMeta, CoursePrice, CourseRating } from "./CourseMeta";
 
-import { Badge } from "@/components/ui/badge";
+import { WishlistButton } from "@/features/wishlist/components/WishlistButton";
+import { cn } from "@/lib/utils";
 
-/** Carte formation du catalogue : toute la carte est un lien (grande cible tactile). */
-export function CourseCard({ course, priority }: { course: CatalogueCourse; priority?: boolean }) {
+interface CourseCardProps {
+  course: CatalogueCourse;
+  priority?: boolean;
+  className?: string;
+}
+
+/** Carte compacte façon Udemy (carrousels) : image 16:9, titre, formateur, note, métadonnées, prix, badges, cœur. */
+export function CourseCard({ course, priority, className }: CourseCardProps) {
   return (
-    <li>
+    <li className={cn("relative", className)}>
       <Link
         href={`/courses/${course.id}`}
-        className="group flex h-full flex-col overflow-hidden rounded-md border border-line bg-card shadow-card transition-shadow duration-slow hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="group flex h-full flex-col gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         <CourseCover
           src={course.coverImageUrl}
           alt=""
           priority={priority}
-          sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+          sizes="(min-width: 1024px) 260px, 240px"
+          className="rounded-md border border-line"
         />
-        <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
-          {course.category && (
-            <Badge variant="default" className="self-start">
-              {course.category}
-            </Badge>
-          )}
-          <div className="flex-1">
-            <h3 className="break-words text-base font-semibold leading-snug group-hover:text-primary">{course.title}</h3>
-            {course.subtitle && <p className="mt-1 line-clamp-2 text-sm text-subtle">{course.subtitle}</p>}
-          </div>
-          <CourseMeta course={course} />
-          <CoursePrice course={course} />
-        </div>
+        <h3 className="line-clamp-2 break-words text-base font-bold leading-snug group-hover:text-primary">{course.title}</h3>
+        <CourseInstructors course={course} />
+        {course.category && <p className="truncate text-xs text-subtle">{course.category}</p>}
+        <CourseRating course={course} />
+        <CourseMeta course={course} />
+        <CoursePrice course={course} />
+        <CourseBadges course={course} />
       </Link>
+      {/* Hors du lien (un bouton dans un lien est invalide) : superposé à la vignette. */}
+      <WishlistButton courseId={course.id} variant="icon" className="absolute end-2 top-2" />
     </li>
   );
 }
+
+/** Mise en page d'une rangée de carrousel (largeur fixe, accroche au défilement). */
+export const CAROUSEL_ITEM_CLASS = "w-[15rem] shrink-0 snap-start sm:w-[16rem]";

@@ -22,6 +22,10 @@ export function ResumeRedirect({ enrollmentId }: { enrollmentId: string }) {
     if (target) router.replace(`/my-learning/${enrollmentId}/learn/${target.id}`);
   }, [target, router, enrollmentId]);
 
-  if (content.data && !target) return <EmptyState icon={BookOpen} message={copy.player.emptyOutline} />;
-  return <Skeleton className="h-64" />;
+  if (content.data && !target) return (
+      <div className="p-4">
+        <EmptyState icon={BookOpen} message={copy.player.emptyOutline} />
+      </div>
+    );
+  return <Skeleton className="m-4 h-64" />;
 }

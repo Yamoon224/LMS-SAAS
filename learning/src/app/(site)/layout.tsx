@@ -1,6 +1,8 @@
 import { MobileNav } from "@/components/layout/MobileNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { getCatalogue } from "@/features/catalogue/api/catalogue.server";
+import { parseCatalogueFilters } from "@/features/catalogue/lib/catalogue-filters";
 import { LegalAcceptanceGate } from "@/features/legal/components/LegalAcceptanceGate";
 import { OfflineInstructionsProvider } from "@/features/tenant/components/OfflineInstructions";
 import { getTenantProfile } from "@/features/tenant/tenant.server";
@@ -11,12 +13,14 @@ import { hasSession } from "@/lib/session";
 
 /** Coque publique : en-tête, contenu, pied de page ; barre basse mobile si connecté. */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [authenticated, tenant, copy, enabledLocales] = await Promise.all([
+  const [authenticated, tenant, copy, enabledLocales, catalogue] = await Promise.all([
     hasSession(),
     getTenantProfile(),
     getCopy(),
     getEnabledLocales(),
+    getCatalogue(parseCatalogueFilters({}).filters, 1),
   ]);
+  const categories = catalogue.ok ? catalogue.data.facets.categories.map((facet) => facet.value) : [];
   const tenantName = tenant.name;
 
   return (
@@ -33,11 +37,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         logoUrl={tenant.logoUrl}
         authenticated={authenticated}
         locales={enabledLocales ?? [...LOCALES]}
+        categories={categories}
       />
       <main id="main" className={`mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10 ${authenticated ? "pb-24 md:pb-10" : ""}`}>
         <OfflineInstructionsProvider instructions={tenant.offlinePaymentInstructions}>{children}</OfflineInstructionsProvider>
       </main>
-      <SiteFooter tenantName={tenantName} />
+      <SiteFooter tenantName={tenantName} logoUrl={tenant.logoUrl} />
       {authenticated && <MobileNav />}
       <LegalAcceptanceGate authenticated={authenticated} />
     </div>
