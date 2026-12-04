@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, BarChart3, GraduationCap, Pencil, Users } from "lucide-react";
+import { ArrowLeft, BarChart3, GraduationCap, MessageSquare, Pencil, Users } from "lucide-react";
 import Link from "next/link";
 
 import { CourseStatusActions } from "./CourseStatusActions";
@@ -78,6 +78,12 @@ export function CourseDetail({ courseId }: { courseId: string }) {
             <Link href={`/courses/${course.id}/learners`}>
               <Users className="h-3.5 w-3.5" />
               Apprenants
+            </Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link href={`/courses/${course.id}/reviews`}>
+              <MessageSquare className="h-3.5 w-3.5" />
+              Avis
             </Link>
           </Button>
           <Button variant="outline" asChild>

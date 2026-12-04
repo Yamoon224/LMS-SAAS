@@ -81,9 +81,27 @@ export const courseDetailSchema = z.object({
   instructorIds: z.array(z.string()).default([]),
   publishedAt: z.coerce.date().nullish(),
   certificateTemplateId: z.string().nullish(),
+  learningObjectives: z.array(z.string()).default([]),
+  requirements: z.array(z.string()).default([]),
 });
 
 export type CourseDetail = z.infer<typeof courseDetailSchema>;
+
+/** Limites des listes « objectifs » et « prérequis » (cohérentes avec CreateCourseDto côté backend). */
+export const TEXT_LIST_MAX_ITEMS = 12;
+export const TEXT_LIST_MAX_LENGTH = 200;
+
+/** Liste de textes : chaque ligne est nettoyée (trim), les lignes vides sont retirées. */
+export const textListSchema = z
+  .array(z.string())
+  .transform((items) => items.map((item) => item.trim()).filter((item) => item !== ""))
+  .pipe(
+    z
+      .array(
+        z.string().max(TEXT_LIST_MAX_LENGTH, `${TEXT_LIST_MAX_LENGTH} caractères maximum par ligne.`),
+      )
+      .max(TEXT_LIST_MAX_ITEMS, `${TEXT_LIST_MAX_ITEMS} lignes maximum.`),
+  );
 
 /** Doit rester cohérent avec CreateCourseDto (backend/.../courses/presentation/dto/create-course.dto.ts). */
 export const createCourseSchema = z.object({
@@ -102,6 +120,8 @@ export const createCourseSchema = z.object({
   estimatedDurationMinutes: optionalInt(1),
   coverImageUrl: z.string().url("URL invalide.").optional().or(z.literal("")),
   instructorIds: z.array(z.string()).min(1, "Au moins un formateur requis."),
+  learningObjectives: textListSchema.optional(),
+  requirements: textListSchema.optional(),
 });
 export type CreateCourseValues = z.infer<typeof createCourseSchema>;
 

@@ -11,6 +11,7 @@ import { updateCourseSchema } from "../schemas/course.schema";
 import { CourseGeneralFields } from "./CourseGeneralFields";
 import { CourseInstructorsField } from "./CourseInstructorsField";
 import { CoursePricingFields } from "./CoursePricingFields";
+import { CourseTextListField } from "./CourseTextListField";
 
 import { Button } from "@/components/ui/button";
 import { StickyFormBar } from "@/components/ui/form-bar";
@@ -49,11 +50,15 @@ export function EditCourseForm({ course }: { course: CourseDetail }) {
       estimatedDurationMinutes: course.estimatedDurationMinutes ?? undefined,
       coverImageUrl: course.coverImageUrl ?? "",
       instructorIds: course.instructorIds,
+      learningObjectives: course.learningObjectives,
+      requirements: course.requirements,
     },
   });
 
   const progressionMode = watch("progressionMode");
   const instructorIds = watch("instructorIds");
+  const learningObjectives = watch("learningObjectives") ?? [];
+  const requirements = watch("requirements") ?? [];
   const level = watch("level") ?? "";
   const coverImageUrl = watch("coverImageUrl") ?? "";
   const coverPrompt = {
@@ -92,6 +97,30 @@ export function EditCourseForm({ course }: { course: CourseDetail }) {
         onChange={(ids) =>
           setValue("instructorIds", ids, { shouldValidate: true, shouldDirty: true })
         }
+      />
+
+      <CourseTextListField
+        title="Ce que vous allez apprendre"
+        hint="Les compétences visées, affichées sur la fiche publique (12 lignes maximum)."
+        itemLabel="Objectif"
+        placeholder="Ex. : Établir un bilan comptable"
+        value={learningObjectives}
+        onChange={(items) =>
+          setValue("learningObjectives", items, { shouldValidate: true, shouldDirty: true })
+        }
+        error={errors.learningObjectives?.message ?? errors.learningObjectives?.find?.(Boolean)?.message}
+      />
+
+      <CourseTextListField
+        title="Prérequis"
+        hint="Ce que l'apprenant doit savoir ou posséder avant de commencer (12 lignes maximum)."
+        itemLabel="Prérequis"
+        placeholder="Ex. : Notions de base en gestion"
+        value={requirements}
+        onChange={(items) =>
+          setValue("requirements", items, { shouldValidate: true, shouldDirty: true })
+        }
+        error={errors.requirements?.message ?? errors.requirements?.find?.(Boolean)?.message}
       />
 
       <StickyFormBar>

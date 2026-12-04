@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, GraduationCap, Pencil, Plus, Users } from "lucide-react";
+import { BookOpen, GraduationCap, MessageSquare, Pencil, Plus, Users } from "lucide-react";
 import Link from "next/link";
 
 import { CourseStatusBadge } from "./CourseStatusBadge";
@@ -36,6 +36,11 @@ function CourseRowActions({ course }: { course: CourseListItem }) {
       <DropdownMenuItem asChild>
         <Link href={`/courses/${course.id}/learners`}>
           <Users /> Apprenants
+        </Link>
+      </DropdownMenuItem>
+      <DropdownMenuItem asChild>
+        <Link href={`/courses/${course.id}/reviews`}>
+          <MessageSquare /> Avis
         </Link>
       </DropdownMenuItem>
     </RowActions>
