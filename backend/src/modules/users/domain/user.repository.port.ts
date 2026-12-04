@@ -21,6 +21,9 @@ export interface UpdateUserProfileData {
   lastName?: string;
   phone?: string;
   locale?: string;
+  /** `null` efface la valeur ; `undefined` la conserve. */
+  bio?: string | null;
+  avatarUrl?: string | null;
 }
 
 /** Port (abstraction) que l'infrastructure (Prisma) doit implémenter. */

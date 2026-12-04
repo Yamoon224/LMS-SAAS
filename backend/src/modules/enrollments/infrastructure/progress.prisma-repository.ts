@@ -4,7 +4,7 @@ import { PrismaService } from "@shared/prisma/prisma.service";
 
 import { ProgressState } from "../domain/progress-state";
 import { Progress } from "../domain/progress.entity";
-import type { ProgressRepositoryPort } from "../domain/progress.repository.port";
+import type { ProgressActivity, ProgressRepositoryPort } from "../domain/progress.repository.port";
 
 @Injectable()
 export class ProgressPrismaRepository implements ProgressRepositoryPort {
@@ -20,6 +20,19 @@ export class ProgressPrismaRepository implements ProgressRepositoryPort {
   async listByEnrollment(enrollmentId: string): Promise<Progress[]> {
     const records = await this.prisma.progress.findMany({ where: { enrollmentId } });
     return records.map((record) => this.toDomain(record));
+  }
+
+  async listActivityByEnrollments(enrollmentIds: string[]): Promise<ProgressActivity[]> {
+    if (enrollmentIds.length === 0) return [];
+    const records = await this.prisma.progress.findMany({
+      where: { enrollmentId: { in: enrollmentIds } },
+      orderBy: { updatedAt: "desc" },
+    });
+    return records.map((record) => ({
+      enrollmentId: record.enrollmentId,
+      progress: this.toDomain(record),
+      updatedAt: record.updatedAt,
+    }));
   }
 
   async create(enrollmentId: string, lessonId: string): Promise<Progress> {

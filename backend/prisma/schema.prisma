@@ -43,6 +43,10 @@ model User {
   firstName      String     @map("first_name")
   lastName       String     @map("last_name")
   phone          String?
+  /// Présentation publique (fiche formateur), 1000 caractères max côté API. Optionnel : ajout sans perte.
+  bio            String?    @db.Text
+  /// Photo de profil : URL absolue https.
+  avatarUrl      String?    @map("avatar_url")
   locale         String     @default("fr")
   status         UserStatus @default(INVITED)
   twoFactorSecret String?   @map("two_factor_secret")
@@ -70,6 +74,8 @@ model User {
   @@unique([tenantId, email])
   @@index([email])
   @@map("users")
+  courseReviews CourseReview[]
+  wishlistItems WishlistItem[]
 }
 
 model RefreshToken {
@@ -650,6 +656,9 @@ model Course {
   accessDurationDays Int?         @map("access_duration_days") // null = illimité
   category        String?
   level           String?
+  /// « Ce que vous allez apprendre » et « Prérequis » (fiche publique de la formation).
+  learningObjectives String[]     @default([]) @map("learning_objectives")
+  requirements       String[]     @default([])
   estimatedDurationMinutes Int?   @map("estimated_duration_minutes")
   coverImageUrl   String?         @map("cover_image_url")
   createdAt       DateTime        @default(now()) @map("created_at")
@@ -667,6 +676,8 @@ model Course {
   translationJobs  TranslationJob[]
   commissionRules  CommissionRule[]
   instructors      CourseInstructor[]
+  reviews          CourseReview[]
+  wishlistItems    WishlistItem[]
 
   @@index([tenantId, status])
   @@map("courses")
@@ -1611,4 +1622,36 @@ model AiGenerationJob {
   @@index([tenantId, courseId, createdAt])
   @@index([status])
   @@map("ai_generation_jobs")
+}
+
+/// Avis d'un apprenant sur une formation (note 1 à 5 + commentaire) : un seul avis par apprenant et par formation.
+model CourseReview {
+  id        String   @id @default(uuid())
+  tenantId  String   @map("tenant_id")
+  courseId  String   @map("course_id")
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String?  @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([courseId, userId])
+  @@index([tenantId, courseId, createdAt])
+  @@map("course_reviews")
+}
+
+/// Liste de souhaits d'un apprenant.
+model WishlistItem {
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId  String   @map("course_id")
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  tenantId  String   @map("tenant_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([userId, courseId])
+  @@index([tenantId, userId, createdAt])
+  @@map("wishlist_items")
 }

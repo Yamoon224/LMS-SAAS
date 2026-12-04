@@ -31,7 +31,7 @@ export class PublicCatalogueController {
   @Public()
   @ApiOperation({
     summary:
-      "Catalogue des formations publiées (PUB-02) : filtres category, language, level, price (free|paid), minPrice, maxPrice, q ; tri sort ; pagination page/pageSize",
+      "Catalogue des formations publiées (PUB-02) : filtres category, language et level (multi-valeurs : virgules ou paramètre répété), price (free|paid), minPrice, maxPrice, q ; tri sort (recent, price_asc, price_desc, title, duration_asc, duration_desc, popular, rating) ; pagination page/pageSize",
   })
   async catalogue(@CurrentTenant() tenantId: string, @Query() rawQuery: Record<string, unknown>) {
     const query = parseCatalogueQuery(rawQuery);

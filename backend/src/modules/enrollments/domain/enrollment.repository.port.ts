@@ -21,6 +21,11 @@ export interface EnrollmentRepositoryPort {
   create(data: CreateEnrollmentData): Promise<Enrollment>;
   save(enrollment: Enrollment): Promise<void>;
   countActiveByCourse(courseId: string): Promise<number>;
+  /**
+   * Catalogue public : nombre d'inscrits (accès actif ou terminé) par formation, en UNE requête groupée.
+   * Les formations sans inscrit sont absentes de la Map.
+   */
+  countStudentsByCourses(courseIds: string[]): Promise<Map<string, number>>;
   /** BE-12: inscriptions actives dont la date d'expiration est dépassée (cron). */
   listExpiredButStillActive(now: Date): Promise<Enrollment[]>;
   /**

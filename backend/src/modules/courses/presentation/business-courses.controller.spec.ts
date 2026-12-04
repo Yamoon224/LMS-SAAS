@@ -63,12 +63,12 @@ describe("BusinessCoursesController", () => {
       id: "c1", tenantId: "t1", title: "A", subtitle: "s", description: "d", type: "SELF_PACED", status: "DRAFT",
       progressionMode: "FREE", sourceLocale: "fr", price: 5, compareAtPrice: 9, currency: "XOF", accessDurationDays: 30,
       category: "cat", level: "BEGINNER", estimatedDurationMinutes: 60, coverImageUrl: null, instructorIds: ["u1"],
-      publishedAt: null, certificateTemplateId: null, props: { hidden: 1 },
+      publishedAt: null, certificateTemplateId: null, learningObjectives: ["o"], requirements: ["r"], props: { hidden: 1 },
     };
     get.executeInTenant.mockResolvedValue(course);
     const result = await controller.findOne("t1", "c1");
     expect(get.executeInTenant).toHaveBeenCalledWith("c1", "t1");
-    expect(result).toMatchObject({ id: "c1", tenantId: "t1", instructorIds: ["u1"], currency: "XOF", price: 5 });
+    expect(result).toMatchObject({ id: "c1", tenantId: "t1", instructorIds: ["u1"], currency: "XOF", price: 5, learningObjectives: ["o"], requirements: ["r"] });
     expect(result).not.toHaveProperty("props");
   });
 

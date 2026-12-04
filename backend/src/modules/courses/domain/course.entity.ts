@@ -25,6 +25,10 @@ export interface CourseProps {
   publishedAt: Date | null;
   /** ENT-38: modèle de certificat choisi pour cette formation ; null = modèle par défaut du tenant. */
   certificateTemplateId: string | null;
+  /** Objectifs pédagogiques (« Ce que vous allez apprendre »). */
+  learningObjectives?: string[];
+  /** Prérequis. */
+  requirements?: string[];
 }
 
 /**
@@ -117,6 +121,14 @@ export class Course {
 
   get certificateTemplateId(): string | null {
     return this.props.certificateTemplateId;
+  }
+
+  get learningObjectives(): readonly string[] {
+    return this.props.learningObjectives ?? [];
+  }
+
+  get requirements(): readonly string[] {
+    return this.props.requirements ?? [];
   }
 
   isPurchasable(): boolean {

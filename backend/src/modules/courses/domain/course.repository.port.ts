@@ -19,6 +19,8 @@ export interface CreateCourseData {
   estimatedDurationMinutes?: number;
   coverImageUrl?: string;
   instructorIds: string[];
+  learningObjectives?: string[];
+  requirements?: string[];
 }
 
 export interface UpdateCourseData {
@@ -34,6 +36,8 @@ export interface UpdateCourseData {
   estimatedDurationMinutes?: number;
   coverImageUrl?: string;
   instructorIds?: string[];
+  learningObjectives?: string[];
+  requirements?: string[];
 }
 
 export interface CourseFilters {

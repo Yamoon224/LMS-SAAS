@@ -21,6 +21,7 @@ import { ExpireOverdueEnrollmentsUseCase } from "./application/expire-overdue-en
 import { GetAccessibleModulesUseCase } from "./application/get-accessible-modules.use-case";
 import { GetEnrollmentProgressUseCase } from "./application/get-enrollment-progress.use-case";
 import { GetEnrollmentUseCase } from "./application/get-enrollment.use-case";
+import { GetLearnerEnrollmentsProgressUseCase } from "./application/get-learner-enrollments-progress.use-case";
 import { GetLearnerAssessmentOverviewUseCase } from "./application/get-learner-assessment-overview.use-case";
 import { GetLearnerDashboardUseCase } from "./application/get-learner-dashboard.use-case";
 import { GetLearnerCourseContentUseCase } from "./application/get-learner-course-content.use-case";
@@ -79,6 +80,7 @@ import { PublicLearnerDashboardController } from "./presentation/public-learner-
     GetAccessibleModulesUseCase,
     GetLearnerCourseContentUseCase,
     GetLearnerDashboardUseCase,
+    GetLearnerEnrollmentsProgressUseCase,
     GetLearnerLessonUseCase,
     GetLearnerAssessmentOverviewUseCase,
     InitiateEnrollmentPaymentUseCase,

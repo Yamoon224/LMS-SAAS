@@ -1,29 +1,17 @@
 import { CoursesFacade } from "@modules/courses/courses.facade";
+import { EnrollmentsFacade } from "@modules/enrollments/enrollments.facade";
 import { LanguagesFacade } from "@modules/languages/languages.facade";
+import { ReviewsFacade } from "@modules/reviews/reviews.facade";
+import { UsersFacade } from "@modules/users/users.facade";
 import { Injectable } from "@nestjs/common";
 
-import { buildFacets, entryLanguages, filterCatalogue, paginate, sortCatalogue } from "../domain/catalogue-query";
-import type { CatalogueEntry, CatalogueFacets, CatalogueQuery, Page } from "../domain/catalogue-query";
+import { buildFacets, filterCatalogue, paginate, sortCatalogue } from "../domain/catalogue-query";
+import type { CatalogueFacets, CatalogueQuery, Page } from "../domain/catalogue-query";
 
-/** Carte de formation du catalogue : liste blanche des champs publics (jamais de donnée interne). */
-export interface PublicCourseCard {
-  id: string;
-  title: string;
-  subtitle: string | null;
-  price: number;
-  compareAtPrice: number | null;
-  currency: string;
-  type: string;
-  category: string | null;
-  level: string | null;
-  estimatedDurationMinutes: number | null;
-  coverImageUrl: string | null;
-  /** Langue d'origine de la formation. */
-  language: string;
-  /** Langues lisibles : origine + traductions publiées et encore activées sur la plateforme. */
-  languages: string[];
-  publishedAt: Date | null;
-}
+import { toPublicCard } from "./public-course-card";
+import type { PublicCourseCard } from "./public-course-card";
+
+export type { PublicCourseCard, PublicCourseInstructor } from "./public-course-card";
 
 export interface PublicCatalogueResult extends Page<PublicCourseCard> {
   facets: CatalogueFacets;
@@ -35,15 +23,28 @@ export class ListPublicCatalogueUseCase {
   constructor(
     private readonly coursesFacade: CoursesFacade,
     private readonly languagesFacade: LanguagesFacade,
+    private readonly enrollmentsFacade: EnrollmentsFacade,
+    private readonly reviewsFacade: ReviewsFacade,
+    private readonly usersFacade: UsersFacade,
   ) {}
 
-  async execute(tenantId: string, query: CatalogueQuery): Promise<PublicCatalogueResult> {
+  async execute(tenantId: string, query: CatalogueQuery, now: Date = new Date()): Promise<PublicCatalogueResult> {
     const courses = await this.coursesFacade.listPublished(tenantId);
     const publishedLocales = await this.coursesFacade.listPublishedLocalesByCourses(courses.map((course) => course.id));
     // Une traduction n'est lisible que si sa langue est toujours activée sur la plateforme (même règle que PUB-17).
     const enabled = new Set(await this.languagesFacade.filterEnabled([...new Set([...publishedLocales.values()].flat())]));
 
+    // Agrégats groupés (une requête chacun, jamais par formation) : inscrits et notes de tout le catalogue.
+    const courseIds = courses.map((course) => course.id);
+    const [studentCounts, summaries] = await Promise.all([
+      this.enrollmentsFacade.countStudentsByCourses(courseIds),
+      this.reviewsFacade.getSummaries(courseIds),
+    ]);
+
     const entries = courses.map((course) => ({
+      studentCount: studentCounts.get(course.id) ?? 0,
+      ratingAverage: summaries.get(course.id)?.average ?? null,
+      ratingCount: summaries.get(course.id)?.count ?? 0,
       course,
       id: course.id,
       title: course.title,
@@ -61,46 +62,16 @@ export class ListPublicCatalogueUseCase {
     const filtered = sortCatalogue(filterCatalogue(entries, query), query.sort);
     const page = paginate(filtered, query.page, query.pageSize);
 
+    // Formateurs : une seule lecture pour les seules cartes de la page.
+    const instructorIds = [...new Set(page.items.flatMap((entry) => entry.course.instructorIds))];
+    const users = instructorIds.length > 0 ? await this.usersFacade.findManyByIds(instructorIds) : [];
+    const nameById = new Map(users.filter((user) => user.tenantId === tenantId).map((user) => [user.id, user.fullName]));
+    const countsWithZero = new Map(courseIds.map((id) => [id, studentCounts.get(id) ?? 0]));
+
     return {
       ...page,
-      items: page.items.map((entry) => toCard(entry)),
+      items: page.items.map((entry) => toPublicCard(entry.course, { nameById, studentCounts: countsWithZero, locales: entry.locales, studentCount: entry.studentCount, ratingAverage: entry.ratingAverage, ratingCount: entry.ratingCount, now })),
       facets: buildFacets(entries),
     };
   }
-}
-
-function toCard(entry: CatalogueEntry & { course: PublicCourseSource }): PublicCourseCard {
-  const { course } = entry;
-  return {
-    id: course.id,
-    title: course.title,
-    subtitle: course.subtitle,
-    price: course.price,
-    compareAtPrice: course.compareAtPrice,
-    currency: course.currency,
-    type: course.type,
-    category: course.category,
-    level: course.level,
-    estimatedDurationMinutes: course.estimatedDurationMinutes,
-    coverImageUrl: course.coverImageUrl,
-    language: course.sourceLocale,
-    languages: entryLanguages(entry),
-    publishedAt: course.publishedAt,
-  };
-}
-
-interface PublicCourseSource {
-  id: string;
-  title: string;
-  subtitle: string | null;
-  price: number;
-  compareAtPrice: number | null;
-  currency: string;
-  type: string;
-  category: string | null;
-  level: string | null;
-  estimatedDurationMinutes: number | null;
-  coverImageUrl: string | null;
-  sourceLocale: string;
-  publishedAt: Date | null;
 }

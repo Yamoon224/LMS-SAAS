@@ -1,7 +1,9 @@
 import type { CourseContentFacade } from "@modules/course-content/course-content.facade";
 import type { CoursesFacade } from "@modules/courses/courses.facade";
+import type { EnrollmentsFacade } from "@modules/enrollments/enrollments.facade";
 import type { LanguagesFacade } from "@modules/languages/languages.facade";
 import type { LiveSessionsFacade } from "@modules/live-sessions/live-sessions.facade";
+import type { ReviewsFacade } from "@modules/reviews/reviews.facade";
 import type { UsersFacade } from "@modules/users/users.facade";
 import { NotFoundDomainError } from "@shared/errors";
 
@@ -40,8 +42,64 @@ describe("ListPublicCatalogueUseCase", () => {
     } as unknown as CoursesFacade;
     // « de » n'est plus activée : sa traduction n'est pas lisible.
     const languagesFacade = { filterEnabled: jest.fn().mockResolvedValue(["en"]) } as unknown as LanguagesFacade;
-    return { coursesFacade, useCase: new ListPublicCatalogueUseCase(coursesFacade, languagesFacade) };
+    const enrollmentsFacade = {
+      countStudentsByCourses: jest.fn().mockResolvedValue(new Map([["a", 7]])),
+    } as unknown as EnrollmentsFacade;
+    const reviewsFacade = {
+      getSummaries: jest.fn().mockResolvedValue(new Map([["a", { average: 4.5, count: 2 }]])),
+    } as unknown as ReviewsFacade;
+    const usersFacade = {
+      findManyByIds: jest.fn().mockResolvedValue([
+        { id: "u1", tenantId: "t1", fullName: "Awa Koné", email: "awa@x.tld", bio: "Formatrice.", avatarUrl: null },
+        { id: "u2", tenantId: "autre", fullName: "Intrus", email: "i@x.tld" },
+      ]),
+    } as unknown as UsersFacade;
+    return {
+      coursesFacade,
+      enrollmentsFacade,
+      reviewsFacade,
+      usersFacade,
+      useCase: new ListPublicCatalogueUseCase(coursesFacade, languagesFacade, enrollmentsFacade, reviewsFacade, usersFacade),
+    };
   }
+
+  it("enrichit les cartes : formateurs (nom seul, même tenant), inscrits, note, badges ; agrégats groupés", async () => {
+    const { enrollmentsFacade, reviewsFacade, usersFacade, useCase } = build();
+    const now = new Date("2026-01-10");
+    const result = await useCase.execute("t1", parseCatalogueQuery({ sort: "title" }), now);
+    const [a, b] = result.items;
+    expect(a).toMatchObject({
+      id: "a",
+      instructors: [{ id: "u1", name: "Awa Koné" }],
+      studentCount: 7,
+      ratingAverage: 4.5,
+      ratingCount: 2,
+      badges: ["BESTSELLER", "NEW"],
+    });
+    expect(b).toMatchObject({ id: "b", studentCount: 0, ratingAverage: null, ratingCount: 0, badges: ["NEW"] });
+    expect(JSON.stringify(result)).not.toContain("awa@x.tld");
+    expect(JSON.stringify(result)).not.toContain("Intrus");
+    expect(enrollmentsFacade.countStudentsByCourses).toHaveBeenCalledTimes(1);
+    expect(enrollmentsFacade.countStudentsByCourses).toHaveBeenCalledWith(["a", "b"]);
+    expect(reviewsFacade.getSummaries).toHaveBeenCalledTimes(1);
+    expect(usersFacade.findManyByIds).toHaveBeenCalledTimes(1);
+  });
+
+  it("tri popular et rating, filtres multi-valeurs", async () => {
+    const { useCase } = build();
+    const popular = await useCase.execute("t1", parseCatalogueQuery({ sort: "popular" }));
+    expect(popular.items.map((i) => i.id)).toEqual(["a", "b"]);
+    const rating = await useCase.execute("t1", parseCatalogueQuery({ sort: "rating", level: "beginner,advanced", language: ["fr", "en"] }));
+    expect(rating.items.map((i) => i.id)).toEqual(["a", "b"]);
+    expect(rating.facets.prices).toEqual([{ value: "free", count: 1 }, { value: "paid", count: 1 }]);
+  });
+
+  it("ne lit pas les formateurs si la page est vide", async () => {
+    const { usersFacade, useCase } = build();
+    const result = await useCase.execute("t1", parseCatalogueQuery({ q: "introuvable" }));
+    expect(result.items).toEqual([]);
+    expect(usersFacade.findManyByIds).not.toHaveBeenCalled();
+  });
 
   it("liste les formations publiées du tenant avec facettes et langues lisibles seulement", async () => {
     const { coursesFacade, useCase } = build();
@@ -61,6 +119,7 @@ describe("ListPublicCatalogueUseCase", () => {
       [
         "category", "compareAtPrice", "coverImageUrl", "currency", "estimatedDurationMinutes", "id", "language",
         "languages", "level", "price", "publishedAt", "subtitle", "title", "type",
+        "instructors", "studentCount", "ratingAverage", "ratingCount", "badges",
       ].sort(),
     );
   });
@@ -97,14 +156,20 @@ function buildGet(options: { notFound?: boolean } = {}) {
   } as unknown as LiveSessionsFacade;
   const usersFacade = {
     findManyByIds: jest.fn().mockResolvedValue([
-      { id: "u1", tenantId: "t1", fullName: "Awa Koné", email: "awa@x.tld" },
+      { id: "u1", tenantId: "t1", fullName: "Awa Koné", email: "awa@x.tld", bio: "Formatrice.", avatarUrl: null },
       { id: "u2", tenantId: "autre-tenant", fullName: "Intrus", email: "i@x.tld" },
     ]),
   } as unknown as UsersFacade;
   const languagesFacade = { filterEnabled: jest.fn().mockResolvedValue(["en"]) } as unknown as LanguagesFacade;
+  const enrollmentsFacade = { countStudentsByCourses: jest.fn().mockResolvedValue(new Map([["a", 12]])) } as unknown as EnrollmentsFacade;
+  const reviewsFacade = {
+    getSummaries: jest.fn().mockResolvedValue(new Map([["a", { average: 4.2, count: 5 }]])),
+  } as unknown as ReviewsFacade;
   return {
     coursesFacade,
-    useCase: new GetPublicCourseUseCase(coursesFacade, courseContentFacade, liveSessionsFacade, usersFacade, languagesFacade),
+    useCase: new GetPublicCourseUseCase(
+      coursesFacade, courseContentFacade, liveSessionsFacade, usersFacade, languagesFacade, enrollmentsFacade, reviewsFacade,
+    ),
   };
 }
 
@@ -120,7 +185,10 @@ describe("GetPublicCourseUseCase", () => {
     expect(result.lessonsCount).toBe(4);
     expect(result.languages).toEqual(["fr", "en"]);
     expect(result.certifying).toBe(true);
-    expect(result.instructors).toEqual([{ name: "Awa Koné" }]);
+    expect(result.learningObjectives).toEqual([]);
+    expect(result.requirements).toEqual([]);
+    expect(result.instructors).toEqual([{ id: "u1", name: "Awa Koné", bio: "Formatrice.", avatarUrl: null }]);
+    expect(result).toMatchObject({ studentCount: 12, ratingAverage: 4.2, ratingCount: 5 });
     expect(result.upcomingSessions).toEqual([
       { title: "Live 1", startAt: new Date("2026-12-01T10:00:00Z"), durationMinutes: 60 },
     ]);
@@ -129,7 +197,7 @@ describe("GetPublicCourseUseCase", () => {
   it("ne fuit aucun contenu payant, aucune URL de média ni aucun lien de session", async () => {
     const { useCase } = buildGet();
     const json = JSON.stringify(await useCase.execute("a", "t1"));
-    for (const secret of ["PAYANT", "contentHtml", "storageUrl", "s3://", "meet/secret", "replay/secret", "awa@x.tld", "u1", "Intrus"]) {
+    for (const secret of ["PAYANT", "contentHtml", "storageUrl", "s3://", "meet/secret", "replay/secret", "awa@x.tld", "Intrus"]) {
       expect(json).not.toContain(secret);
     }
   });

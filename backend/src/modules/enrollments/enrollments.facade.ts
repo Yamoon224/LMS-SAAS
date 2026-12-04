@@ -44,6 +44,11 @@ export class EnrollmentsFacade {
     return this.getEnrollmentUseCase.hasContentAccess(userId, courseId);
   }
 
+  /** Catalogue public : inscrits (accès actif ou terminé) par formation, requête groupée ; absentes = 0. */
+  async countStudentsByCourses(courseIds: string[]): Promise<Map<string, number>> {
+    return this.listEnrollmentsUseCase.countStudentsByCourses(courseIds);
+  }
+
   async listForCourse(courseId: string): Promise<Enrollment[]> {
     return this.listEnrollmentsUseCase.listForCourse(courseId);
   }

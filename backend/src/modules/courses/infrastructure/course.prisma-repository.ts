@@ -70,6 +70,8 @@ export class CoursePrismaRepository implements CourseRepositoryPort {
         level: data.level,
         estimatedDurationMinutes: data.estimatedDurationMinutes,
         coverImageUrl: data.coverImageUrl,
+        learningObjectives: data.learningObjectives ?? [],
+        requirements: data.requirements ?? [],
         status: "DRAFT",
         instructors: { create: data.instructorIds.map((userId) => ({ userId })) },
       },
@@ -94,6 +96,8 @@ export class CoursePrismaRepository implements CourseRepositoryPort {
           level: data.level,
           estimatedDurationMinutes: data.estimatedDurationMinutes,
           coverImageUrl: data.coverImageUrl,
+          learningObjectives: data.learningObjectives,
+          requirements: data.requirements,
         },
       });
 
@@ -143,6 +147,8 @@ export class CoursePrismaRepository implements CourseRepositoryPort {
       instructorIds: record.instructors.map((instructor) => instructor.userId),
       publishedAt: record.publishedAt,
       certificateTemplateId: record.certificateTemplateId,
+      learningObjectives: record.learningObjectives,
+      requirements: record.requirements,
     });
   }
 }

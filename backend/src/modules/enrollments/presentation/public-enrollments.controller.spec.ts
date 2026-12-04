@@ -20,6 +20,7 @@ describe("PublicEnrollmentsController", () => {
   const assessment = { forModuleQuiz: jest.fn(), forExam: jest.fn() };
   const pay = { execute: jest.fn() };
   const locales = { execute: jest.fn() };
+  const progressOf = { execute: jest.fn() };
   const user = { userId: "u1" } as never;
 
   const controller = new PublicEnrollmentsController(
@@ -35,6 +36,7 @@ describe("PublicEnrollmentsController", () => {
     assessment as never,
     pay as never,
     locales as never,
+    progressOf as never,
   );
 
   beforeEach(() => jest.resetAllMocks());
@@ -73,7 +75,15 @@ describe("PublicEnrollmentsController", () => {
       { id: "e2", courseId: "c2", status: "ACTIVE", pricePaid: 2, currency: "XOF", expiresAt: null, completedAt: null },
     ]);
     courses.findManyInTenant.mockResolvedValue([{ id: "c1", title: "Titre", coverImageUrl: "http://img" }]);
+    progressOf.execute.mockResolvedValue(
+      new Map([
+        ["e1", { progressPercent: 50, completedLessons: 1, totalLessons: 2, lastLessonId: "l1", lastAccessedAt: new Date("2026-02-01") }],
+      ]),
+    );
     const res = await controller.myEnrollments(user, "t1");
+    expect(progressOf.execute).toHaveBeenCalledTimes(1);
+    expect(res[0]).toMatchObject({ progressPercent: 50, completedLessons: 1, totalLessons: 2, lastLessonId: "l1" });
+    expect(res[1]).not.toHaveProperty("progressPercent");
     expect(list.listForUser).toHaveBeenCalledWith("u1");
     expect(courses.findManyInTenant).toHaveBeenCalledWith(["c1", "c2"], "t1");
     expect(res[0]).toMatchObject({ id: "e1", courseTitle: "Titre", courseCoverImageUrl: "http://img" });

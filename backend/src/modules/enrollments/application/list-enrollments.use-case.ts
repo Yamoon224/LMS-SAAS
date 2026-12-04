@@ -16,6 +16,11 @@ export class ListEnrollmentsUseCase {
     return this.enrollmentRepository.listByUser(userId);
   }
 
+  /** Inscrits (accès actif ou terminé) par formation, en une requête groupée. */
+  async countStudentsByCourses(courseIds: string[]): Promise<Map<string, number>> {
+    return this.enrollmentRepository.countStudentsByCourses(courseIds);
+  }
+
   async listForCourse(courseId: string, status?: EnrollmentStatus): Promise<Enrollment[]> {
     return this.enrollmentRepository.listByCourse(courseId, status);
   }

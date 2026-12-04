@@ -11,6 +11,7 @@ import { EnrollInCourseUseCase } from "../application/enroll-in-course.use-case"
 import { GetAccessibleModulesUseCase } from "../application/get-accessible-modules.use-case";
 import { GetEnrollmentUseCase } from "../application/get-enrollment.use-case";
 import { GetLearnerAssessmentOverviewUseCase } from "../application/get-learner-assessment-overview.use-case";
+import { GetLearnerEnrollmentsProgressUseCase } from "../application/get-learner-enrollments-progress.use-case";
 import { GetLearnerCourseContentUseCase } from "../application/get-learner-course-content.use-case";
 import { GetLearnerLessonUseCase } from "../application/get-learner-lesson.use-case";
 import { InitiateEnrollmentPaymentUseCase } from "../application/initiate-enrollment-payment.use-case";
@@ -40,6 +41,7 @@ export class PublicEnrollmentsController {
     private readonly getLearnerAssessmentOverviewUseCase: GetLearnerAssessmentOverviewUseCase,
     private readonly initiateEnrollmentPaymentUseCase: InitiateEnrollmentPaymentUseCase,
     private readonly listLearnerCourseLocalesUseCase: ListLearnerCourseLocalesUseCase,
+    private readonly getLearnerEnrollmentsProgressUseCase: GetLearnerEnrollmentsProgressUseCase,
   ) {}
 
   @Post()
@@ -56,7 +58,7 @@ export class PublicEnrollmentsController {
 
   @Get("my")
   @RequirePermissions("learner.view-own-enrollments")
-  @ApiOperation({ summary: "Tableau de bord: mes formations (PUB-05)" })
+  @ApiOperation({ summary: "Tableau de bord: mes formations avec progression, leçons et dernière leçon consultée (PUB-05)" })
   async myEnrollments(@CurrentUser() user: AuthenticatedUser, @CurrentTenant() tenantId: string) {
     const enrollments = await this.listEnrollmentsUseCase.listForUser(user.userId);
     // Une seule requête pour les formations (titre, couverture): pas de N appels côté client.
@@ -65,7 +67,10 @@ export class PublicEnrollmentsController {
       tenantId,
     );
     const courseById = new Map(courses.map((course) => [course.id, course]));
+    // Progression de toutes les inscriptions en lecture groupée (pas de N+1 côté client ni côté serveur).
+    const progressByEnrollment = await this.getLearnerEnrollmentsProgressUseCase.execute(enrollments);
     return enrollments.map((e) => ({
+      ...progressByEnrollment.get(e.id),
       id: e.id,
       courseId: e.courseId,
       status: e.status,

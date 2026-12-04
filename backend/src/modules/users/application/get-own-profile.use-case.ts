@@ -10,6 +10,8 @@ export interface OwnProfile {
   firstName: string;
   lastName: string;
   phone: string | null;
+  bio: string | null;
+  avatarUrl: string | null;
   locale: string;
 }
 
@@ -27,6 +29,8 @@ export class GetOwnProfileUseCase {
       firstName: user.firstName,
       lastName: user.lastName,
       phone: user.phone,
+      bio: user.bio,
+      avatarUrl: user.avatarUrl,
       locale: user.locale,
     };
   }

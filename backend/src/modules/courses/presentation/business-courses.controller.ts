@@ -36,6 +36,8 @@ function toCourseResponse(course: Course) {
     instructorIds: course.instructorIds,
     publishedAt: course.publishedAt,
     certificateTemplateId: course.certificateTemplateId,
+    learningObjectives: course.learningObjectives,
+    requirements: course.requirements,
   };
 }
 

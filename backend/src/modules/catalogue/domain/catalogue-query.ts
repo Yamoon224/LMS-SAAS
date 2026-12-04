@@ -10,7 +10,7 @@ export class InvalidCatalogueQueryError extends DomainError {
   readonly code = "CATALOGUE_PARAMETRE_INVALIDE";
 }
 
-export const CATALOGUE_SORTS = ["recent", "price_asc", "price_desc", "title", "duration_asc", "duration_desc"] as const;
+export const CATALOGUE_SORTS = ["recent", "price_asc", "price_desc", "title", "duration_asc", "duration_desc", "popular", "rating"] as const;
 export type CatalogueSort = (typeof CATALOGUE_SORTS)[number];
 
 export const PRICE_FILTERS = ["free", "paid"] as const;
@@ -24,8 +24,10 @@ const MAX_PRICE = 2_000_000_000;
 
 export interface CatalogueQuery {
   category?: string;
-  language?: string;
-  level?: string;
+  /** Filtre multi-valeurs (OU) : une formation est retenue si elle propose AU MOINS une de ces langues. */
+  language?: string[];
+  /** Filtre multi-valeurs (OU). */
+  level?: string[];
   price?: PriceFilter;
   minPrice?: number;
   maxPrice?: number;
@@ -52,6 +54,11 @@ export interface CatalogueEntry {
   sourceLocale: string;
   /** Langues des traductions PUBLIÉES (hors langue d'origine). */
   locales: readonly string[];
+  /** Inscrits (accès actif ou terminé) ; absent = 0. */
+  studentCount?: number;
+  /** Note moyenne ; absent/null = aucun avis. */
+  ratingAverage?: number | null;
+  ratingCount?: number;
 }
 
 function single(raw: RawCatalogueQuery, name: string): string | undefined {
@@ -94,20 +101,45 @@ function oneOf<T extends string>(raw: RawCatalogueQuery, name: string, allowed: 
   return value as T;
 }
 
-function parseLanguage(raw: RawCatalogueQuery): string | undefined {
-  const language = boundedText(raw, "language");
-  if (language !== undefined && !/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$/.test(language)) {
-    throw new InvalidCatalogueQueryError("Paramètre « language » : code de langue attendu (ex. fr, en, pt-BR).");
+const MAX_MULTI_VALUES = 20;
+
+/**
+ * Paramètre multi-valeurs : liste séparée par des virgules (`a,b`) ou paramètre répété (`?x=a&x=b`) ;
+ * une valeur unique reste acceptée (rétro-compatible). Dédoublonné, plafonné à MAX_MULTI_VALUES.
+ */
+function multi(raw: RawCatalogueQuery, name: string, pattern: RegExp, message: string, normalize: (v: string) => string): string[] | undefined {
+  const value = raw[name];
+  const parts = Array.isArray(value) ? value : [value];
+  const values: string[] = [];
+  for (const part of parts) {
+    if (part === undefined || part === "") continue;
+    if (typeof part !== "string") throw new InvalidCatalogueQueryError(`Paramètre « ${name} » invalide.`);
+    for (const item of part.split(",")) {
+      const trimmed = item.trim();
+      if (!trimmed) continue;
+      if (trimmed.length > MAX_TEXT_LENGTH || !pattern.test(trimmed)) throw new InvalidCatalogueQueryError(message);
+      values.push(normalize(trimmed));
+    }
   }
-  return language?.toLowerCase();
+  const unique = [...new Set(values)];
+  if (unique.length > MAX_MULTI_VALUES) {
+    throw new InvalidCatalogueQueryError(`Paramètre « ${name} » : ${MAX_MULTI_VALUES} valeurs au plus.`);
+  }
+  return unique.length > 0 ? unique : undefined;
 }
 
-function parseLevel(raw: RawCatalogueQuery): string | undefined {
-  const level = boundedText(raw, "level");
-  if (level !== undefined && !/^[A-Za-z0-9_-]{1,40}$/.test(level)) {
-    throw new InvalidCatalogueQueryError("Paramètre « level » invalide.");
-  }
-  return level?.toUpperCase();
+function parseLanguage(raw: RawCatalogueQuery): string[] | undefined {
+  return multi(
+    raw,
+    "language",
+    /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$/,
+    "Paramètre « language » : code(s) de langue attendu(s) (ex. fr, en, pt-BR).",
+    (v) => v.toLowerCase(),
+  );
+}
+
+function parseLevel(raw: RawCatalogueQuery): string[] | undefined {
+  return multi(raw, "level", /^[A-Za-z0-9_-]{1,40}$/, "Paramètre « level » invalide.", (v) => v.toUpperCase());
 }
 
 function parsePriceRange(raw: RawCatalogueQuery): { minPrice?: number; maxPrice?: number } {
@@ -157,8 +189,8 @@ export function entryLanguages(entry: Pick<CatalogueEntry, "sourceLocale" | "loc
 
 function matchesAttributes(entry: CatalogueEntry, query: CatalogueQuery): boolean {
   if (query.category && entry.category?.toLowerCase() !== query.category.toLowerCase()) return false;
-  if (query.level && entry.level?.toUpperCase() !== query.level) return false;
-  return !query.language || entryLanguages(entry).includes(query.language);
+  if (query.level && !query.level.includes(entry.level?.toUpperCase() ?? "")) return false;
+  return !query.language || entryLanguages(entry).some((code) => query.language?.includes(code));
 }
 
 function matchesPrice(entry: CatalogueEntry, query: CatalogueQuery): boolean {
@@ -195,6 +227,16 @@ export function sortCatalogue<T extends CatalogueEntry>(entries: readonly T[], s
     title: byTitle,
     duration_asc: withDuration(1),
     duration_desc: withDuration(-1),
+    popular: (a, b) => (b.studentCount ?? 0) - (a.studentCount ?? 0) || time(b) - time(a) || byTitle(a, b),
+    rating: (a, b) => {
+      const left = a.ratingAverage ?? null;
+      const right = b.ratingAverage ?? null;
+      // Les formations sans avis passent toujours en dernier.
+      if (left === null && right === null) return byTitle(a, b);
+      if (left === null) return 1;
+      if (right === null) return -1;
+      return right - left || (b.ratingCount ?? 0) - (a.ratingCount ?? 0) || byTitle(a, b);
+    },
   };
   return [...entries].sort(comparators[sort]);
 }
@@ -222,6 +264,8 @@ export interface CatalogueFacets {
   categories: Facet[];
   languages: Facet[];
   levels: Facet[];
+  /** Prix : `free` (gratuit) et `paid` (payant), avec compteurs. */
+  prices: Facet[];
 }
 
 function countBy(values: readonly (string | null)[]): Facet[] {
@@ -238,5 +282,42 @@ export function buildFacets(entries: readonly CatalogueEntry[]): CatalogueFacets
     categories: countBy(entries.map((entry) => entry.category)),
     languages: countBy(entries.flatMap((entry) => entryLanguages(entry))),
     levels: countBy(entries.map((entry) => entry.level?.toUpperCase() ?? null)),
+    prices: [
+      { value: "free", count: entries.filter((entry) => entry.price === 0).length },
+      { value: "paid", count: entries.filter((entry) => entry.price > 0).length },
+    ],
   };
+}
+
+export type CourseBadge = "BESTSELLER" | "NEW";
+
+export const BESTSELLER_TOP_RATIO = 0.1;
+export const BESTSELLER_MIN_STUDENTS = 5;
+export const NEW_BADGE_DAYS = 30;
+
+/**
+ * Badges d'une formation. BESTSELLER : parmi les 10 % de formations les plus inscrites du tenant (au moins une
+ * place) ET au moins 5 inscrits ; les ex æquo à la frontière sont tous retenus. NEW : publiée depuis moins de 30 jours.
+ * `studentCounts` couvre TOUTES les formations publiées du tenant (pas seulement la page affichée).
+ */
+export function computeBadges(
+  course: { id: string; publishedAt: Date | null },
+  studentCounts: ReadonlyMap<string, number>,
+  now: Date,
+): CourseBadge[] {
+  const badges: CourseBadge[] = [];
+  if (isBestseller(course.id, studentCounts)) badges.push("BESTSELLER");
+  if (course.publishedAt && now.getTime() - course.publishedAt.getTime() < NEW_BADGE_DAYS * 86_400_000 && course.publishedAt <= now) {
+    badges.push("NEW");
+  }
+  return badges;
+}
+
+function isBestseller(courseId: string, studentCounts: ReadonlyMap<string, number>): boolean {
+  const own = studentCounts.get(courseId) ?? 0;
+  if (own < BESTSELLER_MIN_STUDENTS) return false;
+  const sorted = [...studentCounts.values()].sort((a, b) => b - a);
+  const slots = Math.max(1, Math.ceil(sorted.length * BESTSELLER_TOP_RATIO));
+  const threshold = sorted[slots - 1] ?? Infinity;
+  return own >= threshold;
 }

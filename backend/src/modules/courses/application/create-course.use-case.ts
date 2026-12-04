@@ -24,6 +24,8 @@ export interface CreateCourseInput {
   estimatedDurationMinutes?: number;
   coverImageUrl?: string;
   instructorIds: string[];
+  learningObjectives?: string[];
+  requirements?: string[];
 }
 
 /** ENT-15: fiche formation créée en brouillon (section 8.1). */

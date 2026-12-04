@@ -17,5 +17,7 @@ export class UpdateCourseDto extends PartialType(
     "estimatedDurationMinutes",
     "coverImageUrl",
     "instructorIds",
+    "learningObjectives",
+    "requirements",
   ] as const),
 ) {}

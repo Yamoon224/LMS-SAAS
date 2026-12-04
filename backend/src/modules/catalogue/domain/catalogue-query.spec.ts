@@ -1,5 +1,6 @@
 import {
   buildFacets,
+  computeBadges,
   filterCatalogue,
   InvalidCatalogueQueryError,
   MAX_PAGE_SIZE,
@@ -54,7 +55,20 @@ describe("parseCatalogueQuery", () => {
 
   it("normalise langue et niveau et ignore les paramètres inconnus", () => {
     const query = parseCatalogueQuery({ language: "FR", level: "beginner", inconnu: "x", price: "paid", sort: "title" });
-    expect(query).toMatchObject({ language: "fr", level: "BEGINNER", price: "paid", sort: "title" });
+    expect(query).toMatchObject({ language: ["fr"], level: ["BEGINNER"], price: "paid", sort: "title" });
+  });
+
+  it("accepte des filtres multi-valeurs : virgules, paramètre répété, mélange, dédoublonnés", () => {
+    expect(parseCatalogueQuery({ language: "fr, EN" }).language).toEqual(["fr", "en"]);
+    expect(parseCatalogueQuery({ language: ["fr", "en,fr"] }).language).toEqual(["fr", "en"]);
+    expect(parseCatalogueQuery({ level: ["beginner", "advanced"] }).level).toEqual(["BEGINNER", "ADVANCED"]);
+    expect(parseCatalogueQuery({ level: ",," }).level).toBeUndefined();
+    expect(parseCatalogueQuery({ language: [""] }).language).toBeUndefined();
+  });
+
+  it("accepte les tris popular et rating", () => {
+    expect(parseCatalogueQuery({ sort: "popular" }).sort).toBe("popular");
+    expect(parseCatalogueQuery({ sort: "rating" }).sort).toBe("rating");
   });
 
   it.each([
@@ -63,6 +77,10 @@ describe("parseCatalogueQuery", () => {
     [{ price: "cheap" }],
     [{ language: "fr;x" }],
     [{ language: "francais" }],
+    [{ language: "fr,francais" }],
+    [{ language: ["fr", { x: 1 }] }],
+    [{ level: Array.from({ length: 21 }, (_, i) => `L${i}`) }],
+    [{ level: `${"x".repeat(101)}` }],
     [{ level: "<script>" }],
     [{ page: "0" }],
     [{ page: "-1" }],
@@ -97,6 +115,57 @@ describe("filterCatalogue", () => {
     expect(ids(run({ level: "advanced" }).items)).toEqual(["c"]);
     expect(ids(run({ language: "en" }).items).sort()).toEqual(["b", "c"]);
     expect(ids(run({ language: "de" }).items)).toEqual([]);
+  });
+
+  it("filtres multi-valeurs : OU au sein d'un filtre, ET entre filtres", () => {
+    expect(ids(run({ level: "advanced,intermediate" }).items).sort()).toEqual(["c", "d"]);
+    expect(ids(run({ language: ["en", "de"] }).items).sort()).toEqual(["b", "c"]);
+    expect(ids(run({ level: "beginner,advanced", language: "en" }).items).sort()).toEqual(["b", "c"]);
+  });
+});
+
+describe("sortCatalogue popular / rating", () => {
+  const rated = [
+    entry({ id: "x", studentCount: 3, ratingAverage: 4.0, ratingCount: 10 }),
+    entry({ id: "y", studentCount: 9, ratingAverage: 4.8, ratingCount: 2 }),
+    entry({ id: "z", ratingAverage: null }),
+    entry({ id: "w", studentCount: 9, ratingAverage: 4.8, ratingCount: 7 }),
+    entry({ id: "v", ratingAverage: null }),
+  ];
+  it("popular : plus d'inscrits d'abord, absent = 0", () => {
+    expect(ids(sortCatalogue(rated, "popular")).slice(0, 3)).toEqual(["w", "y", "x"]);
+  });
+  it("rating : meilleure note, puis plus d'avis ; sans avis en dernier", () => {
+    expect(ids(sortCatalogue(rated, "rating"))).toEqual(["w", "y", "x", "v", "z"]);
+    expect(ids(sortCatalogue([rated[2]!, rated[0]!], "rating"))).toEqual(["x", "z"]);
+    expect(ids(sortCatalogue([rated[0]!, rated[2]!], "rating"))).toEqual(["x", "z"]);
+  });
+});
+
+describe("computeBadges", () => {
+  const now = new Date("2026-06-30");
+  const counts = (n: number, top: number) =>
+    new Map<string, number>([["top", top], ...Array.from({ length: n - 1 }, (_, i): [string, number] => [`c${i}`, 1])]);
+
+  it("BESTSELLER : top 10 % avec au moins 5 inscrits", () => {
+    expect(computeBadges({ id: "top", publishedAt: null }, counts(10, 5), now)).toEqual(["BESTSELLER"]);
+    expect(computeBadges({ id: "c1", publishedAt: null }, counts(10, 5), now)).toEqual([]);
+    expect(computeBadges({ id: "top", publishedAt: null }, counts(10, 4), now)).toEqual([]);
+    expect(computeBadges({ id: "inconnu", publishedAt: null }, counts(10, 5), now)).toEqual([]);
+  });
+
+  it("BESTSELLER : au moins une place et ex æquo à la frontière retenus", () => {
+    expect(computeBadges({ id: "a", publishedAt: null }, new Map([["a", 5]]), now)).toEqual(["BESTSELLER"]);
+    const tied = new Map([["a", 8], ["b", 8], ["c", 1]]);
+    expect(computeBadges({ id: "b", publishedAt: null }, tied, now)).toEqual(["BESTSELLER"]);
+  });
+
+  it("NEW : publiée depuis moins de 30 jours seulement", () => {
+    const empty = new Map<string, number>();
+    expect(computeBadges({ id: "a", publishedAt: new Date("2026-06-10") }, empty, now)).toEqual(["NEW"]);
+    expect(computeBadges({ id: "a", publishedAt: new Date("2026-05-30") }, empty, now)).toEqual([]);
+    expect(computeBadges({ id: "a", publishedAt: new Date("2026-07-05") }, empty, now)).toEqual([]);
+    expect(computeBadges({ id: "a", publishedAt: null }, empty, now)).toEqual([]);
   });
 
   it("filtre gratuit / payant et fourchette de prix", () => {
@@ -167,5 +236,9 @@ describe("buildFacets", () => {
       { value: "fr", count: 3 },
     ]);
     expect(facets.levels.map((f) => f.value)).toEqual(["ADVANCED", "BEGINNER", "INTERMEDIATE"]);
+    expect(facets.prices).toEqual([
+      { value: "free", count: 1 },
+      { value: "paid", count: 3 },
+    ]);
   });
 });

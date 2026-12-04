@@ -30,6 +30,8 @@ describe("GetOwnProfileUseCase", () => {
       firstName: "Awa",
       lastName: "Kone",
       phone: "+2250700000000",
+      bio: null,
+      avatarUrl: null,
       locale: "fr",
     });
     expect(repository.findById).toHaveBeenCalledWith("user-1");

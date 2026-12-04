@@ -20,8 +20,8 @@ describe("PublicAccountController", () => {
 
   it("updateMe applique une liste blanche de champs puis relit le profil", async () => {
     get.execute.mockResolvedValue({ id: "u1", firstName: "N" });
-    const res = await controller.updateMe(user, { firstName: "N", lastName: "L", phone: "p", locale: "fr", status: "ADMIN" } as never);
-    expect(update.execute).toHaveBeenCalledWith("u1", { firstName: "N", lastName: "L", phone: "p", locale: "fr" });
+    const res = await controller.updateMe(user, { firstName: "N", lastName: "L", phone: "p", locale: "fr", bio: "b", avatarUrl: null, status: "ADMIN" } as never);
+    expect(update.execute).toHaveBeenCalledWith("u1", { firstName: "N", lastName: "L", phone: "p", locale: "fr", bio: "b", avatarUrl: null });
     expect(res).toEqual({ id: "u1", firstName: "N" });
   });
 });

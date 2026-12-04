@@ -40,6 +40,26 @@ describe("ProgressPrismaRepository", () => {
     expect(list.map((p) => p.lessonId)).toEqual(["l1", "l2"]);
   });
 
+  it("listActivityByEnrollments : une requête pour toutes les inscriptions, plus récentes d'abord", async () => {
+    const at = new Date("2026-03-01");
+    delegate.findMany.mockResolvedValue([record({ updatedAt: at }), record({ id: "p2", enrollmentId: "e2", updatedAt: at })]);
+    const list = await repo.listActivityByEnrollments(["e1", "e2"]);
+    expect(delegate.findMany).toHaveBeenCalledTimes(1);
+    expect(delegate.findMany).toHaveBeenCalledWith({
+      where: { enrollmentId: { in: ["e1", "e2"] } },
+      orderBy: { updatedAt: "desc" },
+    });
+    expect(list.map((item) => [item.enrollmentId, item.progress.lessonId, item.updatedAt])).toEqual([
+      ["e1", "l1", at],
+      ["e2", "l1", at],
+    ]);
+  });
+
+  it("listActivityByEnrollments : liste vide sans requête", async () => {
+    expect(await repo.listActivityByEnrollments([])).toEqual([]);
+    expect(delegate.findMany).not.toHaveBeenCalled();
+  });
+
   it("create initialise NOT_STARTED", async () => {
     delegate.create.mockResolvedValue(record());
     const p = await repo.create("e1", "l1");

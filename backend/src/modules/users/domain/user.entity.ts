@@ -11,6 +11,9 @@ export interface UserProps {
   firstName: string;
   lastName: string;
   phone: string | null;
+  /** Fiche formateur publique : optionnels, absents des comptes créés avant leur ajout. */
+  bio?: string | null;
+  avatarUrl?: string | null;
   locale: string;
   status: UserStatus;
   roleIds: string[];
@@ -46,6 +49,14 @@ export class User {
 
   get phone(): string | null {
     return this.props.phone;
+  }
+
+  get bio(): string | null {
+    return this.props.bio ?? null;
+  }
+
+  get avatarUrl(): string | null {
+    return this.props.avatarUrl ?? null;
   }
 
   get locale(): string {

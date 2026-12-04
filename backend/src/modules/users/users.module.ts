@@ -33,6 +33,7 @@ import {
   AccountActivationController,
   AdminUsersController,
 } from "./presentation/admin-users.controller";
+import { BusinessAccountController } from "./presentation/business-account.controller";
 import { BusinessUsersController } from "./presentation/business-users.controller";
 import { PasswordResetController } from "./presentation/password-reset.controller";
 import { PublicAccountController } from "./presentation/public-account.controller";
@@ -45,6 +46,7 @@ import { UsersFacade } from "./users.facade";
     AdminUsersController,
     AdminTenantUsersController,
     BusinessUsersController,
+    BusinessAccountController,
     AccountActivationController,
     PublicAuthController,
     PublicAccountController,

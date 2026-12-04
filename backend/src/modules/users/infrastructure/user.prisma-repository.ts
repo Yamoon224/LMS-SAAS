@@ -69,6 +69,8 @@ export class UserPrismaRepository implements UserRepositoryPort {
         lastName: data.lastName,
         phone: data.phone,
         locale: data.locale,
+        bio: data.bio,
+        avatarUrl: data.avatarUrl,
       },
     });
   }
@@ -113,6 +115,8 @@ export class UserPrismaRepository implements UserRepositoryPort {
       firstName: record.firstName,
       lastName: record.lastName,
       phone: record.phone,
+      bio: record.bio,
+      avatarUrl: record.avatarUrl,
       locale: record.locale,
       status: record.status as UserStatus,
       roleIds: record.roles.map((role) => role.roleId),

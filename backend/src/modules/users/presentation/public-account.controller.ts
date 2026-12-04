@@ -34,6 +34,8 @@ export class PublicAccountController {
       lastName: dto.lastName,
       phone: dto.phone,
       locale: dto.locale,
+      bio: dto.bio,
+      avatarUrl: dto.avatarUrl,
     });
     return this.getOwnProfileUseCase.execute(user.userId);
   }

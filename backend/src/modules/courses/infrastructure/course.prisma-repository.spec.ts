@@ -104,14 +104,15 @@ describe("CoursePrismaRepository", () => {
     const arg = course.create.mock.calls[0][0];
     expect(arg.data).toMatchObject({ tenantId: "t1", title: "T", status: "DRAFT", price: 100, currency: "XOF" });
     expect(arg.data.instructors).toEqual({ create: [{ userId: "u1" }, { userId: "u2" }] });
+    expect(arg.data).toMatchObject({ learningObjectives: [], requirements: [] });
     expect(arg.include).toEqual(include);
     expect(result.id).toBe("c1");
   });
 
   it("update remplace les formateurs dans une transaction", async () => {
-    await repository.update("c1", { title: "N", price: 5, instructorIds: ["u3"] } as never);
+    await repository.update("c1", { title: "N", price: 5, instructorIds: ["u3"], learningObjectives: ["A"] } as never);
     expect(prisma.$transaction).toHaveBeenCalledTimes(1);
-    expect(tx.course.update).toHaveBeenCalledWith({ where: { id: "c1" }, data: expect.objectContaining({ title: "N", price: 5 }) });
+    expect(tx.course.update).toHaveBeenCalledWith({ where: { id: "c1" }, data: expect.objectContaining({ title: "N", price: 5, learningObjectives: ["A"] }) });
     expect(tx.courseInstructor.deleteMany).toHaveBeenCalledWith({ where: { courseId: "c1" } });
     expect(tx.courseInstructor.createMany).toHaveBeenCalledWith({ data: [{ courseId: "c1", userId: "u3" }] });
   });

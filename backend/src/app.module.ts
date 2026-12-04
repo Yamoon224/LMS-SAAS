@@ -19,10 +19,12 @@ import { PaymentsModule } from "@modules/payments/payments.module";
 import { PlansModule } from "@modules/plans/plans.module";
 import { PlatformSettingsModule } from "@modules/platform-settings/platform-settings.module";
 import { PrivacyModule } from "@modules/privacy/privacy.module";
+import { ReviewsModule } from "@modules/reviews/reviews.module";
 import { SubscriptionsModule } from "@modules/subscriptions/subscriptions.module";
 import { TenantsModule } from "@modules/tenants/tenants.module";
 import { UsersModule } from "@modules/users/users.module";
 import { WalletsModule } from "@modules/wallets/wallets.module";
+import { WishlistModule } from "@modules/wishlist/wishlist.module";
 import { BullModule } from "@nestjs/bullmq";
 import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
 import { Module } from "@nestjs/common";
@@ -69,11 +71,13 @@ import { PrismaModule } from "@shared/prisma/prisma.module";
     AssessmentsModule,
     EnrollmentsModule,
     LiveSessionsModule,
+    ReviewsModule,
     CertificatesModule,
     AiTranslationModule,
     AiContentModule,
     NotificationsModule,
     AnalyticsModule,
+    WishlistModule,
     AuthModule,
   ],
   controllers: [LivenessController],

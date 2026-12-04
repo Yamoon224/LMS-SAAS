@@ -36,6 +36,8 @@ export class DuplicateCourseUseCase {
       price: source.price,
       currency: source.currency,
       instructorIds: [...source.instructorIds],
+      learningObjectives: [...source.learningObjectives],
+      requirements: [...source.requirements],
     });
 
     this.eventEmitter.emit(

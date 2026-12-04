@@ -28,6 +28,7 @@ describe("EnrollmentPrismaRepository", () => {
     create: jest.fn(),
     update: jest.fn(),
     count: jest.fn(),
+    groupBy: jest.fn(),
     updateMany: jest.fn(),
   };
   const repo = new EnrollmentPrismaRepository({ enrollment: delegate } as never);
@@ -124,6 +125,24 @@ describe("EnrollmentPrismaRepository", () => {
     delegate.count.mockResolvedValue(4);
     expect(await repo.countActiveByCourse("c1")).toBe(4);
     expect(delegate.count).toHaveBeenCalledWith({ where: { courseId: "c1", status: "ACTIVE" } });
+  });
+
+  it("countStudentsByCourses : une requête groupée, accès actif ou terminé seulement", async () => {
+    delegate.groupBy.mockResolvedValue([{ courseId: "c1", _count: { _all: 3 } }]);
+    const counts = await repo.countStudentsByCourses(["c1", "c2"]);
+    expect(delegate.groupBy).toHaveBeenCalledTimes(1);
+    expect(delegate.groupBy).toHaveBeenCalledWith({
+      by: ["courseId"],
+      where: { courseId: { in: ["c1", "c2"] }, status: { in: ["ACTIVE", "COMPLETED"] } },
+      _count: { _all: true },
+    });
+    expect(counts.get("c1")).toBe(3);
+    expect(counts.has("c2")).toBe(false);
+  });
+
+  it("countStudentsByCourses : liste vide sans requête", async () => {
+    expect((await repo.countStudentsByCourses([])).size).toBe(0);
+    expect(delegate.groupBy).not.toHaveBeenCalled();
   });
 
   it("listExpiredButStillActive filtre sur expiresAt < now", async () => {

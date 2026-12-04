@@ -23,6 +23,21 @@ describe("UpdateOwnProfileUseCase", () => {
     expect(update.execute).not.toHaveBeenCalled();
   });
 
+  it("normalise la bio et la photo, et efface sur null", async () => {
+    const { useCase, update } = build();
+    await useCase.execute("user-1", { bio: "  Salut  ", avatarUrl: " https://cdn.x.com/a.png " });
+    expect(update.execute).toHaveBeenCalledWith("user-1", { bio: "Salut", avatarUrl: "https://cdn.x.com/a.png" });
+    await useCase.execute("user-1", { bio: null, avatarUrl: "" });
+    expect(update.execute).toHaveBeenLastCalledWith("user-1", { bio: null, avatarUrl: null });
+  });
+
+  it("refuse une bio trop longue ou une photo non https sans rien écrire", async () => {
+    const { useCase, update } = build();
+    await expect(useCase.execute("user-1", { bio: "a".repeat(1001) })).rejects.toThrow();
+    await expect(useCase.execute("user-1", { avatarUrl: "http://x.com/a.png" })).rejects.toThrow();
+    expect(update.execute).not.toHaveBeenCalled();
+  });
+
   it("ne contrôle aucune langue quand elle n'est pas modifiée", async () => {
     const { useCase, update, assertEnabled } = build();
     await useCase.execute("user-1", { lastName: "Kone" });

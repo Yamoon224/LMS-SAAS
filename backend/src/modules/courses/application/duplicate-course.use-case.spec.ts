@@ -67,6 +67,8 @@ describe("DuplicateCourseUseCase (ENT-20)", () => {
       price: 5000,
       currency: "XOF",
       instructorIds: ["u1", "u2"],
+      learningObjectives: [],
+      requirements: [],
     });
     expect(emitter.emit).toHaveBeenCalledWith(
       "course.duplicated",

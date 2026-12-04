@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsIn, IsOptional, IsString, Length, Matches } from "class-validator";
+import { IsIn, IsOptional, IsString, Length, Matches, MaxLength } from "class-validator";
 
 /** Langues d'interface prévues par le cahier des charges (D5) : français par défaut. */
 export const SUPPORTED_LOCALES = ["fr", "en", "es", "de", "ar", "zh", "ru", "tr"] as const;
@@ -31,4 +31,16 @@ export class UpdateOwnProfileDto {
   @IsOptional()
   @IsIn(SUPPORTED_LOCALES)
   locale?: string;
+
+  @ApiProperty({ required: false, nullable: true, maxLength: 1000, description: "Présentation publique (formateurs). null ou vide : effacer." })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  bio?: string | null;
+
+  @ApiProperty({ required: false, nullable: true, description: "URL https (ou http://localhost en développement). null ou vide : effacer." })
+  @IsOptional()
+  @IsString()
+  @MaxLength(600)
+  avatarUrl?: string | null;
 }

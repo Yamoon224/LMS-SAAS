@@ -78,6 +78,16 @@ export class EnrollmentPrismaRepository implements EnrollmentRepositoryPort {
     return this.prisma.enrollment.count({ where: { courseId, status: "ACTIVE" } });
   }
 
+  async countStudentsByCourses(courseIds: string[]): Promise<Map<string, number>> {
+    if (courseIds.length === 0) return new Map();
+    const groups = await this.prisma.enrollment.groupBy({
+      by: ["courseId"],
+      where: { courseId: { in: courseIds }, status: { in: ["ACTIVE", "COMPLETED"] } },
+      _count: { _all: true },
+    });
+    return new Map(groups.map((group) => [group.courseId, group._count._all]));
+  }
+
   async listExpiredButStillActive(now: Date): Promise<Enrollment[]> {
     const records = await this.prisma.enrollment.findMany({
       where: { status: "ACTIVE", expiresAt: { lt: now } },
