@@ -23,11 +23,40 @@ const FLAGS: Record<Locale, React.ReactNode> = {
   ),
   en: (
     <>
-      <rect width="30" height="20" fill="#1f3a7a" />
-      <path d="M0 0 30 20M30 0 0 20" stroke="#fff" strokeWidth="4" />
-      <path d="M0 0 30 20M30 0 0 20" stroke="#c8102e" strokeWidth="1.6" />
-      <path d="M15 0v20M0 10h30" stroke="#fff" strokeWidth="6.5" />
-      <path d="M15 0v20M0 10h30" stroke="#c8102e" strokeWidth="3.6" />
+      <rect width="30" height="20" fill="#fff" />
+      <rect y="0.00" width="30" height="1.54" fill="#b22234" />
+      <rect y="3.08" width="30" height="1.54" fill="#b22234" />
+      <rect y="6.15" width="30" height="1.54" fill="#b22234" />
+      <rect y="9.23" width="30" height="1.54" fill="#b22234" />
+      <rect y="12.31" width="30" height="1.54" fill="#b22234" />
+      <rect y="15.38" width="30" height="1.54" fill="#b22234" />
+      <rect y="18.46" width="30" height="1.54" fill="#b22234" />
+      <rect width="12" height="10.77" fill="#3c3b6e" />
+      <circle cx="1.6" cy="1.5" r=".42" fill="#fff" />
+      <circle cx="3.8" cy="1.5" r=".42" fill="#fff" />
+      <circle cx="6.0" cy="1.5" r=".42" fill="#fff" />
+      <circle cx="8.2" cy="1.5" r=".42" fill="#fff" />
+      <circle cx="10.4" cy="1.5" r=".42" fill="#fff" />
+      <circle cx="1.6" cy="3.4" r=".42" fill="#fff" />
+      <circle cx="3.8" cy="3.4" r=".42" fill="#fff" />
+      <circle cx="6.0" cy="3.4" r=".42" fill="#fff" />
+      <circle cx="8.2" cy="3.4" r=".42" fill="#fff" />
+      <circle cx="10.4" cy="3.4" r=".42" fill="#fff" />
+      <circle cx="1.6" cy="5.3" r=".42" fill="#fff" />
+      <circle cx="3.8" cy="5.3" r=".42" fill="#fff" />
+      <circle cx="6.0" cy="5.3" r=".42" fill="#fff" />
+      <circle cx="8.2" cy="5.3" r=".42" fill="#fff" />
+      <circle cx="10.4" cy="5.3" r=".42" fill="#fff" />
+      <circle cx="1.6" cy="7.2" r=".42" fill="#fff" />
+      <circle cx="3.8" cy="7.2" r=".42" fill="#fff" />
+      <circle cx="6.0" cy="7.2" r=".42" fill="#fff" />
+      <circle cx="8.2" cy="7.2" r=".42" fill="#fff" />
+      <circle cx="10.4" cy="7.2" r=".42" fill="#fff" />
+      <circle cx="1.6" cy="9.1" r=".42" fill="#fff" />
+      <circle cx="3.8" cy="9.1" r=".42" fill="#fff" />
+      <circle cx="6.0" cy="9.1" r=".42" fill="#fff" />
+      <circle cx="8.2" cy="9.1" r=".42" fill="#fff" />
+      <circle cx="10.4" cy="9.1" r=".42" fill="#fff" />
     </>
   ),
   es: (
