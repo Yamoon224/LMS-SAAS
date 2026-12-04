@@ -18,6 +18,11 @@ function requireTenant(tenantId: string | undefined): string {
   return tenantId;
 }
 
+/** Code de langue demandé (`?locale=en`) : deux lettres minuscules, sinon ignoré. */
+function parseLocale(value: unknown): string | undefined {
+  return typeof value === "string" && /^[a-z]{2}$/i.test(value) ? value.toLowerCase() : undefined;
+}
+
 /** PUB-02/PUB-03 : catalogue public et fiche formation - formations publiées uniquement. */
 @ApiTags("Plateforme publique / Catalogue")
 @Controller("public/courses")
@@ -35,13 +40,13 @@ export class PublicCatalogueController {
   })
   async catalogue(@CurrentTenant() tenantId: string, @Query() rawQuery: Record<string, unknown>) {
     const query = parseCatalogueQuery(rawQuery);
-    return this.listPublicCatalogueUseCase.execute(requireTenant(tenantId), query);
+    return this.listPublicCatalogueUseCase.execute(requireTenant(tenantId), query, new Date(), parseLocale(rawQuery.locale));
   }
 
   @Get(":id")
   @Public()
   @ApiOperation({ summary: "Fiche formation publique (PUB-03) : programme (titres), formateurs, langues, sessions live" })
-  async findOne(@CurrentTenant() tenantId: string, @Param("id") id: string) {
-    return this.getPublicCourseUseCase.execute(id, requireTenant(tenantId));
+  async findOne(@CurrentTenant() tenantId: string, @Param("id") id: string, @Query("locale") locale?: string) {
+    return this.getPublicCourseUseCase.execute(id, requireTenant(tenantId), new Date(), parseLocale(locale));
   }
 }

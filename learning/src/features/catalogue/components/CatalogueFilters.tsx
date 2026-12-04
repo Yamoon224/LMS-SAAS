@@ -14,6 +14,7 @@ import { useFiltersDrawer } from "./FiltersContext";
 import { useCopy } from "@/lib/i18n/client";
 import { LOCALE_NAMES, isLocale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
+import { categoryName } from "@/lib/i18n/category";
 
 const fieldClass =
   "min-h-[44px] w-full rounded-md border border-ink/60 bg-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
@@ -150,7 +151,7 @@ export function CatalogueFilters({ filters, facets }: { filters: Filters; facets
 
   const categories: Option[] = facets.categories.map((f) => ({
     key: f.value,
-    label: f.value,
+    label: categoryName(copy, f.value),
     count: f.count,
     checked: draft.category === f.value,
     name: "category",

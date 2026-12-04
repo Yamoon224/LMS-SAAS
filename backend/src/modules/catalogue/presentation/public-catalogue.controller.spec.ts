@@ -33,7 +33,15 @@ describe("PublicCatalogueController", () => {
   it("findOne délègue avec id et tenant", async () => {
     get.execute.mockResolvedValue({ id: "c1" });
     await expect(controller.findOne("t1", "c1")).resolves.toEqual({ id: "c1" });
-    expect(get.execute).toHaveBeenCalledWith("c1", "t1");
+    expect(get.execute).toHaveBeenCalledWith("c1", "t1", expect.any(Date), undefined);
+  });
+
+  it("findOne transmet la langue demandée (deux lettres) et ignore une valeur invalide", async () => {
+    get.execute.mockResolvedValue({ id: "c1" });
+    await controller.findOne("t1", "c1", "EN");
+    expect(get.execute).toHaveBeenLastCalledWith("c1", "t1", expect.any(Date), "en");
+    await controller.findOne("t1", "c1", "english; drop");
+    expect(get.execute).toHaveBeenLastCalledWith("c1", "t1", expect.any(Date), undefined);
   });
 
   it("findOne refuse sans tenant résolu", async () => {

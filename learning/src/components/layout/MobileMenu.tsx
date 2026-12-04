@@ -8,6 +8,7 @@ import { Drawer } from "./Drawer";
 import { TenantLogo } from "./TenantLogo";
 
 import { useCopy } from "@/lib/i18n/client";
+import { CategoryName } from "@/components/CategoryName";
 
 interface MobileMenuProps {
   tenantName: string;
@@ -59,7 +60,7 @@ export function MobileMenu({ tenantName, logoUrl, authenticated, categories }: M
           <Link href="/courses" onClick={close} className={rowClass}>{copy.shell.allCategories}</Link>
           {categories.map((category) => (
             <Link key={category} onClick={close} href={`/courses?category=${encodeURIComponent(category)}`} className={rowClass}>
-              {category}
+              <CategoryName value={category} />
             </Link>
           ))}
         </nav>

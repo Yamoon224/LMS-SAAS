@@ -3,6 +3,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { COURSE_LOCALE_REPOSITORY } from "../domain/course-locale.repository.port";
 import type {
   CourseLocaleInfo,
+  CourseLocaleTexts,
   CourseLocaleRepositoryPort,
 } from "../domain/course-locale.repository.port";
 
@@ -26,6 +27,11 @@ export class ManageCourseLocalesUseCase {
   /** Langues publiées de plusieurs formations (catalogue public), indexées par formation. */
   listPublishedLocalesByCourses(courseIds: string[]): Promise<Map<string, string[]>> {
     return this.repository.listPublishedLocalesByCourses(courseIds);
+  }
+
+  /** Textes traduits (fiches publiées) d'une langue pour plusieurs formations. */
+  findPublishedTexts(courseIds: string[], locale: string): Promise<Map<string, CourseLocaleTexts>> {
+    return this.repository.findPublishedTexts(courseIds, locale);
   }
 
   /** Renvoie false si la formation n'a pas de fiche pour cette langue (rien n'a été modifié). */

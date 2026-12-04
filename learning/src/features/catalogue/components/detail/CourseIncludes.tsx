@@ -14,7 +14,7 @@ interface Entry {
 function entries(course: CourseDetail, copy: Copy): Entry[] {
   const t = copy.vitrine.landing;
   const duration = formatDuration(course.estimatedDurationMinutes, copy.format);
-  const level = course.level ? (copy.levels[course.level] ?? course.level) : null;
+  const level = course.level ? (copy.levels[course.level.toUpperCase()] ?? course.level) : null;
   const list: Array<Entry | null> = [
     duration ? { icon: Clock, text: `${copy.course.duration} : ${duration}` } : null,
     course.lessonsCount > 0 ? { icon: MonitorPlay, text: t.lessons(course.lessonsCount) } : null,

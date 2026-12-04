@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useCopy } from "@/lib/i18n/client";
+import { CategoryName } from "@/components/CategoryName";
 
 const arrowClass =
   "absolute inset-y-0 z-10 flex w-10 items-center justify-center bg-card text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
@@ -64,7 +65,7 @@ export function CategoryBar({ categories, label }: { categories: string[]; label
               href={`/courses?category=${encodeURIComponent(category)}`}
               className="flex min-h-[44px] items-center whitespace-nowrap rounded-md px-3 text-sm text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              {category}
+              <CategoryName value={category} />
             </Link>
           </li>
         ))}

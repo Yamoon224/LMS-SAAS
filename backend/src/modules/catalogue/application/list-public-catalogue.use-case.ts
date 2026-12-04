@@ -28,7 +28,12 @@ export class ListPublicCatalogueUseCase {
     private readonly usersFacade: UsersFacade,
   ) {}
 
-  async execute(tenantId: string, query: CatalogueQuery, now: Date = new Date()): Promise<PublicCatalogueResult> {
+  async execute(
+    tenantId: string,
+    query: CatalogueQuery,
+    now: Date = new Date(),
+    locale?: string,
+  ): Promise<PublicCatalogueResult> {
     const courses = await this.coursesFacade.listPublished(tenantId);
     const publishedLocales = await this.coursesFacade.listPublishedLocalesByCourses(courses.map((course) => course.id));
     // Une traduction n'est lisible que si sa langue est toujours activée sur la plateforme (même règle que PUB-17).
@@ -66,11 +71,24 @@ export class ListPublicCatalogueUseCase {
     const instructorIds = [...new Set(page.items.flatMap((entry) => entry.course.instructorIds))];
     const users = instructorIds.length > 0 ? await this.usersFacade.findManyByIds(instructorIds) : [];
     const nameById = new Map(users.filter((user) => user.tenantId === tenantId).map((user) => [user.id, user.fullName]));
+    // Textes dans la langue demandée (fiches publiées), pour les seules cartes de la page ; repli sur la langue d'origine.
+    const wanted = locale?.toLowerCase();
+    const translated =
+      wanted && page.items.some((entry) => entry.course.sourceLocale.toLowerCase() !== wanted)
+        ? await this.coursesFacade.findPublishedCourseTexts(
+            page.items.map((entry) => entry.course.id),
+            wanted,
+          )
+        : new Map();
     const countsWithZero = new Map(courseIds.map((id) => [id, studentCounts.get(id) ?? 0]));
 
     return {
       ...page,
-      items: page.items.map((entry) => toPublicCard(entry.course, { nameById, studentCounts: countsWithZero, locales: entry.locales, studentCount: entry.studentCount, ratingAverage: entry.ratingAverage, ratingCount: entry.ratingCount, now })),
+      items: page.items.map((entry) => {
+        const card = toPublicCard(entry.course, { nameById, studentCounts: countsWithZero, locales: entry.locales, studentCount: entry.studentCount, ratingAverage: entry.ratingAverage, ratingCount: entry.ratingCount, now });
+        const texts = translated.get(entry.course.id);
+        return texts ? { ...card, title: texts.title || card.title, subtitle: texts.subtitle || card.subtitle } : card;
+      }),
       facets: buildFacets(entries),
     };
   }

@@ -13,7 +13,7 @@ import { INTL_TAGS } from "@/lib/i18n/locales";
 export function CourseMeta({ course }: { course: Pick<CatalogueCourse, "level" | "estimatedDurationMinutes"> }) {
   const copy = useCopy();
   const duration = formatDuration(course.estimatedDurationMinutes, copy.format);
-  const level = course.level ? (copy.levels[course.level] ?? course.level) : null;
+  const level = course.level ? (copy.levels[course.level.toUpperCase()] ?? course.level) : null;
   if (!duration && !level) return null;
 
   return (

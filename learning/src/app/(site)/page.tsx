@@ -17,6 +17,8 @@ import { getCopy } from "@/lib/i18n/server";
 import type { Copy } from "@/lib/i18n/types";
 import { hasSession } from "@/lib/session";
 import { getSiteOrigin } from "@/lib/site-url.server";
+import { CategoryName } from "@/components/CategoryName";
+import { categoryName } from "@/lib/i18n/category";
 
 const FEATURED_COUNT = 12;
 const CATEGORY_ROWS = 6;
@@ -136,7 +138,7 @@ function CategoryTiles({ categories, title }: { categories: { value: string; cou
               href={catalogueHref(filters, { category: category.value })}
               className="flex min-h-[64px] items-center justify-between gap-2 rounded-md border border-ink/60 bg-card px-4 py-3 text-sm font-bold hover:bg-canvas hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <span className="min-w-0 break-words">{category.value}</span>
+              <span className="min-w-0 break-words"><CategoryName value={category.value} /></span>
               <span className="shrink-0 text-xs font-normal text-subtle">{category.count}</span>
             </Link>
           </li>
@@ -229,7 +231,7 @@ export default async function HomePage() {
         .map((row) => (
           <CourseRowSection
             key={row.category}
-            title={copy.shell.categoryRow(row.category)}
+            title={copy.shell.categoryRow(categoryName(copy, row.category))}
             items={row.items}
             seeAllHref={catalogueHref(filters, { category: row.category })}
             seeAllLabel={t.seeAll}

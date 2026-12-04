@@ -7,6 +7,7 @@ import { CourseCover } from "./CourseCover";
 import { CourseInstructors, CourseMeta, CoursePrice, CourseRating, CourseStudents } from "./CourseMeta";
 
 import { WishlistButton } from "@/features/wishlist/components/WishlistButton";
+import { CategoryName } from "@/components/CategoryName";
 
 /** Résultat de recherche façon Udemy : vignette à gauche, titre, description courte, métadonnées, prix à droite. */
 export function CourseRow({ course, priority }: { course: CatalogueCourse; priority?: boolean }) {
@@ -27,7 +28,7 @@ export function CourseRow({ course, priority }: { course: CatalogueCourse; prior
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <h3 className="line-clamp-2 break-words text-base font-bold leading-snug group-hover:text-primary">{course.title}</h3>
             {course.subtitle && <p className="line-clamp-2 hidden text-sm text-subtle sm:block">{course.subtitle}</p>}
-            {course.category && <p className="truncate text-xs text-subtle">{course.category}</p>}
+            {course.category && <p className="truncate text-xs text-subtle"><CategoryName value={course.category} /></p>}
             <CourseInstructors course={course} />
             <CourseRating course={course} />
             <CourseMeta course={course} />

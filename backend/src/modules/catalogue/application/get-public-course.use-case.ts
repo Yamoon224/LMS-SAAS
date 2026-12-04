@@ -43,7 +43,7 @@ export class GetPublicCourseUseCase {
     private readonly reviewsFacade: ReviewsFacade,
   ) {}
 
-  async execute(courseId: string, tenantId: string, now: Date = new Date()) {
+  async execute(courseId: string, tenantId: string, now: Date = new Date(), locale?: string) {
     // 404 uniforme : brouillon, masquée, archivée, inconnue ou d'un autre tenant.
     const course = await this.coursesFacade.findPublished(courseId, tenantId);
 
@@ -68,13 +68,20 @@ export class GetPublicCourseUseCase {
       });
     }
 
+    // Textes dans la langue demandée (fiche publiée et langue activée) ; repli sur la langue d'origine.
+    const wanted = locale?.toLowerCase();
+    const texts =
+      wanted && wanted !== course.sourceLocale.toLowerCase() && readableLocales.includes(wanted)
+        ? (await this.coursesFacade.findPublishedCourseTexts([course.id], wanted)).get(course.id)
+        : undefined;
+
     const languages = [...new Set([course.sourceLocale, ...readableLocales].map((code) => code.toLowerCase()))];
 
     return {
       id: course.id,
-      title: course.title,
-      subtitle: course.subtitle,
-      description: course.description,
+      title: texts?.title || course.title,
+      subtitle: texts?.subtitle || course.subtitle,
+      description: texts?.description || course.description,
       price: course.price,
       compareAtPrice: course.compareAtPrice,
       currency: course.currency,

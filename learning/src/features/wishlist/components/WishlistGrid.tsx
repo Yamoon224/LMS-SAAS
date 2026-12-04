@@ -8,6 +8,7 @@ import { WishlistButton } from "./WishlistButton";
 
 import { CourseCover } from "@/features/catalogue/components/CourseCover";
 import { CourseMeta, CoursePrice } from "@/features/catalogue/components/CourseMeta";
+import { CategoryName } from "@/components/CategoryName";
 
 /** Grille de cartes de formations souhaitées, chacune avec son cœur pour la retirer. */
 export function WishlistGrid({ courses }: { courses: WishlistCourse[] }) {
@@ -28,7 +29,7 @@ export function WishlistGrid({ courses }: { courses: WishlistCourse[] }) {
             <h3 className="line-clamp-2 break-words text-base font-bold leading-snug group-hover:text-primary">
               {course.title}
             </h3>
-            {course.category && <p className="truncate text-xs text-subtle">{course.category}</p>}
+            {course.category && <p className="truncate text-xs text-subtle"><CategoryName value={course.category} /></p>}
             <CourseMeta course={course} />
             <CoursePrice course={course} />
           </Link>

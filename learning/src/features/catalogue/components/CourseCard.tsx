@@ -8,6 +8,7 @@ import { CourseInstructors, CourseMeta, CoursePrice, CourseRating } from "./Cour
 
 import { WishlistButton } from "@/features/wishlist/components/WishlistButton";
 import { cn } from "@/lib/utils";
+import { CategoryName } from "@/components/CategoryName";
 
 interface CourseCardProps {
   course: CatalogueCourse;
@@ -32,7 +33,7 @@ export function CourseCard({ course, priority, className }: CourseCardProps) {
         />
         <h3 className="line-clamp-2 break-words text-base font-bold leading-snug group-hover:text-primary">{course.title}</h3>
         <CourseInstructors course={course} />
-        {course.category && <p className="truncate text-xs text-subtle">{course.category}</p>}
+        {course.category && <p className="truncate text-xs text-subtle"><CategoryName value={course.category} /></p>}
         <CourseRating course={course} />
         <CourseMeta course={course} />
         <CoursePrice course={course} />

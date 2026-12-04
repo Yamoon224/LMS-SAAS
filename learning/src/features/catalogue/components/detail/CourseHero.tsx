@@ -23,7 +23,7 @@ function Breadcrumb({ course, copy }: { course: CourseDetail; copy: Copy }) {
           <li className="flex items-center gap-1">
             <ChevronRight className="h-4 w-4 text-white/60 rtl:rotate-180" aria-hidden="true" />
             <Link href={`/courses?category=${encodeURIComponent(course.category)}`} className={linkClass}>
-              {course.category}
+              {categoryName(copy, course.category)}
             </Link>
           </li>
         )}
@@ -57,7 +57,7 @@ function HeroSocialProof({ course, copy }: { course: CourseDetail; copy: Copy })
 }
 
 function HeroFacts({ course, copy }: { course: CourseDetail; copy: Copy }) {
-  const level = course.level ? (copy.levels[course.level] ?? course.level) : null;
+  const level = course.level ? (copy.levels[course.level.toUpperCase()] ?? course.level) : null;
   const languages = course.languages.length > 0 ? course.languages : course.language ? [course.language] : [];
   return (
     <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/90">
@@ -134,3 +134,5 @@ export function CourseHero({ course, copy }: { course: CourseDetail; copy: Copy 
     </header>
   );
 }
+
+import { categoryName } from "@/lib/i18n/category";

@@ -10,6 +10,7 @@ import { HoverMenu } from "./HoverMenu";
 import { EnrollmentProgress, resumeHref } from "@/features/catalogue/components/ContinueLearning";
 import { useMyEnrollments } from "@/features/enrollments/hooks/useEnrollments";
 import { useCopy } from "@/lib/i18n/client";
+import { CategoryName } from "@/components/CategoryName";
 
 const itemClass =
   "flex min-h-[44px] items-center rounded-md px-3 text-sm text-ink hover:bg-ink/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
@@ -29,7 +30,7 @@ export function CategoriesMenu({ categories }: { categories: string[] }) {
         {categories.map((category) => (
           <li key={category}>
             <Link href={`/courses?category=${encodeURIComponent(category)}`} className={itemClass}>
-              <span className="truncate">{category}</span>
+              <span className="truncate"><CategoryName value={category} /></span>
             </Link>
           </li>
         ))}

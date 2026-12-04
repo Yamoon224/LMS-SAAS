@@ -6,6 +6,7 @@ import { ManageCourseLocalesUseCase } from "./application/manage-course-locales.
 import { UpsertCourseLocaleUseCase } from "./application/upsert-course-locale.use-case";
 import type {
   CourseLocaleInfo,
+  CourseLocaleTexts,
   UpsertCourseLocaleData,
 } from "./domain/course-locale.repository.port";
 import type { Course } from "./domain/course.entity";
@@ -56,6 +57,11 @@ export class CoursesFacade {
   /** PUB-02/PUB-03 : langues des traductions publiées de plusieurs formations (hors langue d'origine). */
   async listPublishedLocalesByCourses(courseIds: string[]): Promise<Map<string, string[]>> {
     return this.manageCourseLocalesUseCase.listPublishedLocalesByCourses(courseIds);
+  }
+
+  /** Catalogue public : textes traduits (fiches publiées) d'une langue pour plusieurs formations. */
+  async findPublishedCourseTexts(courseIds: string[], locale: string): Promise<Map<string, CourseLocaleTexts>> {
+    return this.manageCourseLocalesUseCase.findPublishedTexts(courseIds, locale);
   }
 
   async upsertCourseLocale(data: UpsertCourseLocaleData): Promise<void> {

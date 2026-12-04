@@ -39,6 +39,9 @@ describe("ListPublicCatalogueUseCase", () => {
     const coursesFacade = {
       listPublished: jest.fn().mockResolvedValue([course("a"), course("b", { price: 0, category: "Droit" })]),
       listPublishedLocalesByCourses: jest.fn().mockResolvedValue(new Map([["a", ["en", "de"]]])),
+      findPublishedCourseTexts: jest
+        .fn()
+        .mockResolvedValue(new Map([["a", { title: "Course a", subtitle: null, description: null }]])),
     } as unknown as CoursesFacade;
     // « de » n'est plus activée : sa traduction n'est pas lisible.
     const languagesFacade = { filterEnabled: jest.fn().mockResolvedValue(["en"]) } as unknown as LanguagesFacade;
@@ -62,6 +65,15 @@ describe("ListPublicCatalogueUseCase", () => {
       useCase: new ListPublicCatalogueUseCase(coursesFacade, languagesFacade, enrollmentsFacade, reviewsFacade, usersFacade),
     };
   }
+
+  it("sert les textes traduits dans la langue demandée, avec repli sur la langue d'origine", async () => {
+    const { useCase } = build();
+    const result = await useCase.execute("t1", parseCatalogueQuery({ sort: "title" }), new Date(), "en");
+    expect(result.items.find((card) => card.id === "a")?.title).toBe("Course a");
+    expect(result.items.find((card) => card.id === "b")?.title).toBe("Cours b");
+    const source = await useCase.execute("t1", parseCatalogueQuery({ sort: "title" }), new Date(), "fr");
+    expect(source.items.find((card) => card.id === "a")?.title).toBe("Cours a");
+  });
 
   it("enrichit les cartes : formateurs (nom seul, même tenant), inscrits, note, badges ; agrégats groupés", async () => {
     const { enrollmentsFacade, reviewsFacade, usersFacade, useCase } = build();
