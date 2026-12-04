@@ -1,7 +1,7 @@
 "use client";
 
-import { BookOpen, LayoutGrid, SearchX, Table2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { BookOpen, SearchX } from "lucide-react";
+import { useMemo, useState } from "react";
 
 import { CourseCard } from "./CourseCard";
 
@@ -13,59 +13,8 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { COURSE_STATUS_LABELS } from "@/features/supervision/schemas/supervision.schema";
 import type { SupervisedCourse } from "@/features/supervision/schemas/supervision.schema";
-import { cn } from "@/lib/utils";
 
-export type CoursesView = "cards" | "table";
-const VIEW_STORAGE_KEY = "admin-courses-view";
 const PAGE_SIZE_OPTIONS = [12, 24, 48, 96];
-
-/** Vue par défaut : cartes ; le choix est mémorisé dans le navigateur. */
-export function useCoursesView(): [CoursesView, (view: CoursesView) => void] {
-  const [view, setViewState] = useState<CoursesView>("cards");
-  useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(VIEW_STORAGE_KEY);
-      if (stored === "cards" || stored === "table") setViewState(stored);
-    } catch {
-      /* stockage indisponible : on garde la vue par défaut */
-    }
-  }, []);
-  const setView = (next: CoursesView) => {
-    setViewState(next);
-    try {
-      window.localStorage.setItem(VIEW_STORAGE_KEY, next);
-    } catch {
-      /* ignoré */
-    }
-  };
-  return [view, setView];
-}
-
-export function CoursesViewToggle({ value, onChange }: { value: CoursesView; onChange: (view: CoursesView) => void }) {
-  const options = [
-    { id: "cards" as const, label: "Cartes", Icon: LayoutGrid },
-    { id: "table" as const, label: "Tableau", Icon: Table2 },
-  ];
-  return (
-    <div role="group" aria-label="Mode d'affichage" className="inline-flex rounded-md border border-border bg-surface p-0.5">
-      {options.map(({ id, label, Icon }) => (
-        <button
-          key={id}
-          type="button"
-          aria-pressed={value === id}
-          onClick={() => onChange(id)}
-          className={cn(
-            "inline-flex min-h-9 items-center gap-1.5 rounded px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            value === id ? "bg-brand text-brand-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
-          )}
-        >
-          <Icon className="h-4 w-4" aria-hidden="true" />
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 const GRID_CLASS = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4";
 const SELECT_CLASS =

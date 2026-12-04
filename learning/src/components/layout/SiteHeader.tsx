@@ -4,6 +4,7 @@ import { Heart, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { CategoryBar } from "./CategoryBar";
 import { CategoriesMenu, MyLearningMenu } from "./HeaderMenus";
 import { HeaderSearch } from "./HeaderSearch";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -89,22 +90,7 @@ export function SiteHeader({ tenantName, logoUrl = null, authenticated, locales,
           )}
         </div>
       </div>
-      {categories.length > 0 && (
-        <nav aria-label={copy.shell.categoriesNav} className="hidden border-t border-line lg:block">
-          <ul className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto [&>li:first-child]:ms-auto [&>li:last-child]:me-auto px-4 [scrollbar-width:thin] sm:px-6">
-            {categories.slice(0, 14).map((category) => (
-              <li key={category} className="shrink-0">
-                <Link
-                  href={`/courses?category=${encodeURIComponent(category)}`}
-                  className="flex min-h-[44px] items-center whitespace-nowrap rounded-md px-3 text-sm text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  {category}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+      {categories.length > 0 && <CategoryBar categories={categories.slice(0, 14)} label={copy.shell.categoriesNav} />}
       {searchOpen && (
         <div className="border-t border-line px-4 py-3 md:hidden">
           <HeaderSearch focusOnMount />
