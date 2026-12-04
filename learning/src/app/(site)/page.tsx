@@ -20,6 +20,8 @@ import { getSiteOrigin } from "@/lib/site-url.server";
 
 const FEATURED_COUNT = 12;
 const CATEGORY_ROWS = 6;
+/** Une rangée n'apparaît que si la catégorie est assez fournie pour remplir le carrousel. */
+const MIN_ROW_COURSES = 8;
 const CATEGORY_ROW_COUNT = 10;
 
 /** Image promotionnelle (Unsplash) utilisée quand l'entreprise n'a pas téléversé sa propre bannière. */
@@ -186,7 +188,7 @@ export default async function HomePage() {
   ]);
   const t = copy.vitrine.home;
   // Les facettes sont triées par ordre alphabétique : l'accueil met en avant les catégories les mieux fournies.
-  const categories = featured.ok ? [...featured.data.facets.categories].sort((a, b) => b.count - a.count) : [];
+  const categories = featured.ok ? featured.data.facets.categories.filter((c) => c.count >= MIN_ROW_COURSES).sort((a, b) => b.count - a.count) : [];
   const rows = await Promise.all(
     categories.slice(0, CATEGORY_ROWS).map(async (category) => {
       const result = await getCatalogue({ ...filters, category: category.value }, CATEGORY_ROW_COUNT);

@@ -142,7 +142,30 @@ function questionData(
   } as never;
 }
 
-async function seedCourse(tenantId: string, c: SeedCourse, cover: string, instructorId?: string): Promise<void> {
+/** Regroupe les catégories fines en grandes catégories, pour que chaque rangée de l'accueil soit bien fournie. */
+const CATEGORY_GROUPS: Record<string, string> = {
+  "Soft skills": "Management",
+  Collaboration: "Management",
+  "Efficacité professionnelle": "Management",
+  Productivité: "Management",
+  "Gestion de projet": "Management",
+  "Bien-être": "Management",
+  "Vente et négociation": "Management",
+  "Relation client": "Management",
+  Entrepreneuriat: "Finance et gestion",
+  "Métiers et secteurs": "Finance et gestion",
+  "Data et IA": "Technologie",
+  "Cloud et sécurité": "Technologie",
+  "Développement web": "Technologie",
+  Bureautique: "Technologie",
+  Design: "Création et design",
+  "Photo et vidéo": "Création et design",
+  Langues: "Langues et communication",
+  "Expression et rédaction": "Langues et communication",
+};
+
+async function seedCourse(tenantId: string, course: SeedCourse, cover: string, instructorId?: string): Promise<void> {
+  const c: SeedCourse = { ...course, category: CATEGORY_GROUPS[course.category] ?? course.category };
   const exists = await prisma.course.findFirst({
     where: { tenantId, title: c.title },
     select: { id: true },
