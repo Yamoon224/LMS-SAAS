@@ -52,10 +52,14 @@ describe("BusinessCoursesController", () => {
   });
 
   it("list réduit chaque formation", async () => {
-    list.listForTenant.mockResolvedValue([{ id: "c1", title: "A", status: "PUBLISHED", price: 10, description: "x" }]);
+    list.listForTenant.mockResolvedValue([
+      { id: "c1", title: "A", status: "PUBLISHED", price: 10, currency: "XOF", subtitle: "s", category: "Cat", level: "beginner", estimatedDurationMinutes: 60, coverImageUrl: null, description: "x" },
+    ]);
     const result = await controller.list("t1");
     expect(list.listForTenant).toHaveBeenCalledWith({ tenantId: "t1" });
-    expect(result).toEqual([{ id: "c1", title: "A", status: "PUBLISHED", price: 10 }]);
+    expect(result).toEqual([
+      { id: "c1", title: "A", status: "PUBLISHED", price: 10, currency: "XOF", subtitle: "s", category: "Cat", level: "beginner", estimatedDurationMinutes: 60, coverImageUrl: null },
+    ]);
   });
 
   it("findOne aplatit la fiche", async () => {

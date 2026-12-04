@@ -73,6 +73,12 @@ export class BusinessCoursesController {
       title: course.title,
       status: course.status,
       price: course.price,
+      currency: course.currency,
+      subtitle: course.subtitle,
+      category: course.category,
+      level: course.level,
+      estimatedDurationMinutes: course.estimatedDurationMinutes,
+      coverImageUrl: course.coverImageUrl,
     }));
   }
 
