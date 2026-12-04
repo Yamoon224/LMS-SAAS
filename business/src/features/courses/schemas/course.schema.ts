@@ -51,6 +51,12 @@ export const courseListItemSchema = z.object({
   title: z.string(),
   status: courseStatusSchema,
   price: z.number(),
+  /** Champs enrichis, affichés sur les cartes quand l'API les renvoie. */
+  subtitle: z.string().nullish(),
+  category: z.string().nullish(),
+  level: z.string().nullish(),
+  estimatedDurationMinutes: z.number().nullish(),
+  coverImageUrl: z.string().nullish(),
 });
 export type CourseListItem = z.infer<typeof courseListItemSchema>;
 

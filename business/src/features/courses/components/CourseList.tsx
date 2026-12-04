@@ -1,51 +1,21 @@
 "use client";
 
-import { BookOpen, GraduationCap, MessageSquare, Pencil, Plus, Users } from "lucide-react";
+import { BookOpen, Plus } from "lucide-react";
 import Link from "next/link";
 
+import { CourseCardActions, formatCoursePrice } from "./CourseCard";
+import { CourseCardsView, CoursesViewToggle, useCoursesView } from "./CourseCardsView";
 import { CourseStatusBadge } from "./CourseStatusBadge";
 
 import { DataTable } from "@/components/data-table";
 import type { DataTableColumn } from "@/components/data-table";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { Button } from "@/components/ui/button";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { RowActions } from "@/components/ui/row-actions";
 import { useCourses } from "@/features/courses/hooks/useCourses";
 import { COURSE_STATUS_LABELS } from "@/features/courses/schemas/course.schema";
 import type { CourseListItem } from "@/features/courses/schemas/course.schema";
-
-function formatPrice(price: number): string {
-  return price === 0 ? "Gratuit" : price.toLocaleString("fr-FR");
-}
-
-function CourseRowActions({ course }: { course: CourseListItem }) {
-  return (
-    <RowActions label={`Actions pour ${course.title}`}>
-      <DropdownMenuItem asChild>
-        <Link href={`/courses/${course.id}`}>
-          <GraduationCap /> Ouvrir la fiche
-        </Link>
-      </DropdownMenuItem>
-      <DropdownMenuItem asChild>
-        <Link href={`/courses/${course.id}/edit`}>
-          <Pencil /> Modifier
-        </Link>
-      </DropdownMenuItem>
-      <DropdownMenuItem asChild>
-        <Link href={`/courses/${course.id}/learners`}>
-          <Users /> Apprenants
-        </Link>
-      </DropdownMenuItem>
-      <DropdownMenuItem asChild>
-        <Link href={`/courses/${course.id}/reviews`}>
-          <MessageSquare /> Avis
-        </Link>
-      </DropdownMenuItem>
-    </RowActions>
-  );
-}
 
 const COLUMNS: DataTableColumn<CourseListItem>[] = [
   {
@@ -71,12 +41,13 @@ const COLUMNS: DataTableColumn<CourseListItem>[] = [
     header: "Prix",
     accessor: (course) => course.price,
     exportValue: (course) => course.price,
-    cell: (course) => <span className="text-muted-foreground">{formatPrice(course.price)}</span>,
+    cell: (course) => <span className="text-muted-foreground">{formatCoursePrice(course.price)}</span>,
   },
 ];
 
 export function CourseList() {
   const { data: courses, isLoading, isError, error, refetch } = useCourses();
+  const [view, setView] = useCoursesView();
 
   return (
     <div className="flex flex-col gap-6">
@@ -93,29 +64,41 @@ export function CourseList() {
         }
       />
 
-      <DataTable
-        data={courses}
-        columns={COLUMNS}
-        getRowId={(course) => course.id}
-        isLoading={isLoading}
-        error={isError ? error : undefined}
-        onRetry={() => void refetch()}
-        title="formations"
-        stateKey="courses"
-        searchPlaceholder="Rechercher une formation…"
-        rowActions={(course) => <CourseRowActions course={course} />}
-        emptyState={
-          <EmptyState
-            icon={BookOpen}
-            message="Aucune formation pour le moment."
-            action={
-              <Button asChild>
-                <Link href="/courses/new">Créer ma première formation</Link>
-              </Button>
-            }
-          />
-        }
-      />
+      <div className="flex justify-end">
+        <CoursesViewToggle value={view} onChange={setView} />
+      </div>
+
+      {view === "cards" ? (
+        <CourseCardsView courses={courses} isLoading={isLoading} error={isError ? error : undefined} onRetry={() => void refetch()} />
+      ) : (
+        <DataTable
+          data={courses}
+          columns={COLUMNS}
+          getRowId={(course) => course.id}
+          isLoading={isLoading}
+          error={isError ? error : undefined}
+          onRetry={() => void refetch()}
+          title="formations"
+          stateKey="courses"
+          searchPlaceholder="Rechercher une formation…"
+          rowActions={(course) => (
+            <RowActions label={`Actions pour ${course.title}`}>
+              <CourseCardActions course={course} />
+            </RowActions>
+          )}
+          emptyState={
+            <EmptyState
+              icon={BookOpen}
+              message="Aucune formation pour le moment."
+              action={
+                <Button asChild>
+                  <Link href="/courses/new">Créer ma première formation</Link>
+                </Button>
+              }
+            />
+          }
+        />
+      )}
     </div>
   );
 }
