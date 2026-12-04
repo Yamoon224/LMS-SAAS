@@ -5,6 +5,17 @@ import { CREATIVITE_DESIGN_COURSES } from "./seed-data/catalogue/creativite-desi
 import { DEVELOPPEMENT_SANTE_METIERS_COURSES } from "./seed-data/catalogue/developpement-sante-metiers";
 import { LANGUES_COMMUNICATION_COURSES } from "./seed-data/catalogue/langues-communication";
 import { TECHNOLOGIE_COURSES } from "./seed-data/catalogue/technologie";
+import { FIN_1_COURSES } from "./seed-data/catalogue/fin-1";
+import { FIN_2_COURSES } from "./seed-data/catalogue/fin-2";
+import { FIN_3_COURSES } from "./seed-data/catalogue/fin-3";
+import { FIN_4_COURSES } from "./seed-data/catalogue/fin-4";
+import { MGT_1_COURSES } from "./seed-data/catalogue/mgt-1";
+import { MGT_2_COURSES } from "./seed-data/catalogue/mgt-2";
+import { MGT_3_COURSES } from "./seed-data/catalogue/mgt-3";
+import { MKT_1_COURSES } from "./seed-data/catalogue/mkt-1";
+import { MKT_2_COURSES } from "./seed-data/catalogue/mkt-2";
+import { MKT_3_COURSES } from "./seed-data/catalogue/mkt-3";
+import { MKT_4_COURSES } from "./seed-data/catalogue/mkt-4";
 import { COMMUNICATION } from "./seed-data/communication";
 import { runCoverMigration } from "./migrate-cover-images";
 import { DECISION_PROBLEMES } from "./seed-data/decision-problemes";
@@ -48,13 +59,24 @@ const slug = (title: string): string =>
   title.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const seededCover = (title: string): string => `https://picsum.photos/seed/${slug(title)}/1200/675`;
 
-/** 50 formations de démonstration supplémentaires (prix, objectifs et prérequis renseignés). */
+/** Formations de démonstration supplémentaires (prix, objectifs et prérequis renseignés). */
 const CATALOGUE: Array<{ course: SeedCourse; cover: string }> = [
   ...TECHNOLOGIE_COURSES,
   ...BUSINESS_FINANCE_COURSES,
   ...LANGUES_COMMUNICATION_COURSES,
   ...CREATIVITE_DESIGN_COURSES,
   ...DEVELOPPEMENT_SANTE_METIERS_COURSES,
+  ...FIN_1_COURSES,
+  ...FIN_2_COURSES,
+  ...FIN_3_COURSES,
+  ...FIN_4_COURSES,
+  ...MGT_1_COURSES,
+  ...MGT_2_COURSES,
+  ...MGT_3_COURSES,
+  ...MKT_1_COURSES,
+  ...MKT_2_COURSES,
+  ...MKT_3_COURSES,
+  ...MKT_4_COURSES,
 ].map((course) => ({ course, cover: seededCover(course.title) }));
 
 /** Formateurs de démonstration (sans mot de passe : ils ne se connectent pas) avec bio et photo. */
@@ -130,6 +152,8 @@ async function seedCourse(tenantId: string, c: SeedCourse, cover: string, instru
       where: { id: exists.id, coverImageUrl: null },
       data: { coverImageUrl: cover },
     });
+    // Le seed converge : une catégorie renommée dans les données est répercutée sur les formations déjà créées.
+    await prisma.course.updateMany({ where: { id: exists.id, NOT: { category: c.category } }, data: { category: c.category } });
     console.log(`= déjà présente : ${c.title}`);
     return;
   }

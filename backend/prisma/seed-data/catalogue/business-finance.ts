@@ -30,7 +30,7 @@ const COMPTABILITE: SeedCourse = {
   subtitle: "Comprendre la partie double, le compte de résultat et le bilan sans jargon",
   description:
     "Une introduction concrète à la comptabilité d'entreprise : enregistrer les opérations, comprendre la partie double et lire les deux grands états de synthèse. Idéale pour les entrepreneurs, les managers et toute personne qui doit dialoguer avec un comptable.",
-  category: "Finance",
+  category: "Finance et gestion",
   level: "beginner",
   minutes: 240,
   price: 15000,
@@ -267,7 +267,7 @@ const FINANCES_PERSONNELLES: SeedCourse = {
   subtitle: "Reprendre le contrôle de son argent et construire sa sécurité financière",
   description:
     "Apprenez à établir un budget réaliste, à constituer une épargne de précaution et à gérer vos dettes intelligemment. Une formation pratique, avec des méthodes simples applicables quel que soit votre niveau de revenu.",
-  category: "Finance",
+  category: "Finance et gestion",
   level: "beginner",
   minutes: 180,
   price: 0,
@@ -488,7 +488,7 @@ const INVESTISSEMENT: SeedCourse = {
   subtitle: "Comprendre le risque, le rendement et construire un portefeuille diversifié",
   description:
     "Découvrez les grands types de placements (épargne, obligations, actions, immobilier), le lien entre risque et rendement, et les principes d'un investissement durable. Vous apprendrez aussi à repérer les promesses irréalistes et les arnaques courantes.",
-  category: "Finance",
+  category: "Finance et gestion",
   level: "intermediate",
   minutes: 270,
   price: 25000,
@@ -702,7 +702,7 @@ const PETITE_ENTREPRISE: SeedCourse = {
   subtitle: "Prix, marges, stocks, organisation : les réflexes de gestion d'un patron de TPE",
   description:
     "Une formation très opérationnelle pour dirigeants de petits commerces et de services : calculer ses marges, fixer ses prix, suivre ses stocks, séparer finances personnelles et professionnelles et se tenir à jour de ses obligations.",
-  category: "Gestion d'entreprise",
+  category: "Finance et gestion",
   level: "beginner",
   minutes: 240,
   price: 12500,
@@ -935,7 +935,7 @@ const PROSPECTION_B2B: SeedCourse = {
   subtitle: "Trouver, qualifier et convaincre des clients entreprises avec une méthode reproductible",
   description:
     "Maîtrisez le cycle de vente B2B : définir sa cible, prospecter par téléphone, e-mail et réseaux, mener un entretien de découverte structuré, présenter une proposition solide et suivre son pipeline commercial.",
-  category: "Vente et commerce",
+  category: "Vente et négociation",
   level: "intermediate",
   minutes: 270,
   price: 30000,
@@ -1165,7 +1165,7 @@ const BOUTIQUE_EN_LIGNE: SeedCourse = {
   subtitle: "Du choix des produits aux premières commandes : paiement, livraison et fiches produit",
   description:
     "Suivez toutes les étapes pour ouvrir une boutique en ligne rentable : choisir une niche et des produits, construire des fiches qui convertissent, proposer des moyens de paiement adaptés, organiser la livraison et analyser ses indicateurs clés.",
-  category: "E-commerce",
+  category: "Marketing",
   level: "beginner",
   minutes: 300,
   price: 20000,
@@ -1399,7 +1399,7 @@ const LIRE_UN_BILAN: SeedCourse = {
   subtitle: "Analyser la santé financière d'une entreprise à partir de ses états financiers",
   description:
     "Apprenez à lire un bilan, un compte de résultat et à calculer les ratios essentiels : fonds de roulement, besoin en fonds de roulement, autonomie financière et rentabilité. Une formation d'analyse financière accessible, centrée sur l'interprétation.",
-  category: "Finance",
+  category: "Finance et gestion",
   level: "intermediate",
   minutes: 210,
   price: 0,
@@ -1625,7 +1625,7 @@ const TRESORERIE: SeedCourse = {
   subtitle: "Anticiper les encaissements et décaissements pour ne jamais manquer de liquidités",
   description:
     "Construisez un plan de trésorerie, réduisez vos délais de paiement clients, négociez avec vos fournisseurs et choisissez les bons financements à court terme. Une formation avancée pour dirigeants et responsables financiers de PME.",
-  category: "Finance",
+  category: "Finance et gestion",
   level: "advanced",
   minutes: 240,
   price: 35000,
@@ -1857,7 +1857,7 @@ const SEO_DEBUTANTS: SeedCourse = {
   subtitle: "Comprendre le référencement naturel et attirer des visiteurs qualifiés depuis Google",
   description:
     "Apprenez comment fonctionnent les moteurs de recherche, choisissez les bons mots-clés, optimisez vos pages et mesurez vos résultats. Une introduction pratique au référencement naturel pour site vitrine, blog ou boutique en ligne.",
-  category: "E-commerce",
+  category: "Marketing",
   level: "beginner",
   minutes: 180,
   price: 0,
@@ -2095,7 +2095,7 @@ const RH_MANAGERS: SeedCourse = {
   subtitle: "Recruter, intégrer, évaluer et fidéliser ses collaborateurs au quotidien",
   description:
     "Une formation destinée aux managers de proximité qui assument des responsabilités RH sans être spécialistes : recrutement, intégration, entretiens d'évaluation, retours constructifs, gestion des conflits et fidélisation des talents.",
-  category: "Gestion d'entreprise",
+  category: "Finance et gestion",
   level: "intermediate",
   minutes: 270,
   price: 22000,

@@ -874,7 +874,7 @@ export const CREATIVITE_DESIGN_COURSES: SeedCourse[] = [
     subtitle: "Créer rapidement des visuels professionnels pour vos réseaux sociaux et vos supports",
     description:
       "Apprenez à choisir le bon format, à composer un visuel équilibré, à appliquer une identité visuelle cohérente et à exporter vos créations. Une formation pratique pour réaliser affiches, publications et présentations sans être graphiste.",
-    category: "Marketing créatif",
+    category: "Marketing",
     level: "beginner",
     minutes: 120,
     price: 0,
@@ -1740,7 +1740,7 @@ export const CREATIVITE_DESIGN_COURSES: SeedCourse[] = [
     subtitle: "Trouver des idées, captiver dès la première phrase et écrire des textes qui se lisent avec plaisir",
     description:
       "Entraînez-vous à cibler un message, à trouver des idées, à rédiger des accroches et des histoires qui retiennent l'attention, puis à retravailler vos textes. Pensée pour les contenus de marque, les réseaux sociaux et les articles.",
-    category: "Marketing créatif",
+    category: "Marketing",
     level: "beginner",
     minutes: 150,
     price: 9500,
@@ -1962,7 +1962,7 @@ export const CREATIVITE_DESIGN_COURSES: SeedCourse[] = [
     subtitle: "Définir la plateforme, l'identité visuelle et la voix d'une marque cohérente et mémorable",
     description:
       "Construisez une marque de A à Z : plateforme stratégique, positionnement, logo, couleurs, typographies, charte graphique, ton de voix et déploiement. Un parcours avancé, illustré d'exercices pour une marque de votre choix.",
-    category: "Marketing créatif",
+    category: "Marketing",
     level: "advanced",
     minutes: 300,
     price: 30000,

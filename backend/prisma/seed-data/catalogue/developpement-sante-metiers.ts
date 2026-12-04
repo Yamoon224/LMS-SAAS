@@ -41,7 +41,7 @@ const NUTRITION: SeedCourse = {
   subtitle: "Comprendre les nutriments, composer ses repas et lire les étiquettes pour mieux manger au quotidien",
   description:
     "Découvrez le rôle des glucides, des lipides, des protéines, des vitamines et de l'eau, apprenez à composer une assiette équilibrée et à faire des choix éclairés au marché comme au supermarché. Une formation pratique, sans régime miracle, fondée sur les recommandations de santé publique.",
-  category: "Santé et bien-être",
+  category: "Bien-être",
   level: "beginner",
   minutes: 180,
   objectives: [
@@ -205,7 +205,7 @@ const SOMMEIL: SeedCourse = {
   subtitle: "Comprendre le sommeil et adopter des habitudes simples pour des nuits plus réparatrices",
   description:
     "Comprenez comment fonctionne le sommeil, ce qui le perturbe et comment l'améliorer durablement grâce à des routines, un environnement adapté et une bonne gestion de la lumière, de la caféine et des écrans. Vous saurez aussi reconnaître quand consulter un professionnel de santé.",
-  category: "Santé et bien-être",
+  category: "Bien-être",
   level: "beginner",
   minutes: 120,
   objectives: [
@@ -369,7 +369,7 @@ const MEDITATION: SeedCourse = {
   subtitle: "Des pratiques simples de 5 à 20 minutes pour apaiser le mental et mieux vivre le présent",
   description:
     "Apprenez les fondamentaux de la pleine conscience : attention à la respiration, balayage corporel, cohérence cardiaque et méditation en marchant. Chaque leçon propose des exercices guidés, faciles à intégrer à une journée chargée, ainsi que des conseils pour installer une pratique régulière.",
-  category: "Santé et bien-être",
+  category: "Bien-être",
   level: "beginner",
   minutes: 150,
   price: 8000,
@@ -536,7 +536,7 @@ const LEADERSHIP: SeedCourse = {
   subtitle: "Adapter son style, donner du feedback, déléguer et faire grandir une équipe performante",
   description:
     "Cette formation vous aide à passer du statut de chef d'équipe à celui de leader : choisir le style adapté à chaque collaborateur, donner un feedback utile, déléguer avec confiance et construire la cohésion d'une équipe. Chaque notion est illustrée par des situations concrètes de terrain.",
-  category: "Développement personnel",
+  category: "Soft skills",
   level: "intermediate",
   minutes: 240,
   price: 25000,
@@ -714,7 +714,7 @@ const COACHING: SeedCourse = {
   subtitle: "Écouter, questionner et accompagner une personne vers ses propres solutions",
   description:
     "Découvrez la posture, les outils et les principes éthiques du coaching : écoute active, questionnement ouvert, modèle GROW et construction d'un plan d'action. Idéal pour managers, formateurs, RH ou toute personne qui souhaite accompagner les autres sans leur dire quoi faire.",
-  category: "Développement personnel",
+  category: "Soft skills",
   level: "intermediate",
   minutes: 270,
   price: 30000,
@@ -1259,7 +1259,7 @@ const PREMIERS_SECOURS: SeedCourse = {
   subtitle: "Protéger, alerter, secourir : agir efficacement face aux urgences du quotidien",
   description:
     "Apprenez la conduite à tenir face à une victime : sécuriser les lieux, donner l'alerte, pratiquer la réanimation cardio-pulmonaire, stopper une hémorragie, dégager les voies respiratoires et prendre en charge brûlures et malaises. Une formation théorique de référence, à compléter par une pratique sur mannequin avec un formateur agréé.",
-  category: "Santé et bien-être",
+  category: "Bien-être",
   level: "beginner",
   minutes: 180,
   price: 12000,
