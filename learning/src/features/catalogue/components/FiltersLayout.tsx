@@ -109,8 +109,8 @@ export function FiltersLayout({ filters, total, heading, sidebar, children }: Fi
   }, [open]);
 
   return (
-    <div className="grid grid-cols-1 gap-x-8 gap-y-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <div className="flex flex-wrap items-center gap-3 lg:col-start-2">
+    <div className="grid grid-cols-1 gap-x-8 gap-y-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:items-start">
+      <div className="flex flex-wrap items-center gap-3 lg:col-start-2 lg:row-start-1">
         <button
           ref={openButton}
           type="button"
@@ -172,7 +172,7 @@ export function FiltersLayout({ filters, total, heading, sidebar, children }: Fi
         </div>
       </aside>
 
-      <div className="min-w-0 lg:col-start-2">{children}</div>
+      <div className="min-w-0 lg:col-start-2 lg:row-start-2">{children}</div>
     </div>
   );
 }

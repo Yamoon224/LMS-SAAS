@@ -63,6 +63,12 @@ export const fr = {
     resumeCourse: "Reprendre",
     instructorsBy: "Par",
     courseProgressLabel: "Progression du cours",
+    welcomeBack: (n: string) => `Bon retour, ${n}`,
+    startLearning: "Commençons à apprendre",
+    whatNext: "Que apprendre ensuite",
+    recommended: "Recommandé pour vous",
+    categoriesNav: "Catégories",
+    resumeLesson: "Reprendre la formation",
   },
   common: {
     retry: "Réessayer",

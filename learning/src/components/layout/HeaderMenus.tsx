@@ -19,7 +19,7 @@ export function CategoriesMenu({ categories }: { categories: string[] }) {
   const copy = useCopy();
   if (categories.length === 0) return null;
   return (
-    <HoverMenu label={copy.shell.categories} panelClassName="w-[min(40rem,90vw)]">
+    <HoverMenu label={copy.shell.footerExplore} panelClassName="w-[min(40rem,90vw)]">
       <ul className="grid grid-cols-2 gap-x-2 lg:grid-cols-3">
         <li className="col-span-full border-b border-line pb-1">
           <Link href="/courses" className={`${itemClass} font-semibold`}>

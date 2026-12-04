@@ -59,6 +59,12 @@ export const tr: Copy = {
     resumeCourse: "Devam et",
     instructorsBy: "Eğitmen:",
     courseProgressLabel: "Kurs ilerlemesi",
+    welcomeBack: (n: string) => `Tekrar hoş geldin, ${n}`,
+    startLearning: "Öğrenmeye başlayalım",
+    whatNext: "Sırada ne öğrenmeli",
+    recommended: "Sana önerilenler",
+    categoriesNav: "Kategoriler",
+    resumeLesson: "Kursa devam et",
   },
   common: {
     retry: "Tekrar dene",

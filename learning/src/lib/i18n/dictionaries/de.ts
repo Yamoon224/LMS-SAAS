@@ -60,6 +60,12 @@ export const de: Copy = {
     resumeCourse: "Fortsetzen",
     instructorsBy: "Von",
     courseProgressLabel: "Kursfortschritt",
+    welcomeBack: (n: string) => `Willkommen zurück, ${n}`,
+    startLearning: "Los geht's mit dem Lernen",
+    whatNext: "Was als Nächstes lernen",
+    recommended: "Für dich empfohlen",
+    categoriesNav: "Kategorien",
+    resumeLesson: "Kurs fortsetzen",
   },
   common: {
     retry: "Erneut versuchen",

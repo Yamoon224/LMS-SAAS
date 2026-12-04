@@ -59,6 +59,12 @@ export const en: Copy = {
     resumeCourse: "Resume",
     instructorsBy: "By",
     courseProgressLabel: "Course progress",
+    welcomeBack: (n: string) => `Welcome back, ${n}`,
+    startLearning: "Let's start learning",
+    whatNext: "What to learn next",
+    recommended: "Recommended for you",
+    categoriesNav: "Categories",
+    resumeLesson: "Resume course",
   },
   common: {
     retry: "Try again",

@@ -60,6 +60,12 @@ export const zh: Copy = {
     resumeCourse: "继续学习",
     instructorsBy: "讲师：",
     courseProgressLabel: "课程进度",
+    welcomeBack: (n: string) => `欢迎回来，${n}`,
+    startLearning: "开始学习吧",
+    whatNext: "接下来学什么",
+    recommended: "为你推荐",
+    categoriesNav: "分类",
+    resumeLesson: "继续课程",
   },
   common: {
     retry: "重试",

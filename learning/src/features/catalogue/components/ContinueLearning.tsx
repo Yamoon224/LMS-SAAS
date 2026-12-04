@@ -1,10 +1,9 @@
 "use client";
 
-import { GraduationCap } from "lucide-react";
+import { Play } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { CAROUSEL_ITEM_CLASS } from "./CourseCard";
 import { CourseCarousel } from "./CourseCarousel";
 
 import { useMyEnrollments } from "@/features/enrollments/hooks/useEnrollments";
@@ -48,25 +47,33 @@ export function ContinueLearning() {
   if (active.length === 0) return null;
 
   return (
-    <CourseCarousel title={copy.shell.keepLearning} seeAll={{ href: "/my-learning", label: copy.nav.myLearning }}>
+    <CourseCarousel title={copy.shell.startLearning} seeAll={{ href: "/my-learning", label: copy.nav.myLearning }}>
       {active.map((enrollment) => (
-        <li key={enrollment.id} className={CAROUSEL_ITEM_CLASS}>
+        <li key={enrollment.id} className="w-[19rem] shrink-0 snap-start sm:w-[22rem]">
           <Link
             href={resumeHref(enrollment)}
-            className="group flex flex-col gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="group flex h-full items-center gap-3 rounded-md border border-line bg-card p-2 hover:border-ink/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            <span className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-md border border-line bg-primary/10 text-primary">
-              {enrollment.courseCoverImageUrl ? (
-                <Image src={enrollment.courseCoverImageUrl} alt="" fill sizes="260px" className="object-cover" />
-              ) : (
-                <GraduationCap className="h-10 w-10" aria-hidden="true" />
+            <span className="relative flex aspect-video w-32 shrink-0 items-center justify-center overflow-hidden rounded bg-primary/10 text-primary">
+              {enrollment.courseCoverImageUrl && (
+                <Image src={enrollment.courseCoverImageUrl} alt="" fill sizes="128px" className="object-cover" />
               )}
+              <span
+                aria-hidden="true"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-ink/80 text-white motion-safe:transition-transform motion-safe:group-hover:scale-110"
+              >
+                <Play className="h-4 w-4 fill-current rtl:-scale-x-100" />
+              </span>
             </span>
-            <span className="line-clamp-2 text-base font-bold leading-snug group-hover:text-primary">
-              {enrollment.courseTitle ?? copy.nav.myLearning}
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="line-clamp-2 break-words text-sm font-bold leading-snug group-hover:text-primary">
+                {enrollment.courseTitle ?? copy.nav.myLearning}
+              </span>
+              <EnrollmentProgress enrollment={enrollment} />
+              <span className="text-xs font-semibold text-primary">
+                {enrollment.lastLessonId ? copy.shell.resumeLesson : copy.vitrine.dashboard.continue}
+              </span>
             </span>
-            <EnrollmentProgress enrollment={enrollment} />
-            <span className="text-sm font-semibold text-primary">{enrollment.lastLessonId ? copy.shell.resumeCourse : copy.vitrine.dashboard.continue}</span>
           </Link>
         </li>
       ))}

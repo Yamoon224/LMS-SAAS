@@ -60,6 +60,12 @@ export const es: Copy = {
     resumeCourse: "Reanudar",
     instructorsBy: "Por",
     courseProgressLabel: "Progreso del curso",
+    welcomeBack: (n: string) => `Te damos la bienvenida, ${n}`,
+    startLearning: "Empecemos a aprender",
+    whatNext: "Qué aprender a continuación",
+    recommended: "Recomendado para ti",
+    categoriesNav: "Categorías",
+    resumeLesson: "Reanudar el curso",
   },
   common: {
     retry: "Reintentar",

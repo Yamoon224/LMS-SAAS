@@ -82,6 +82,12 @@ export const ar: Copy = {
     resumeCourse: "متابعة",
     instructorsBy: "بواسطة",
     courseProgressLabel: "تقدم الدورة",
+    welcomeBack: (n: string) => `مرحبًا بعودتك، ${n}`,
+    startLearning: "لنبدأ التعلّم",
+    whatNext: "ماذا تتعلم بعد ذلك",
+    recommended: "موصى به لك",
+    categoriesNav: "الفئات",
+    resumeLesson: "استئناف الدورة",
   },
   common: {
     retry: "إعادة المحاولة",

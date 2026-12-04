@@ -69,6 +69,12 @@ export const ru: Copy = {
     resumeCourse: "Продолжить",
     instructorsBy: "Автор:",
     courseProgressLabel: "Прогресс курса",
+    welcomeBack: (n: string) => `С возвращением, ${n}`,
+    startLearning: "Начнём обучение",
+    whatNext: "Что изучать дальше",
+    recommended: "Рекомендуем вам",
+    categoriesNav: "Категории",
+    resumeLesson: "Продолжить курс",
   },
   common: {
     retry: "Повторить",

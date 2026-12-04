@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, BookOpen, Bell, Heart, LogOut, Receipt, Settings, UserRound } from "lucide-react";
+import { Award, BookOpen, Bell, Heart, LogOut, Receipt, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { logout } from "../api/auth.api";
@@ -12,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ProfileAvatar } from "@/features/profile/components/ProfileAvatar";
 import { useCopy } from "@/lib/i18n/client";
 
 /** Menu profil : raccourcis + déconnexion (révocation du refresh token côté serveur). */
@@ -38,9 +39,9 @@ export function UserMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={copy.nav.account}
-        className="flex h-[44px] w-[44px] items-center justify-center rounded-full bg-primary/10 text-primary hover:bg-primary/15"
+        className="flex h-[44px] w-[44px] items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <UserRound className="h-5 w-5" aria-hidden="true" />
+        <ProfileAvatar className="h-9 w-9" textClassName="text-xs" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {links.map(({ href, label, icon: Icon }) => (

@@ -8,8 +8,10 @@ import { getCatalogue } from "@/features/catalogue/api/catalogue.server";
 import { ContinueLearning } from "@/features/catalogue/components/ContinueLearning";
 import { CAROUSEL_ITEM_CLASS, CourseCard } from "@/features/catalogue/components/CourseCard";
 import { CourseCarousel } from "@/features/catalogue/components/CourseCarousel";
+import { RecommendedRow } from "@/features/catalogue/components/RecommendedRow";
 import { catalogueHref, parseCatalogueFilters } from "@/features/catalogue/lib/catalogue-filters";
 import type { CatalogueCourse } from "@/features/catalogue/schemas/course.schema";
+import { WelcomeBack } from "@/features/dashboard/components/WelcomeBack";
 import { getTenantProfile } from "@/features/tenant/tenant.server";
 import { getCopy } from "@/lib/i18n/server";
 import type { Copy } from "@/lib/i18n/types";
@@ -191,17 +193,33 @@ export default async function HomePage() {
     }),
   );
 
+  const popular = featured.ok ? featured.data.items : [];
+
   return (
     <div className="flex flex-col gap-12">
-      <Hero
-        name={tenant.name}
-        description={tenant.description ?? t.defaultIntro}
-        bannerUrl={tenant.bannerUrl ?? DEFAULT_BANNER_URL}
-        copy={copy}
-      />
-      {authenticated && <ContinueLearning />}
-      {featured.ok && featured.data.items.length > 0 && (
-        <CourseRowSection title={copy.shell.popularRow} items={featured.data.items} seeAllHref={catalogueHref(base, { sort: "popular" })} seeAllLabel={t.seeAll} />
+      {authenticated ? (
+        <>
+          <WelcomeBack />
+          <ContinueLearning />
+          {popular.length > 0 && (
+            <RecommendedRow
+              title={copy.shell.whatNext}
+              subtitle={copy.shell.recommended}
+              items={popular}
+              seeAll={{ href: catalogueHref(base, { sort: "popular" }), label: t.seeAll }}
+            />
+          )}
+        </>
+      ) : (
+        <Hero
+          name={tenant.name}
+          description={tenant.description ?? t.defaultIntro}
+          bannerUrl={tenant.bannerUrl ?? DEFAULT_BANNER_URL}
+          copy={copy}
+        />
+      )}
+      {!authenticated && popular.length > 0 && (
+        <CourseRowSection title={copy.shell.popularRow} items={popular} seeAllHref={catalogueHref(base, { sort: "popular" })} seeAllLabel={t.seeAll} />
       )}
       {rows
         .filter((row) => row.items.length > 0)
